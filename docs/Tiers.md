@@ -7,6 +7,12 @@ Endgame combines pre-raid and broader guide candidates. Verify current phase, ex
 
 Bear assumes physical survival. Method flags potentially patch-sensitive kit scaling. Record armor before and after in both forms. Cat requires independent proc tests. For Restoration compare mana and healing under sustained casting. For Balance record spell mix. Log client build, date, IDs and evidence before changing verification. Never promote a filtered alternative automatically.
 
+## Shared tiers and Utility
+
+Group comparable choices within a slot, profile and level range. Multiple entries can share any tier including BiS. Alphabetical order within a tier carries no performance meaning. For Cat, group Strength and Agility at comparable benefit. Check magnitude and availability before pairing ranks. Price, bag counts and filtering never change a tier.
+
+Utility is a separate group for profession and convenience effects. Display it after combat tiers with a divider and teal text. Keep movement speed and other meaningful encounter effects in combat tiers with a situational explanation. Unranked and Unverified remain independent of Utility. Shared rows apply across profiles and stages, subject to actual item requirements.
+
 ## Sources
 1. <https://wowforever.be/bis/forever/preraid/druid-feral/>
 2. <https://wowforever.be/bis/forever/preraid/druid-restoration/>
@@ -18,6 +24,16 @@ Bear assumes physical survival. Method flags potentially patch-sensitive kit sca
 8. <https://www.method.gg/wow-forever/class-guides/restoration-druid/enchants-and-consumables>
 9. <https://www.method.gg/wow-forever/class-guides/balance-druid/enchants-and-consumables>
 
+10. <https://www.wowhead.com/forever/item=273550>
+11. <https://warcraft.wiki.gg/wiki/Enchant_Gloves_-_Advanced_Skinning>
+12. <https://www.wowhead.com/forever/item=273516>
+13. <https://www.wowhead.com/forever/item=273493>
+14. <https://www.wowhead.com/forever/item=273494>
+15. <https://forevertome.com/professions/recipes/13620>
+16. <https://www.wowhead.com/forever/item=273524>
+17. <https://www.wowhead.com/forever/item=11205>
+18. <https://warcraft.wiki.gg/wiki/Enchant_Gloves_-_Advanced_Skinning>
+
 ## Review matrix
 |Profile|Stage|Slot|Tier|Candidate|Reason or test|Sources|
 |---|---|---|---|---|---|---|
@@ -25,8 +41,8 @@ Bear assumes physical survival. Method flags potentially patch-sensitive kit sca
 |Cat|Endgame|Head|BiS|Voracity (Agility)|Compare direct offensive stats with attack speed.|1,6|
 |Cat|Endgame|Head|A|Rapidity|Compare direct offensive stats with attack speed.|1,6|
 |Cat|Endgame|Head|B|Constitution|Compare direct offensive stats with attack speed.|1,6|
-|Cat|Endgame|Neck|BiS|Strength|Tie pending gear-specific scaling.|1,6|
-|Cat|Endgame|Neck|BiS|Agility|Tie pending gear-specific scaling.|1,6|
+|Cat|Endgame|Neck|BiS|Strength|Comparable Cat choices at similar stat value.|1,6|
+|Cat|Endgame|Neck|BiS|Agility|Comparable Cat choices at similar stat value.|1,6|
 |Cat|Endgame|Back|BiS|Agility|Prefer the higher compatible rank.|1,6|
 |Cat|Endgame|Back|A|Lesser Agility|Prefer the higher compatible rank.|1,6|
 |Cat|Endgame|Chest|BiS|Greater Stats|Mixed stats remain useful outside Cat.|1,6|
@@ -157,3 +173,12 @@ Bear assumes physical survival. Method flags potentially patch-sensitive kit sca
 |Cat|Review|Two-hand|—|Crusader|Check proc eligibility and uptime in each form. No numeric estimate.|Hypothesis|
 |Bear|Review|Two-hand|—|Fiery Weapon|Check proc eligibility and uptime in each form. No numeric estimate.|Hypothesis|
 |Bear|Review|Two-hand|—|Crusader|Check proc eligibility and uptime in each form. No numeric estimate.|Hypothesis|
+|Cat|Endgame|Gloves|A|Greater Strength|Comparable to Greater Agility for Cat. Verify effect magnitude.|10|
+|All|Any|Gloves|Utility|Advanced Skinning|+10 Skinning. Check individual requirements.|11|
+|All|Any|Gloves|Utility|Skinning|+5 Skinning. Check individual requirements.|12|
+|All|Any|Gloves|Utility|Mining|+2 Mining. Check individual requirements.|13|
+|All|Any|Gloves|Utility|Herbalism|+2 Herbalism. Check individual requirements.|14|
+|All|Any|Gloves|Utility|Fishing|+2 Fishing. Check individual requirements.|15|
+|All|Any|Gloves|Utility|Advanced Mining|Mining skill. Check individual requirements.|16|
+|All|Any|Gloves|Utility|Advanced Herbalism|Herbalism skill. Check individual requirements.|17|
+|All|Any|Gloves|Utility|Gatherer|Multiple gathering skills. Check individual requirements.|18|

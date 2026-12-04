@@ -24,3 +24,4 @@ Reuse the same shell. Replace slots with food, potions, elixirs, flasks, oils an
 | Focus | Distinct outline. Enter selects, Escape closes. No hover-only information |
 
 Use native assets at runtime. Concept artwork is illustrative and must not supply game data. Test long names, missing prices, level preview, keyboard navigation and small UI scale.
+Use a separate teal Utility group after combat tiers. Equal tiers share the same treatment, including multiple BiS entries.

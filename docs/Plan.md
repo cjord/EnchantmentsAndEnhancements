@@ -176,3 +176,9 @@ These are design notes for later evaluation. None expands the first-release comm
 - Best-value thresholds, cross-slot optimization, inspect overlays and session planning remain deferred. Revisit only with a concrete use case and reliable inputs.
 - Equipment lifespan prediction remains excluded. Let players decide how much an item is worth to them.
 - First usability check: compare two gloves, identify missing materials and find the recipe source in each view. Then preview a higher level and return to live gear. Use feedback to decide which fields deserve compact placement.
+
+## Shared tiers and Utility
+
+Group comparable choices within a slot, profile and level range. Multiple entries can share any tier including BiS. Alphabetical order within a tier carries no performance meaning. For Cat, group Strength and Agility at comparable benefit. Check magnitude and availability before pairing ranks. Price, bag counts and filtering never change a tier.
+
+Utility is a separate group for profession and convenience effects. Display it after combat tiers with a divider and teal text. Keep movement speed and other meaningful encounter effects in combat tiers with a situational explanation. Unranked and Unverified remain independent of Utility. Shared rows apply across profiles and stages, subject to actual item requirements.

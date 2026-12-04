@@ -26,3 +26,9 @@ foreach($r in $rows){
 }
 if($rows.Count -lt 1){throw 'No tiers'}
 Write-Host "Passed deployment checks and $($rows.Count) catalog comparisons."
+$utility=@($rows | Where-Object {$_[3] -eq 'Utility'})
+if(!$utility.Count -or @($utility | Where-Object {$_[0] -ne 'All'}).Count){throw 'Shared utility missing'}
+foreach($rank in 'Superior','Greater'){
+  $pair=@($rows | Where-Object {$_[0] -eq 'Cat' -and $_[2] -eq 'Gloves' -and $_[4] -in "$rank Strength","$rank Agility"})
+  if($pair.Count -ne 2 -or $pair[0][3] -ne $pair[1][3]){throw "Cat tier mismatch for $rank"}
+}

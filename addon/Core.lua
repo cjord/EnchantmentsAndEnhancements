@@ -7,14 +7,31 @@ SlashCmdList.ENCHANTSANDENHANCEMENTS = function(query)
     print("Enchants & Enhancements | Unverified research preview. Try /ee restoration gloves or /ee cat leveling feet.")
     return
   end
-  local count = 0
+  local order = {BiS=1,A=2,B=3,C=4,D=5,Utility=6}
+  local results = {}
   for _, r in ipairs(ns.rows) do
     local line = table.concat(r, " | ", 1, 7)
+    local searchable = line:lower()
+    if r[1] == "All" then searchable = searchable .. " cat bear restoration balance" end
+    if r[2] == "Any" then searchable = searchable .. " leveling endgame" end
     local match = true
     for word in query:gmatch("%S+") do
-      if not line:lower():find(word, 1, true) then match = false break end
+      if not searchable:find(word, 1, true) then match = false break end
     end
-    if match then print(line) count = count + 1 end
+    if match then results[#results+1] = r end
   end
-  print(count .. " matching research entries. Eligibility has not been checked.")
+  table.sort(results, function(a,b)
+    local left, right = order[a[4]] or 7, order[b[4]] or 7
+    if left ~= right then return left < right end
+    return a[5] < b[5]
+  end)
+  local previous
+  for _, row in ipairs(results) do
+    if previous ~= row[4] then
+      previous = row[4]
+      print(previous == "Utility" and "|cff53d6cbUtility|r" or previous)
+    end
+    print(table.concat(row, " | ", 1, 7))
+  end
+  print(#results .. " matching research entries. Eligibility has not been checked.")
 end
