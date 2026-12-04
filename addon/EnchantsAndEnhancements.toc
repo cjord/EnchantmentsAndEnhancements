@@ -1,0 +1,7 @@
+## Interface: 16001
+## Title: Enchants & Enhancements
+## Version: 0.0.1-dev
+## Notes: Druid PvE tier research preview. All rankings unverified.
+## OptionalDeps: Auctionator
+Tiers.lua
+Core.lua
