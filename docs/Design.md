@@ -1,5 +1,7 @@
 # Enchants & Enhancements | Interface sheets
 
+**Current UI decision.** Classic is the default. Options offers Modern with the same controls and data. The Druid specialization dropdown selects Feral (Cat), Feral (Bear), Restoration or Balance. Save both choices per character. Manual selection avoids guessing Cat versus Bear from shared talents. This supersedes earlier skin deferrals.
+
 Open Mockups.html locally. Switch tabs and toggle Full Details to inspect four layouts. All fixture prices, levels, effects and ownership states are illustrative. The tier matrix governs research. The prototype demonstrates layout only.
 
 ## Sheet 1 · Enchantments

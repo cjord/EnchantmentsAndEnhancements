@@ -1,4 +1,6 @@
 # Enchants & Enhancements | Development and release plan
+
+**Current UI decision.** Classic is the default. Options offers Modern with the same controls and data. The Druid specialization dropdown selects Feral (Cat), Feral (Bear), Restoration or Balance. Save both choices per character. Manual selection avoids guessing Cat versus Bear from shared talents. This supersedes earlier skin deferrals.
 4 December 2026 • Design target • Target WoW Forever on CurseForge
 
 ## First release

@@ -1,14 +1,27 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Enchants &amp; Enhancements • design sheets</title>
 <style>
 *{box-sizing:border-box}body{background:radial-gradient(ellipse at top,#37312a,#101113 75%);min-height:100vh;color:#eee5ce;font:16px/1.55 Georgia;margin:0;padding:4vw}main{max-width:900px;margin:auto}small,footer{font:14px/1.5 system-ui;color:#c7bca7}header{letter-spacing:3px;font:12px system-ui;color:#efc775}h1,h2,b{color:#ffcf65}h1{text-align:center;font-size:24px;background:linear-gradient(#4a4037,#191614);margin:0;padding:10px;border-bottom:2px ridge #978c7e}article{border:5px ridge #958f85;border-radius:12px;background:#1e1916;box-shadow:0 16px 40px #0009;overflow:hidden}nav,footer{padding:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}button,select,input{font:inherit;color:#f4d28b;background:linear-gradient(#382e24,#171310);border:1px solid #847460;padding:5px 12px;border-radius:4px}option{background:#221e19}button{cursor:pointer}button:hover,[aria-pressed=true]{border-color:#ffce55;background:#613024;color:white}button:focus-visible{outline:3px solid white}section{display:grid;grid-template-columns:150px 1fr;min-height:350px;border-block:2px ridge #696054}aside{padding:12px;background:#141312;color:#c8b79c;line-height:2.3}aside strong{display:block;background:#53381a;color:#ffda7b;padding-left:8px;border-left:2px solid gold}#list{padding:10px;max-height:480px;overflow:auto}.row{display:grid;grid-template-columns:12% 38% 30% 20%;align-items:center;text-align:left;width:100%;padding:10px 6px;margin:3px 0;overflow-wrap:anywhere}.row span:last-child{text-align:right;color:#ffe28e}.info{padding:12px;background:#100f0e;border-left:2px solid #ac8950;font:14px/1.7 system-ui}.ok{color:#94de89}input{width:76px}@media(max-width:620px){section{display:block}aside{display:none}.row{font-size:13px}body{padding:8px}}
+article{border:9px ridge #9c9280;background:linear-gradient(115deg,#231c15,#151310);box-shadow:0 0 0 2px #39291c,0 18px 50px #000}
+h1{color:#ffd45e;text-shadow:1px 2px black;border-bottom:4px ridge #97866a}
+nav button,summary{background:linear-gradient(#842619,#45100a);border:3px ridge #ba9652;padding:3px 12px;color:#ffdd83;cursor:pointer}
+details{margin-left:auto}
+body.modern{background:#10141c;color:#e4eef7;font-family:system-ui}
+.modern article,.modern aside,.modern h1,.modern .info,.modern button,.modern select,.modern input,.modern summary,.modern option,.modern strong{background:#17202d;border:1px solid #42536a;border-radius:4px;color:#d3e9ff;text-shadow:none}
+.modern b{color:#acdfff}.modern button[aria-pressed=true],.modern button:hover{background:#244365}
 </style><main><header>WOW FOREVER　 /　 INTERACTIVE DESIGN STUDY</header><p>Sample data only · Try either tab, select a row or expand Full Details.</p>
-<article><h1>Enchants &amp; Enhancements</h1><nav><button id=e>Enchantments</button><button id=c>Consumables</button><button id=d style="margin-left:auto">Full Details</button></nav>
-<nav>Restoration Druid <label>Level <input id=l type=number min=1 max=60 value=38></label><button id=m>My level</button><span id=p></span><select id=f aria-label="Level filter"><option>Usable at my level</option><option>All</option></select></nav>
+<article><h1>Enchants &amp; Enhancements</h1><nav><button id=e>Enchantments</button><button id=c>Consumables</button><button id=d style="margin-left:auto">Full Details</button><details><summary>Options</summary><label>Appearance <select id=theme><option>Classic</option><option>Modern</option></select></label></details></nav>
+<nav>Druid <select id=spec aria-label="Specialization"><option>Restoration</option><option>Feral (Cat)</option><option>Feral (Bear)</option><option>Balance</option></select> <label>Level <input id=l type=number min=1 max=60 value=38></label><button id=m>My level</button><span id=p></span><select id=f aria-label="Level filter"><option>Usable at my level</option><option>All</option></select></nav>
 <section><aside id=rail></aside><div id=list></div></section><footer>Unverified · Auctionator sample · Oldest known quote yesterday · Some prices unavailable</footer></article>
 <p><small>Design notes　•　Gold indicates selection. Green checks indicate bag coverage. Market prices always include owned materials. Unverified is independent of tier.</small></p></main>
 <script>
 const $=id=>document.getElementById(id)
 const gear=[['A','Healing Power','Healing','12g 50s','Throughput candidate. Confirm phase availability.'],['A','Mystic Rugged Kit','Caster stats','8g 20s','Alternative from the pre-raid list.'],['B','Sample lesser rank','Healing','2g 10s','Example of a lower rank.'],['—','Utility option','Situational','N/A','Awaiting review.']]
+const profiles=[gear,
+[['BiS','Superior Agility','Agility','14g','Comparable to Strength.'],['BiS','Superior Strength','Strength','10g','Comparable to Agility.']],
+[['A','Rugged Armor Kit','Armor','4g','Check Bear scaling.'],['A','Wild Leather Kit','Defense','6g','Compare survivability.']],
+[['BiS','Arcane Power','Arcane','18g','Arcane-heavy rotation.'],['A','Natural Power','Nature','9g','Nature alternative.']]]
+$('theme').onchange=()=>document.body.classList.toggle('modern',$('theme').value==='Modern')
+$('spec').onchange=()=>{selected[0]=0;draw()}
 const food=[[15,'Travel ration','Kill XP','8s','15 min · 32s per hour'],[35,'Herbed fish','Intellect','15s','15 min · 60s per hour'],[45,'Spiced roast','Spirit','25s','30 min · 50s per hour']]
 let consum=false,full=[false,false],selected=[0,0]
 function draw(){
@@ -18,11 +31,11 @@ function draw(){
  for(const [id,v] of [['e',!consum],['c',consum],['d',full[k]]])$(id).setAttribute('aria-pressed',v)
  $('rail').innerHTML=consum?'<strong>Food</strong>Potions<br>Elixirs<br>Flasks<br>Oils & stones':'Head<br>Neck<br>Shoulders<br>Back<br>Chest<br>Wrists<strong>Gloves</strong>Legs<br>Feet'
  let html='<div class=row><b>'+(consum?'Level':'Tier')+'</b><b>Name</b><b>Effect</b><span>Market</span></div>'
- ;(consum?food:gear).forEach(([rank,name,effect,cost,note],i)=>{
+ ;(consum?food:[...profiles[$('spec').selectedIndex],['Utility','Advanced Skinning','+10 Skinning','N/A','Profession bonus.']]).forEach(([rank,name,effect,cost,note],i)=>{
  const locked=consum&&rank>lv
  if(locked&&!$('f').selectedIndex)return
  html+='<button class=row data-i="'+i+'" aria-pressed="'+(selected[k]===i)+'"><span style="color:'+(consum?'#fff':rank==='A'?'#e0afff':'#94ceff')+'">'+rank+'</span><span>'+name+(locked?' · Locked':'')+'</span><span>'+effect+'</span><span>'+cost+'</span></button>'
- if(full[k]||selected[k]===i)html+='<div class=info><b>Unverified</b> · '+note+'<br>'+(consum?'Per serving · In bags 2 · Source under review':i===0?'Equipped · No enhancement<br><b>Materials</b>　<span class=ok>✓ Dust 5/5</span> × 50s　 ·　 Shard 1/2 × 5g<br>Recipe unknown · Source under review · Oldest quote yesterday':'Requirements and recipe pending verification')+'</div>'
+ if(full[k]||selected[k]===i)html+='<div class=info><b>Unverified</b> · '+note+'<br>'+(consum?'Per serving · In bags 2 · Source under review':i===0&&$('spec').selectedIndex===0?'Equipped · No enhancement<br><b>Materials</b>　<span class=ok>✓ Dust 5/5</span> × 50s　 ·　 Shard 1/2 × 5g<br>Recipe unknown · Source under review · Oldest quote yesterday':'Requirements and recipe pending verification')+'</div>'
  })
  $('list').innerHTML=html
 }

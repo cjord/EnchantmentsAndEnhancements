@@ -4,10 +4,10 @@ if not SLASH_ENCHANTSANDENHANCEMENTS2 then SLASH_ENCHANTSANDENHANCEMENTS2 = "/ee
 SlashCmdList.ENCHANTSANDENHANCEMENTS = function(query)
   query = query:lower():match("^%s*(.-)%s*$")
   if query == "" then
-    print("Enchants & Enhancements | Unverified research preview. Try /ee restoration gloves or /ee cat leveling feet.")
+    ns.Toggle()
     return
   end
-  local order = {BiS=1,A=2,B=3,C=4,D=5,Utility=6}
+  local order = ns.order
   local results = {}
   for _, r in ipairs(ns.rows) do
     local line = table.concat(r, " | ", 1, 7)
