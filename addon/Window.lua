@@ -74,11 +74,12 @@ local function build()
   local header=fill(w,12,12,766,43)
   local rule=fill(w,20,55,750,1)
   local tab="enchants"
-  local tabQueries={enchants="",consumables=""}
+  local tabQueries={enchants="",consumables="",shopping=""}
   local changingTab=false
   local foodView,switchTab
-  local enchantsTab=button(w,248,20,126,"Enchantments",function() switchTab("enchants") end)
-  local foodTab=button(w,380,20,145,"Consumables",function() switchTab("consumables") end)
+  local enchantsTab=button(w,240,20,100,"Enchantments",function() switchTab("enchants") end)
+  local foodTab=button(w,344,20,99,"Consumables",function() switchTab("consumables") end)
+  local shoppingTab=button(w,447,20,81,"Shopping",function() switchTab("shopping") end)
   local search=place(CreateFrame("EditBox",nil,w,"InputBoxTemplate"),w,34,20,192,24)
   search:SetAutoFocus(false)
   local hint=label(w,37,20,180,24,"Search enchantments...")
@@ -263,7 +264,10 @@ local function build()
     local hit=place(CreateFrame("Button",nil,parent),parent,x,y,size,size)
     local texture=icon(hit,0,0,size)
     hover(hit,tooltip)
-    if onClick then hit:SetScript("OnClick",onClick) end
+    if onClick then
+      hit:RegisterForClicks("LeftButtonUp","RightButtonUp")
+      hit:SetScript("OnClick",onClick)
+    end
     return texture,hit
   end
   local function tierText(t)
@@ -381,8 +385,14 @@ local function build()
     b.slotText=label(b,318,0,115,28,"")
     b.cost=label(b,442,0,146,28,"")
     b.reason=label(b,94,24,492,26,"")
-    b:SetScript("OnClick",function(self)
+    b:RegisterForClicks("LeftButtonUp","RightButtonUp")
+    b:SetScript("OnClick",function(self,mouseButton)
       GameTooltip:Hide()
+      if mouseButton=="RightButton" then
+        if self.tip and self.row and ns.enhancementLink(self.row) then ns.toggleShopping(db,"enchant",self.row) end
+        refresh()
+        return
+      end
       if full then return end
       if selected==self.key then selected=nil else selected=self.key end
       refresh()
@@ -404,10 +414,11 @@ local function build()
       GameTooltip:AddLine(r[2].."  /  "..r[7].."  /  "..r[8],.75,.75,.75,true)
       for _,t in ipairs(self.tip) do GameTooltip:AddLine(t,1,.87,.56,true) end
       if not full then GameTooltip:AddLine("Click to toggle materials") end
+      GameTooltip:AddLine(ns.shoppingSelected(db,"enchant",r) and "Right-click to remove from Shopping" or "Right-click to save to Shopping")
     end
     hover(b,enhancementTooltip)
     b.icon,b.iconHit=iconButton(b,59,2,24,function() enhancementTooltip(b,true) end,
-      function() b:GetScript("OnClick")(b) end)
+      function(_,mouseButton) b:GetScript("OnClick")(b,mouseButton) end)
     lines[i]=b
   end
   local levelInput=place(CreateFrame("EditBox","EELevelPreview",w,"InputBoxTemplate"),w,30,510,35,24)
@@ -462,17 +473,25 @@ local function build()
   foodView=ns.createConsumableWindow(w,{
     place=place,label=label,button=button,icon=icon,iconButton=iconButton,hover=hover,move=move,scrollBar=scrollBar,
   },db,function() refresh() end)
+  local shoppingView=ns.createShoppingWindow(w,{place=place,label=label,button=button,iconButton=iconButton},db,function() refresh() end)
   switchTab=function(target)
     if target==tab then return end
     tabQueries[tab]=search:GetText() or ""
     tab=target
     local isFood=tab=="consumables"
+    local isShopping=tab=="shopping"
+    local isEnchant=tab=="enchants"
     settings:Hide()
     menu:Hide()
-    enchantFilters:SetShown(not isFood)
-    settings:SetSize(250,isFood and 108 or 352)
-    for _,control in ipairs(enchantOnly) do control:SetShown(not isFood) end
+    enchantFilters:SetShown(isEnchant)
+    settings:SetSize(250,isEnchant and 352 or 108)
+    for _,control in ipairs(enchantOnly) do control:SetShown(isEnchant) end
     foodView.frame:SetShown(isFood)
+    shoppingView.frame:SetShown(isShopping)
+    search:SetShown(not isShopping)
+    if isShopping then search:ClearFocus() end
+    levelInput:SetShown(not isShopping)
+    levelButton:SetShown(not isShopping)
     changingTab=true
     search:SetText(tabQueries[tab])
     changingTab=false
@@ -489,19 +508,21 @@ local function build()
     levelButton.caption:SetText(previewLevel and "Preview" or "My level")
     if not levelInput:HasFocus() then levelInput:SetText(level and tostring(level) or "") end
     local query=(search:GetText() or ""):lower()
-    hint:SetShown(query=="")
+    hint:SetShown(tab~="shopping" and query=="")
     local equipped=ns.gearSnapshot(db.class,db.spec)
     updateGear(equipped)
     local isFood=tab=="consumables"
-    enchantsTab:SetBackdropBorderColor(isFood and .5 or 1,.73,.34)
+    enchantsTab:SetBackdropBorderColor(tab=="enchants" and 1 or .5,.73,.34)
     foodTab:SetBackdropBorderColor(isFood and 1 or .5,.73,.34)
+    shoppingTab:SetBackdropBorderColor(tab=="shopping" and 1 or .5,.73,.34)
     hint:SetText(isFood and "Search consumables..." or "Search enchantments...")
-    if isFood then
+    if tab~="enchants" then
       slotTitle:SetShown(false)
       scroll:SetShown(false)
       for _,row in ipairs(lines) do row:Hide() end
       for _,detail in ipairs(details) do detail.frame:Hide() end
-      foodView:populate(query,level,db.spec,ns.weaponInfo(equipped),db.class)
+      if isFood then foodView:populate(query,level,db.spec,ns.weaponInfo(equipped),db.class)
+      else shoppingView.render() end
       return
     end
     local bisOnly=slot=="BiS by slot"
@@ -718,7 +739,8 @@ local function build()
   end)
   w:EnableMouseWheel(true)
   w:SetScript("OnMouseWheel",function(_,delta)
-    if tab=="consumables" then foodView:changePage(-delta) else page=page-delta refresh() end
+    if tab=="consumables" then foodView:changePage(-delta)
+    elseif tab=="enchants" then page=page-delta refresh() end
   end)
   w:SetScript("OnShow",refresh)
   w:RegisterEvent("PLAYER_LEVEL_UP")

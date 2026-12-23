@@ -57,7 +57,14 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
     row.nameText=label(row,56,0,341,26,"","heading")
     row.cost=label(row,410,0,175,26,"")
     row.effect=label(row,56,25,531,22,"")
-    row:SetScript("OnClick",function(self)
+    row:RegisterForClicks("LeftButtonUp","RightButtonUp")
+    row:SetScript("OnClick",function(self,mouseButton)
+      if mouseButton=="RightButton" then
+        ns.toggleShopping(db,"buff",self.data.entry)
+        GameTooltip:Hide()
+        refresh()
+        return
+      end
       if full then return end
       selected=selected~=self.data.entry and self.data.entry or nil
       refresh()
@@ -76,10 +83,13 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
       end
       GameTooltip:AddLine("Buy "..ns.money(self.data.quote.buy).."  /  "..ns.quoteAge(self.data.quote.buyAge),1,1,1,true)
       GameTooltip:AddLine("Craft "..ns.money(self.data.quote.craft).."  /  "..ns.quoteAge(self.data.quote.craftAge),1,1,1,true)
+      if entry.recipe then
+        GameTooltip:AddLine(ns.shoppingSelected(db,"buff",entry) and "Right-click to remove from Shopping" or "Right-click to save to Shopping")
+      end
     end
     hover(row,buffTooltip)
     row.picture,row.iconHit=ui.iconButton(row,9,3,25,function() buffTooltip(row) end,
-      function() row:GetScript("OnClick")(row) end)
+      function(_,mouseButton) row:GetScript("OnClick")(row,mouseButton) end)
     rows[i]=row
   end
   local function makeDetail()

@@ -19,7 +19,7 @@ function UnitLevel() return characterLevel end
 function GetDetailedItemLevelInfo() return 25 end
 local frames={}
 local api={}
-for name in ("SetOrientation SetThumbTexture SetValueStep SetObeyStepOnDrag SetMinMaxValues RegisterForClicks SetNumeric SetMaxLetters ClearFocus SetWordWrap ClearAllPoints EnableMouseWheel SetAutoFocus SetColorTexture RegisterEvent SetSize SetFrameStrata SetMovable SetClampedToScreen EnableMouse RegisterForDrag SetJustifyH SetHighlightTexture SetTexture SetTexCoord SetFrameLevel SetDesaturated SetBackdropColor SetBackdropBorderColor SetFontObject SetTextColor StartMoving StopMovingOrSizing"):gmatch("%S+") do
+for name in ("SetOrientation SetThumbTexture SetValueStep SetObeyStepOnDrag SetMinMaxValues RegisterForClicks SetNumeric SetMaxLetters ClearFocus SetFocus HighlightText SetWordWrap ClearAllPoints EnableMouseWheel SetAutoFocus SetColorTexture RegisterEvent SetSize SetFrameStrata SetMovable SetClampedToScreen EnableMouse RegisterForDrag SetJustifyH SetHighlightTexture SetTexture SetTexCoord SetFrameLevel SetDesaturated SetBackdropColor SetBackdropBorderColor SetFontObject SetTextColor StartMoving StopMovingOrSizing"):gmatch("%S+") do
   api[name]=function() end
 end
 function CreateFrame(kind,name,parent)
@@ -60,7 +60,7 @@ end
 local function loadAddon()
   search=nil
   local ns={}
-  for _,file in ipairs({"Tiers","ClassGuides","Market","Gear","Professions","Consumables","ConsumableWindow","Window","Core"}) do
+  for _,file in ipairs({"Tiers","ClassGuides","Market","Gear","Professions","Consumables","Shopping","ShoppingWindow","ConsumableWindow","Window","Core"}) do
     assert(loadfile("addon/"..file..".lua"))("EnchantsAndEnhancements",ns)
   end
   EEMinimapButton:OnEvent("PLAYER_LOGIN")
@@ -235,4 +235,20 @@ for _,frame in ipairs(frames) do
   end
 end
 assert(teaReagentHovered,"Expanded consumable reagent icon was not visible")
+for _,frame in ipairs(frames) do
+  if frame.data and frame.data.entry.item==249870 and frame:visible() then frame.iconHit:OnClick("RightButton") end
+end
+click("Shopping")
+assert(not search:IsShown() and not levelInput:IsShown())
+find("Combined materials")
+find("Sage's Tea")
+click("+")
+assert(EEPreferences.shopping["b:249870"]==2)
+click("Copy missing")
+find("4 x Item #13465",true)
+click("-")
+click("-")
+find("Right-click an enchantment or craftable buff to save it.")
+click("Consumables")
+assert(search:GetText()=="Sage's Tea" and levelInput:IsShown())
 print("Window state, icon hover and Full Details scroll checks passed")

@@ -14,6 +14,7 @@ The installer defaults to `D:\World of Warcraft\_forever_`. Use `-GameRoot` for 
 
 - **Enchantments** includes **BiS by slot**, equipped gear, recipe sources, profession skill, material costs, and finished-item quotes when recorded. Hover enhancement and reagent icons for tooltips, or click an enhancement to expand its materials. Use **Options** for Classic or Modern and to filter by tier, eligibility, profession, recipe knowledge, or cost.
 - **Consumables** starts at items usable at your selected level. Browse XP food, potions, weapon buffs and other buffs. Sort by buy price, craft price, or the selected specialization's preferred stats. Use **Guide buffs** to see only the recommendations for that profile.
+- **Shopping** saves recipes for this character. Right-click an enchantment or craftable buff to add or remove it. Change the number of crafts, check combined reagent needs against carried bags, or select **Copy missing** and press Ctrl+C to copy the list.
 - Enter a level in the lower-left field and press Enter to preview. Click **Preview** to return to your actual level. Equipped gear always shows the real character.
 - Open your own profession window to populate recipe knowledge. The addon scans recognized self-owned windows and displays recorded data for that character.
 - Auctionator is optional. Prices are cached estimates. Use `/ee status` for client and market diagnostics and `/ee gear` for recognized and unresolved equipped enchant IDs. `/ee restoration gloves` still searches the enchant catalog in chat.
@@ -25,6 +26,7 @@ Run from the checkout root with Lua 5.1 and PowerShell.
 ```powershell
 lua scripts/test-market.lua
 lua scripts/test-guides.lua
+lua scripts/test-shopping.lua
 lua scripts/test-professions.lua
 lua scripts/test-consumables.lua
 lua scripts/test-window.lua
