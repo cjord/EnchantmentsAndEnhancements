@@ -1,4 +1,4 @@
-# Druid PvE • initial editorial rankings
+# Druid PvE  initial editorial rankings
 4 December 2026. **Every row is Unverified**, including proposed BiS. These are review candidates. No live tests yet. Sources per row identify the comparison guides, not agreement on every alternative. Price never changes rank.
 
 BiS = proposed leader, A = strong option, B = fallback, C = limited, D = low priority. Ties intentional. A missing BiS means insufficient evidence. A dash means unranked. Empty slots are coverage gaps. Names are display shorthand. Rugged, Wild Leather, Mystic and Forceful refer to armor kits. Voracity refers to Lesser Arcanum. Do not match IDs by name.
@@ -91,7 +91,6 @@ Utility is a separate group for profession and convenience effects. Display it a
 |Bear|Endgame|Feet|B|Forceful Rugged|Positioning can outweigh passive armor.|5,7|
 |Bear|Endgame|Two-hand|A|Agility|Verify Recovery in form before comparing.|5,7|
 |Bear|Endgame|Two-hand|A|Recovery|Verify Recovery in form before comparing.|5,7|
-|Restoration|Endgame|Head|BiS|Lesser Arcane Amalgamation|Favor dedicated healing.|2,8|
 |Restoration|Endgame|Head|A|Arcanum of Focus|Favor dedicated healing.|2,8|
 |Restoration|Endgame|Neck|BiS|Healing Power|General spell alternative.|2,8|
 |Restoration|Endgame|Neck|A|Spell Power|General spell alternative.|2,8|
@@ -106,7 +105,6 @@ Utility is a separate group for profession and convenience effects. Display it a
 |Restoration|Endgame|Wrists|A|Superior Intellect|Throughput versus reserve mana.|2,8|
 |Restoration|Endgame|Gloves|A|Healing Power|Endgame and pre-raid lists differ. Verify availability and effect.|2,8|
 |Restoration|Endgame|Gloves|A|Mystic Rugged|Endgame and pre-raid lists differ. Verify availability and effect.|2,8|
-|Restoration|Endgame|Legs|BiS|Lesser Arcane Amalgamation|Healing priority.|2,8|
 |Restoration|Endgame|Legs|A|Arcanum of Focus|Healing priority.|2,8|
 |Restoration|Endgame|Feet|A|Speed|Mobility versus regeneration depends on encounter.|2,8|
 |Restoration|Endgame|Feet|A|Spirit|Mobility versus regeneration depends on encounter.|2,8|
@@ -161,18 +159,10 @@ Utility is a separate group for profession and convenience effects. Display it a
 |Bear|Leveling|Feet|C|Forceful Medium|Physical leveling candidate. Compare eligible kit ranks. Bear threat only.|4,5|
 |Bear|Leveling|Feet|B|Forceful Heavy|Physical leveling candidate. Compare eligible kit ranks. Bear threat only.|4,5|
 |Bear|Leveling|Feet|A|Forceful Thick|Physical leveling candidate. Compare eligible kit ranks. Bear threat only.|4,5|
-|Restoration|Leveling|Chest|B|Mystic kit family|Research lead extrapolated from caster kits. Verify individual ranks and compatible slots.|Inference only|
-|Restoration|Leveling|Legs|B|Mystic kit family|Research lead extrapolated from caster kits. Verify individual ranks and compatible slots.|Inference only|
-|Restoration|Leveling|Feet|B|Mystic kit family|Research lead extrapolated from caster kits. Verify individual ranks and compatible slots.|Inference only|
-|Restoration|Leveling|Gloves|B|Mystic kit family|Research lead extrapolated from caster kits. Verify individual ranks and compatible slots.|Inference only|
-|Balance|Leveling|Chest|B|Mystic kit family|Research lead extrapolated from caster kits. Verify individual ranks and compatible slots.|Inference only|
-|Balance|Leveling|Legs|B|Mystic kit family|Research lead extrapolated from caster kits. Verify individual ranks and compatible slots.|Inference only|
-|Balance|Leveling|Feet|B|Mystic kit family|Research lead extrapolated from caster kits. Verify individual ranks and compatible slots.|Inference only|
-|Balance|Leveling|Gloves|B|Mystic kit family|Research lead extrapolated from caster kits. Verify individual ranks and compatible slots.|Inference only|
-|Cat|Review|Two-hand|—|Fiery Weapon|Check proc eligibility and uptime in each form. No numeric estimate.|Hypothesis|
-|Cat|Review|Two-hand|—|Crusader|Check proc eligibility and uptime in each form. No numeric estimate.|Hypothesis|
-|Bear|Review|Two-hand|—|Fiery Weapon|Check proc eligibility and uptime in each form. No numeric estimate.|Hypothesis|
-|Bear|Review|Two-hand|—|Crusader|Check proc eligibility and uptime in each form. No numeric estimate.|Hypothesis|
+|Cat|Review|Two-hand|-|Fiery Weapon|Check proc eligibility and uptime in each form. No numeric estimate.|Hypothesis|
+|Cat|Review|Two-hand|-|Crusader|Check proc eligibility and uptime in each form. No numeric estimate.|Hypothesis|
+|Bear|Review|Two-hand|-|Fiery Weapon|Check proc eligibility and uptime in each form. No numeric estimate.|Hypothesis|
+|Bear|Review|Two-hand|-|Crusader|Check proc eligibility and uptime in each form. No numeric estimate.|Hypothesis|
 |Cat|Endgame|Gloves|A|Greater Strength|Comparable to Greater Agility for Cat. Verify effect magnitude.|10|
 |All|Any|Gloves|Utility|Advanced Skinning|+10 Skinning. Check individual requirements.|11|
 |All|Any|Gloves|Utility|Skinning|+5 Skinning. Check individual requirements.|12|
@@ -181,4 +171,179 @@ Utility is a separate group for profession and convenience effects. Display it a
 |All|Any|Gloves|Utility|Fishing|+2 Fishing. Check individual requirements.|15|
 |All|Any|Gloves|Utility|Advanced Mining|Mining skill. Check individual requirements.|16|
 |All|Any|Gloves|Utility|Advanced Herbalism|Herbalism skill. Check individual requirements.|17|
-|All|Any|Gloves|Utility|Gatherer|Multiple gathering skills. Check individual requirements.|18|
+
+### Additional Forever leveling entries
+
+19. [WoW Forever profession database](https://www.wowhead.com/forever/spells/professions) and [Forever enchant IDs](https://zephras.com/forever/enUS/enchantment/). These recipes are listed without a combat tier while their relative value is reviewed.
+
+|Profile|Stage|Slot|Tier|Enhancement|Notes|Sources|
+|---|---|---|---|---|---|---|
+|All|Leveling|Chest|-|Light|Armor kit available for this slot.|19|
+|All|Leveling|Chest|-|Medium|Armor kit available for this slot.|19|
+|All|Leveling|Chest|-|Heavy|Armor kit available for this slot.|19|
+|All|Leveling|Chest|-|Thick|Armor kit available for this slot.|19|
+|All|Any|Chest|-|Rugged|Armor kit available for this slot.|19|
+|All|Leveling|Gloves|-|Light|Armor kit available for this slot.|19|
+|All|Leveling|Gloves|-|Medium|Armor kit available for this slot.|19|
+|All|Leveling|Gloves|-|Heavy|Armor kit available for this slot.|19|
+|All|Leveling|Gloves|-|Thick|Armor kit available for this slot.|19|
+|All|Any|Gloves|-|Rugged|Armor kit available for this slot.|19|
+|All|Leveling|Legs|-|Light|Armor kit available for this slot.|19|
+|All|Leveling|Legs|-|Medium|Armor kit available for this slot.|19|
+|All|Leveling|Legs|-|Heavy|Armor kit available for this slot.|19|
+|All|Leveling|Legs|-|Thick|Armor kit available for this slot.|19|
+|All|Any|Legs|-|Rugged|Armor kit available for this slot.|19|
+|All|Leveling|Feet|-|Light|Armor kit available for this slot.|19|
+|All|Leveling|Feet|-|Medium|Armor kit available for this slot.|19|
+|All|Leveling|Feet|-|Heavy|Armor kit available for this slot.|19|
+|All|Leveling|Feet|-|Thick|Armor kit available for this slot.|19|
+|All|Any|Feet|-|Rugged|Armor kit available for this slot.|19|
+|All|Leveling|Wrists|-|Inferior Stamina|Trainer recipe.|19|
+|All|Leveling|Wrists|-|Lesser Stamina|Trainer recipe.|19|
+|All|Leveling|Chest|-|Minor Stats|Trainer recipe.|19|
+
+### Forever spell records and prepared scrolls
+
+20. Forever records for [glove Agility](https://www.wowhead.com/forever/spell=13815), [glove Strength](https://www.wowhead.com/forever/spell=13887), [cloak Minor Protection](https://www.wowhead.com/forever/spell=7771), [bracer Minor Agility](https://www.wowhead.com/forever/spell=7779), [bracer Minor Strength](https://www.wowhead.com/forever/spell=7782), [bracer Minor Stamina](https://www.wowhead.com/forever/spell=7457), [boot Lesser Agility](https://www.wowhead.com/forever/spell=13637), [boot Minor Stamina](https://www.wowhead.com/forever/spell=7863) and [chest Inferior Stamina](https://www.wowhead.com/forever/spell=7420).
+
+|Profile|Stage|Slot|Tier|Enhancement|Notes|Sources|
+|---|---|---|---|---|---|---|
+|All|Leveling|Gloves|-|Agility|Forever leveling option. Combat tier pending.|20|
+|All|Leveling|Gloves|-|Strength|Forever leveling option. Combat tier pending.|20|
+|All|Leveling|Back|-|Minor Protection|Forever leveling option. Combat tier pending.|20|
+|All|Leveling|Wrists|-|Minor Agility|Forever leveling option. Combat tier pending.|20|
+|All|Leveling|Wrists|-|Minor Strength|Forever leveling option. Combat tier pending.|20|
+|All|Leveling|Wrists|-|Minor Stamina|Forever leveling option. Combat tier pending.|20|
+|All|Leveling|Feet|-|Lesser Agility|Forever leveling option. Combat tier pending.|20|
+|All|Leveling|Feet|-|Minor Stamina|Forever leveling option. Combat tier pending.|20|
+|All|Leveling|Chest|-|Inferior Stamina|Forever leveling option. Combat tier pending.|20|
+
+Effect IDs and material inputs reviewed against the following records. Live equipment and price checks are pending.
+
+| Enchant | Effect ID | Forever evidence |
+|---|---:|---|
+| Gloves Agility (+7) | 1887 | [Spell 13815](https://www.wowhead.com/forever/spell=13815) |
+| Gloves Strength (+7) | 927 | [Spell 13887](https://www.wowhead.com/forever/spell=13887) |
+| Gloves Greater Agility (+10) | 8206 | [Spell 20012](https://www.wowhead.com/forever/spell=20012), [scroll 273549](https://www.wowhead.com/forever/item=273549) |
+| Gloves Greater Strength (+10) | 8207 | [Spell 20013](https://www.wowhead.com/forever/spell=20013), [scroll 273550](https://www.wowhead.com/forever/item=273550) |
+| Gloves Superior Agility (+15) | 2564 | [Spell 25080](https://www.wowhead.com/forever/spell=25080), [scroll 273583](https://www.wowhead.com/forever/item=273583) |
+| Gloves Superior Strength (+15) | 2563 | [Spell 1248640](https://www.wowhead.com/forever/spell=1248640), [scroll 273623](https://www.wowhead.com/forever/item=273623) |
+| Gloves Healing Power | 2617 | [Spell 25079](https://www.wowhead.com/forever/spell=25079), [scroll 273582](https://www.wowhead.com/forever/item=273582) |
+| Gloves Arcane Power | 7647 | [Spell 1213626](https://www.wowhead.com/forever/spell=1213626) |
+| Gloves Natural Power | 8213 | [Spell 1248645](https://www.wowhead.com/forever/spell=1248645) |
+| Gloves Advanced Skinning | 8210 | [Spell 1248528](https://www.wowhead.com/forever/spell=1248528) |
+| Cloak Agility (+5) | 7667 | [Spell 1219587](https://www.wowhead.com/forever/spell=1219587) |
+| Cloak Lesser Agility (+3) | 849 | [Spell 13882](https://www.wowhead.com/forever/spell=13882) |
+| Boots Greater Agility (+7) | 1887 | [Spell 20023](https://www.wowhead.com/forever/spell=20023) |
+| Chest Minor Stats (+1) | 847 | [Spell 13626](https://www.wowhead.com/forever/spell=13626) |
+| Chest Greater Stats (+4) | 1891 | [Spell 20025](https://www.wowhead.com/forever/spell=20025) |
+
+Standalone scroll prices exclude scroll crafting materials. The material route values the reagents to enchant gear directly, so those routes remain separate.
+
+### Expanded gear coverage and leveling ranges
+
+21. Endgame rows rank at 60. Leveling rows rank below 60, with narrower intervals for the new kit recommendations. Options outside the guide interval remain browseable. Character level and target item level separately gate kit application.
+
+|Profile|Stage|Slot|Tier|Enhancement|Notes|Sources|
+|---|---|---|---|---|---|---|
+|All|Any|Chest|-|Mystic Medium|Level and target item checks use the Forever item tooltip.|21|
+|All|Any|Chest|-|Mystic Heavy|Level and target item checks use the Forever item tooltip.|21|
+|All|Any|Chest|-|Mystic Thick|Level and target item checks use the Forever item tooltip.|21|
+|All|Any|Chest|-|Mystic Rugged|Level and target item checks use the Forever item tooltip.|21|
+|All|Any|Chest|-|Wild Leather|Level and target item checks use the Forever item tooltip.|21|
+|Restoration|15-59|Chest|C|Mystic Medium|Spell power and armor are a leveling alternative in this slot.|21|
+|Restoration|30-59|Chest|B|Mystic Heavy|Spell power and armor are a leveling alternative in this slot.|21|
+|Restoration|40-59|Chest|B|Mystic Thick|Spell power and armor are a leveling alternative in this slot.|21|
+|Restoration|50-59|Chest|B|Mystic Rugged|Spell power and armor are a leveling alternative in this slot.|21|
+|Balance|15-59|Chest|C|Mystic Medium|Spell power and armor are a leveling alternative in this slot.|21|
+|Balance|30-59|Chest|B|Mystic Heavy|Spell power and armor are a leveling alternative in this slot.|21|
+|Balance|40-59|Chest|B|Mystic Thick|Spell power and armor are a leveling alternative in this slot.|21|
+|Balance|50-59|Chest|B|Mystic Rugged|Spell power and armor are a leveling alternative in this slot.|21|
+|All|Any|Gloves|-|Mystic Medium|Level and target item checks use the Forever item tooltip.|21|
+|All|Any|Gloves|-|Mystic Heavy|Level and target item checks use the Forever item tooltip.|21|
+|All|Any|Gloves|-|Mystic Thick|Level and target item checks use the Forever item tooltip.|21|
+|All|Any|Gloves|-|Mystic Rugged|Level and target item checks use the Forever item tooltip.|21|
+|All|Any|Gloves|-|Wild Leather|Level and target item checks use the Forever item tooltip.|21|
+|Restoration|15-59|Gloves|C|Mystic Medium|Spell power and armor are a leveling alternative in this slot.|21|
+|Restoration|30-59|Gloves|B|Mystic Heavy|Spell power and armor are a leveling alternative in this slot.|21|
+|Restoration|40-59|Gloves|B|Mystic Thick|Spell power and armor are a leveling alternative in this slot.|21|
+|Restoration|50-59|Gloves|B|Mystic Rugged|Spell power and armor are a leveling alternative in this slot.|21|
+|Balance|15-59|Gloves|C|Mystic Medium|Spell power and armor are a leveling alternative in this slot.|21|
+|Balance|30-59|Gloves|B|Mystic Heavy|Spell power and armor are a leveling alternative in this slot.|21|
+|Balance|40-59|Gloves|B|Mystic Thick|Spell power and armor are a leveling alternative in this slot.|21|
+|Balance|50-59|Gloves|B|Mystic Rugged|Spell power and armor are a leveling alternative in this slot.|21|
+|All|Any|Legs|-|Mystic Medium|Level and target item checks use the Forever item tooltip.|21|
+|All|Any|Legs|-|Mystic Heavy|Level and target item checks use the Forever item tooltip.|21|
+|All|Any|Legs|-|Mystic Thick|Level and target item checks use the Forever item tooltip.|21|
+|All|Any|Legs|-|Mystic Rugged|Level and target item checks use the Forever item tooltip.|21|
+|All|Any|Legs|-|Wild Leather|Level and target item checks use the Forever item tooltip.|21|
+|Restoration|15-59|Legs|C|Mystic Medium|Spell power and armor are a leveling alternative in this slot.|21|
+|Restoration|30-59|Legs|B|Mystic Heavy|Spell power and armor are a leveling alternative in this slot.|21|
+|Restoration|40-59|Legs|B|Mystic Thick|Spell power and armor are a leveling alternative in this slot.|21|
+|Restoration|50-59|Legs|B|Mystic Rugged|Spell power and armor are a leveling alternative in this slot.|21|
+|Balance|15-59|Legs|C|Mystic Medium|Spell power and armor are a leveling alternative in this slot.|21|
+|Balance|30-59|Legs|B|Mystic Heavy|Spell power and armor are a leveling alternative in this slot.|21|
+|Balance|40-59|Legs|B|Mystic Thick|Spell power and armor are a leveling alternative in this slot.|21|
+|Balance|50-59|Legs|B|Mystic Rugged|Spell power and armor are a leveling alternative in this slot.|21|
+|All|Any|Feet|-|Mystic Medium|Level and target item checks use the Forever item tooltip.|21|
+|All|Any|Feet|-|Mystic Heavy|Level and target item checks use the Forever item tooltip.|21|
+|All|Any|Feet|-|Mystic Thick|Level and target item checks use the Forever item tooltip.|21|
+|All|Any|Feet|-|Mystic Rugged|Level and target item checks use the Forever item tooltip.|21|
+|All|Any|Feet|-|Wild Leather|Level and target item checks use the Forever item tooltip.|21|
+|Restoration|15-59|Feet|C|Mystic Medium|Spell power and armor are a leveling alternative in this slot.|21|
+|Restoration|30-59|Feet|B|Mystic Heavy|Spell power and armor are a leveling alternative in this slot.|21|
+|Restoration|40-59|Feet|B|Mystic Thick|Spell power and armor are a leveling alternative in this slot.|21|
+|Restoration|50-59|Feet|B|Mystic Rugged|Spell power and armor are a leveling alternative in this slot.|21|
+|Balance|15-59|Feet|C|Mystic Medium|Spell power and armor are a leveling alternative in this slot.|21|
+|Balance|30-59|Feet|B|Mystic Heavy|Spell power and armor are a leveling alternative in this slot.|21|
+|Balance|40-59|Feet|B|Mystic Thick|Spell power and armor are a leveling alternative in this slot.|21|
+|Balance|50-59|Feet|B|Mystic Rugged|Spell power and armor are a leveling alternative in this slot.|21|
+|Cat|1-59|Gloves|B|Agility|Equal +7 stat ranks are grouped as Cat alternatives.|21|
+|Cat|1-59|Gloves|B|Strength|Equal +7 stat ranks are grouped as Cat alternatives.|21|
+|Bear|1-59|Wrists|C|Minor Stamina|Use as a passive mitigation or survival option while leveling.|21|
+|Bear|1-59|Wrists|B|Lesser Stamina|Use as a passive mitigation or survival option while leveling.|21|
+|Bear|1-59|Feet|C|Minor Stamina|Use as a passive mitigation or survival option while leveling.|21|
+|Bear|1-59|Feet|B|Greater Stamina|Use as a passive mitigation or survival option while leveling.|21|
+|Bear|1-59|Chest|C|Inferior Stamina|Use as a passive mitigation or survival option while leveling.|21|
+|Bear|1-59|Back|C|Minor Protection|Use as a passive mitigation or survival option while leveling.|21|
+|Restoration|1-59|Wrists|B|Lesser Healing Power|Direct healing or spirit can be useful while leveling.|21|
+|Restoration|1-59|Neck|B|Healing Power|Direct healing or spirit can be useful while leveling.|21|
+|Restoration|1-59|Main hand|B|Insight|Direct healing or spirit can be useful while leveling.|21|
+|Balance|1-59|Wrists|B|Lesser Healing Power|Spell throughput alternative while leveling.|21|
+|Balance|1-59|Neck|B|Spell Power|Spell throughput alternative while leveling.|21|
+|Balance|1-59|Main hand|B|Revelation|Spell throughput alternative while leveling.|21|
+|All|Any|Head|-|Arcanum of Focus|Quest acquisition or reputation requirements apply.|21|
+|All|Any|Legs|-|Arcanum of Focus|Quest acquisition or reputation requirements apply.|21|
+|All|Any|Head|-|Constitution|Quest acquisition or reputation requirements apply.|21|
+|All|Any|Legs|-|Constitution|Quest acquisition or reputation requirements apply.|21|
+|All|Any|Head|-|Rapidity|Quest acquisition or reputation requirements apply.|21|
+|All|Any|Legs|-|Rapidity|Quest acquisition or reputation requirements apply.|21|
+|All|Any|Shoulders|-|Chromatic Mantle of the Dawn|Quest acquisition or reputation requirements apply.|21|
+
+| Slot | Forever spell records |
+|---|---|
+| Neck | [Agility](https://www.wowhead.com/forever/spell=1249059), [Strength](https://www.wowhead.com/forever/spell=1249019), [Healing Power](https://www.wowhead.com/forever/spell=1249058), [Spell Power](https://www.wowhead.com/forever/spell=1249057), [Deflection](https://www.wowhead.com/forever/spell=1249060) |
+| Wrists | [Superior Agility](https://www.wowhead.com/forever/spell=1248599), [Greater Agility](https://www.wowhead.com/forever/spell=1248500), [Superior Stamina](https://www.wowhead.com/forever/spell=20011), [Superior Intellect](https://www.wowhead.com/forever/spell=1248661), [Healing Power](https://www.wowhead.com/forever/spell=23802), [Lesser Healing Power](https://www.wowhead.com/forever/spell=1248498), [Greater Spellpower](https://www.wowhead.com/forever/spell=1220624) |
+| Back | [Superior Defense](https://www.wowhead.com/forever/spell=20015), [Dodge](https://www.wowhead.com/forever/spell=25086), [Greater Resistance](https://www.wowhead.com/forever/spell=20014), [Subtlety](https://www.wowhead.com/forever/spell=25084) |
+| Chest | [Major Stamina](https://www.wowhead.com/forever/spell=20026), [Major Intellect](https://www.wowhead.com/forever/spell=20028) |
+| Feet | [Greater Stamina](https://www.wowhead.com/forever/spell=20020), [Speed](https://www.wowhead.com/forever/spell=1328948), [Spirit](https://www.wowhead.com/forever/spell=20024) |
+| Off hand | [Wisdom](https://www.wowhead.com/forever/spell=1219579), [Excellent Spirit](https://www.wowhead.com/forever/spell=1219578) |
+| Main hand | [Healing Power](https://www.wowhead.com/forever/spell=22750), [Spell Power](https://www.wowhead.com/forever/spell=22749), [Insight](https://www.wowhead.com/forever/spell=1248757), [Revelation](https://www.wowhead.com/forever/spell=1248805) |
+| Two-hand | [Agility](https://www.wowhead.com/forever/spell=27837), [Mighty Healing Power](https://www.wowhead.com/forever/spell=1248636), [Mighty Spell Power](https://www.wowhead.com/forever/spell=1248607) |
+
+| Route | Evidence |
+|---|---|
+| Mystic kits | [Medium](https://www.wowhead.com/forever/spell=1255124), [Heavy](https://www.wowhead.com/forever/spell=1255096), [Thick](https://www.wowhead.com/forever/spell=1255074), [Rugged](https://www.wowhead.com/forever/spell=1254966) |
+| Wild Leather kit | [Pattern](https://www.wowhead.com/forever/item=279307), [craft](https://www.wowhead.com/forever/spell=1306532), [effect](https://www.wowhead.com/forever/spell=1306907) |
+| Head and legs | [Voracity](https://www.wowhead.com/forever/quest=4484), [Constitution](https://www.wowhead.com/forever/quest=4481), [Rapidity](https://www.wowhead.com/forever/quest=7483), [Focus](https://www.wowhead.com/forever/quest=7484) |
+| Shoulders | [Chromatic Mantle quest](https://www.wowhead.com/forever/quest=5517), [effect](https://www.wowhead.com/forever/spell=22599) |
+| Leveling and playstyle context | [Cat](https://www.wowhead.com/forever/guide/classes/druid/feral/enchants-consumables-pve-dps), [Restoration](https://www.wowhead.com/forever/guide/classes/druid/restoration/enchants-consumables-pve-healer), [Balance](https://www.wowhead.com/forever/guide/classes/druid/balance/enchants-consumables-pve-dps) |
+
+Acquisition routes show nonmarket components and turn-in fees separately. The Market Inputs total and price sort include the quoted tradable inputs only. Sources, application restrictions, and form-specific value still need live checks.
+
+### Gap review
+
+- Replaced the unspecified Lesser Arcane Amalgamation entries with the individually identified arcanum choices already in the catalog. The Focus arcanum retains its proposed Restoration tier.
+- Removed the unsupported Gatherer entry. The confirmed Forever gathering enchants stay under Utility.
+- Added the remaining supported effects and materials for [Superior Deflection](https://www.wowhead.com/forever/spell=1248665), [Recovery](https://www.wowhead.com/forever/spell=1248760), [Spellblasting](https://www.wowhead.com/forever/spell=1219580), [Crusader](https://www.wowhead.com/forever/spell=20034) and [Fiery Weapon](https://www.wowhead.com/forever/spell=13898). Proc descriptions describe the spell effect. Feral trigger rates and effectiveness remain unverified.
+- Reviewed Utility spell records for [Advanced Mining](https://www.wowhead.com/forever/spell=13841), [Advanced Herbalism](https://www.wowhead.com/forever/spell=13868), [Skinning](https://www.wowhead.com/forever/spell=13698), [Mining](https://www.wowhead.com/forever/spell=13612), [Herbalism](https://www.wowhead.com/forever/spell=13617) and [Fishing](https://www.wowhead.com/forever/spell=13620).

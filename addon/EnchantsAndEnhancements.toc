@@ -1,9 +1,15 @@
 ## Interface: 16001
 ## Title: Enchants & Enhancements
-## Version: 0.0.2-dev
-## Notes: Druid PvE tier research preview. All rankings unverified.
+## Version: 0.1.0-beta.2
+## Notes: All-class PvE enhancement and consumable browser for WoW Forever. Provisional guide tiers.
 ## OptionalDeps: Auctionator
 ## SavedVariablesPerCharacter: EEPreferences
 Tiers.lua
+ClassGuides.lua
+Market.lua
+Gear.lua
+Professions.lua
+Consumables.lua
+ConsumableWindow.lua
 Window.lua
 Core.lua

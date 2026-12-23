@@ -1,8 +1,12 @@
 [CmdletBinding(SupportsShouldProcess)]
-param([string]$GameRoot='D:\World of Warcraft\_forever_')
+param(
+  [string]$GameRoot='D:\World of Warcraft\_forever_',
+  [string]$AddonSource
+)
 $ErrorActionPreference='Stop'
 $name='EnchantsAndEnhancements'
-$source=Join-Path (Split-Path $PSScriptRoot -Parent) 'addon'
+if (!$AddonSource) { $AddonSource=Join-Path (Split-Path $PSScriptRoot -Parent) 'addon' }
+$source=(Get-Item -LiteralPath $AddonSource).FullName
 $root=(Get-Item -LiteralPath $GameRoot).FullName
 if ((Split-Path $root -Leaf) -ne '_forever_') {throw 'Expected the _forever_ client folder'}
 $base=(Get-Item -LiteralPath (Join-Path $root 'Interface\AddOns')).FullName

@@ -3,6 +3,8 @@ SLASH_ENCHANTSANDENHANCEMENTS1 = "/enchantsande"
 if not SLASH_ENCHANTSANDENHANCEMENTS2 then SLASH_ENCHANTSANDENHANCEMENTS2 = "/ee" end
 SlashCmdList.ENCHANTSANDENHANCEMENTS = function(query)
   query = query:lower():match("^%s*(.-)%s*$")
+  if query == "status" then ns.status() return end
+  if query == "gear" then ns.gearDiagnostics() return end
   if query == "" then
     ns.Toggle()
     return
@@ -35,3 +37,98 @@ SlashCmdList.ENCHANTSANDENHANCEMENTS = function(query)
   end
   print(#results .. " matching research entries. Eligibility has not been checked.")
 end
+
+if Minimap then
+  local launcher=CreateFrame("Button","EEMinimapButton",Minimap)
+  launcher:SetSize(32,32)
+  launcher:SetFrameStrata("MEDIUM")
+  local defaultAngle=math.rad(140)
+  local angle=defaultAngle
+
+  local function radii()
+    return Minimap:GetWidth()/2+6, Minimap:GetHeight()/2+6
+  end
+
+  local function position()
+    local x,y=math.cos(angle),math.sin(angle)
+    local shape=GetMinimapShape and GetMinimapShape() or "ROUND"
+    local vertical,oppositeVertical="TOP","BOTTOM"
+    local horizontal,oppositeHorizontal="RIGHT","LEFT"
+    if y<0 then vertical,oppositeVertical=oppositeVertical,vertical end
+    if x<0 then horizontal,oppositeHorizontal=oppositeHorizontal,horizontal end
+
+    local square=shape=="SQUARE"
+    if shape:sub(1,7)=="CORNER-" then
+      square=shape~="CORNER-"..vertical..horizontal
+    elseif shape:sub(1,5)=="SIDE-" then
+      square=shape~="SIDE-"..vertical and shape~="SIDE-"..horizontal
+    elseif shape:sub(1,10)=="TRICORNER-" then
+      square=shape=="TRICORNER-"..oppositeVertical..oppositeHorizontal
+    end
+    local radiusX,radiusY=radii()
+    local distance=square and 1/math.max(math.abs(x),math.abs(y)) or 1
+    launcher:ClearAllPoints()
+    launcher:SetPoint("CENTER",Minimap,"CENTER",x*radiusX*distance,y*radiusY*distance)
+  end
+
+  local function followCursor()
+    local centerX,centerY=Minimap:GetCenter()
+    if not centerX then return end
+    local cursorX,cursorY=GetCursorPosition()
+    local scale=Minimap:GetEffectiveScale()
+    local radiusX,radiusY=radii()
+    local x=(cursorX/scale-centerX)/radiusX
+    local y=(cursorY/scale-centerY)/radiusY
+    if x==0 and y==0 then return end
+    angle=math.atan2(y,x)
+    position()
+  end
+
+  launcher:RegisterEvent("PLAYER_LOGIN")
+  launcher:RegisterEvent("PLAYER_ENTERING_WORLD")
+  launcher:SetScript("OnEvent",function(_,event)
+    if event=="PLAYER_LOGIN" then
+      local saved=type(EEPreferences)=="table" and EEPreferences.minimapAngle
+      angle=type(saved)=="number" and saved>=-math.pi and saved<=math.pi and saved or defaultAngle
+    end
+    position()
+  end)
+  Minimap:HookScript("OnSizeChanged",position)
+  launcher:RegisterForClicks("LeftButtonUp")
+  launcher:RegisterForDrag("LeftButton")
+  launcher:SetScript("OnDragStart",function(self)
+    GameTooltip:Hide()
+    followCursor()
+    self:SetScript("OnUpdate",followCursor)
+  end)
+  local function stopDrag(self)
+    self:SetScript("OnUpdate",nil)
+    if type(EEPreferences)~="table" then EEPreferences={} end
+    EEPreferences.minimapAngle=angle
+  end
+  launcher:SetScript("OnDragStop",stopDrag)
+  launcher:SetScript("OnHide",function(self)
+    if self:GetScript("OnUpdate") then stopDrag(self) end
+  end)
+  position()
+  local icon=launcher:CreateTexture(nil,"ARTWORK")
+  icon:SetSize(20,20)
+  icon:SetPoint("CENTER")
+  icon:SetTexture("Interface\\Icons\\Trade_Engraving")
+  local ring=launcher:CreateTexture(nil,"OVERLAY")
+  ring:SetSize(52,52)
+  ring:SetPoint("TOPLEFT")
+  ring:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+  launcher:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
+  launcher:SetScript("OnClick",ns.Toggle)
+  launcher:SetScript("OnEnter",function(self)
+    GameTooltip:SetOwner(self,"ANCHOR_LEFT")
+    GameTooltip:AddLine("Enchants & Enhancements")
+    GameTooltip:AddLine("Click to open or close the addon.",1,1,1)
+    GameTooltip:AddLine("Left-drag to move around the minimap.",1,1,1)
+    GameTooltip:Show()
+  end)
+  launcher:SetScript("OnLeave",function() GameTooltip:Hide() end)
+end
+
+ns.watchProfessionRecipes()

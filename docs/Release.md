@@ -1,0 +1,38 @@
+# CurseForge beta draft
+
+**Enchants & Enhancements 0.1.0-beta.2**
+
+Compare WoW Forever enchants, armor kits, arcanums, and consumables without leaving the game. Browse level 60 PvE recommendations for all nine classes, check equipped effects, compare equipment and recipe requirements, and price ingredients with Auctionator. The separate Consumables tab lists food, potions, weapon coatings and other buffs with level checks and cost per use.
+
+- Release channel: Beta.
+- Target: World of Warcraft Forever, interface 16001. Local executable reports 1.60.1.71542. Confirm the client build and exact game version selector while staging the upload.
+- Main file: `EnchantsAndEnhancements-0.1.0-beta.2.zip`. It contains one matching addon folder and its runtime manifest files.
+- Suggested listing categories: professions, equipment and auction economy, subject to the available CurseForge categories.
+- Default publication license proposal: All Rights Reserved. The project owner can confirm or select an open-source license during upload. The package bundles original addon code and links out to data evidence in the repository.
+- Dependencies: Auctionator is optional. List it as an optional dependency if the project form offers that relationship.
+- Screenshots to capture from the live build: equipped gloves and two alternatives, recipe and price details, Consumables with level preview, and the draggable minimap launcher.
+- Limitations: tiers are provisional, unrecognized enchants display their IDs, some recipes have unknown sources or inputs, and cached prices depend on local Auctionator data.
+
+## Changelog
+
+- Added 28 specialization profiles, the BiS by slot view, and role-based buff browsing.
+- Added hoverable icons for enhancement spells, buff items and their reagents.
+- Added ranged scopes, separate shield and off-hand weapon slots, and more source and profession requirements.
+
+- Draggable minimap button with saved position and minimap shape support.
+- Expanded Forever effect IDs, recipe sources, armor kits, leveling enchants and libram turn-ins.
+- Compare equipped and proposed effects, with numeric differences where the stats match.
+- Price ingredients and finished items separately. Sort material cost both ways. Leave missing quotes last.
+- Preview levels, check documented item restrictions, and filter the catalog by profession, ownership and budget.
+- Track observed own-character recipe knowledge. Linked, guild and incomplete scans preserve learned entries.
+- Browse XP food, potions, oils, stones, elixirs, flasks and a scroll in a separate tab.
+
+## Release gates
+
+1. Run the [live test matrix](Local-Test.md) on the exact ZIP with and without Auctionator. Record results and capture screenshots.
+2. Confirm current Forever version tagging, name availability, final license, and original project art. Free addon distribution follows the [Blizzard addon policy](https://us.forums.blizzard.com/en/wow/t/ui-add-on-development-policy/24534).
+3. Upload only after the owner approves publication. See the [CurseForge submission guide](https://support.curseforge.com/support/solutions/articles/9000199552) and [file settings](https://support.curseforge.com/support/solutions/articles/9000197241).
+
+## Bug report fields
+
+Include addon version and client build from `/ee status`, profile, character and preview level, slot, item or recipe, steps, expected and actual result, and any Lua error. For a missed enchant, include the relevant ID from `/ee gear`. For price differences, include the realm, auction house, cached quote age and whether you are comparing materials or a finished item. Omit account names and credentials.

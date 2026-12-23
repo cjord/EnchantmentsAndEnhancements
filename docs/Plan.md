@@ -1,7 +1,7 @@
 # Enchants & Enhancements | Development and release plan
 
 **Current UI decision.** Classic is the default. Options offers Modern with the same controls and data. The Druid specialization dropdown selects Feral (Cat), Feral (Bear), Restoration or Balance. Save both choices per character. Manual selection avoids guessing Cat versus Bear from shared talents. This supersedes earlier skin deferrals.
-4 December 2026 • Design target • Target WoW Forever on CurseForge
+4 December 2026  Design target  Target WoW Forever on CurseForge
 
 ## First release
 
@@ -54,10 +54,10 @@ Search names, stats, materials, NPCs, zones and sources. Combine numeric price, 
 
 Curate BiS, A, B, C and D per profile and level bracket. Default to guide order. Keep guide tiers stable under search, price filters and sorting. Keep rank independent of price. Break ties by name and ID. Explain situational tradeoffs and mark provisional entries. Only claim best verified when coverage supports it.
 
-- Cat — physical throughput, hit saturation and form interactions.
-- Bear — distinguish mitigation, survivability and threat.
-- Restoration — distinguish throughput from sustained healing and mana efficiency.
-- Balance — compare spell hit, damage and mana constraints.
+- Cat - physical throughput, hit saturation and form interactions.
+- Bear - distinguish mitigation, survivability and threat.
+- Restoration - distinguish throughput from sustained healing and mana efficiency.
+- Balance - compare spell hit, damage and mana constraints.
 
 Distinguish empty slot, unenhanced item, recognized effect, unknown ID and pending item data. Match by inventory slot and identity. Refresh on swaps. Warn about replacement conflicts. Show unlike stats side by side.
 
@@ -184,3 +184,15 @@ These are design notes for later evaluation. None expands the first-release comm
 Group comparable choices within a slot, profile and level range. Multiple entries can share any tier including BiS. Alphabetical order within a tier carries no performance meaning. For Cat, group Strength and Agility at comparable benefit. Check magnitude and availability before pairing ranks. Price, bag counts and filtering never change a tier.
 
 Utility is a separate group for profession and convenience effects. Display it after combat tiers with a divider and teal text. Keep movement speed and other meaningful encounter effects in combat tiers with a situational explanation. Unranked and Unverified remain independent of Utility. Shared rows apply across profiles and stages, subject to actual item requirements.
+
+## Beta status and open validation
+
+The repository implements the enhancement browser, both price routes, gear comparisons, level preview and researched kit checks, profession recipe state, and the consumables pilot. The packaging script tests the exact ZIP in disposable clean and upgrade installs.
+
+- Record the live Forever test pass on interface 16001. Check the minimap, both detail views, gear swaps, the profession scan, and Auctionator parity.
+- Confirm the remaining provisional ranks, recipe routes and requirements in-game. Prioritize missing leveling enchants and gear effect IDs reported by players. Keep unsupported form interactions and item requirements flagged.
+- Expand verified use and target restrictions beyond the kit and consumable pilot. Collect before-and-after gear fixtures for the four Druid profiles.
+- Recruit a non-enchanter and a character with Enchanting, Leatherworking or Cooking for recipe-cache and partial-scan testing.
+- Capture release screenshots, confirm title, license and game-version metadata, then publish with owner approval. See [the beta listing draft](Release.md).
+
+PvP and rankings for additional classes, multicharacter recipe sharing, active aura tracking, and shopping lists remain follow-up features.

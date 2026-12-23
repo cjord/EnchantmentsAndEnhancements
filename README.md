@@ -1,22 +1,40 @@
 # Enchants & Enhancements
 
-WoW Forever PvE reference for Druid Cat, Bear, Restoration and Balance. Early research build. **All tiers are unverified.**
+A WoW Forever reference for comparing equipped enchants, permanent enhancements, recipe costs and consumables. The beta includes provisional level 60 PvE recommendations for 28 profiles across all nine classes.
 
-- [Tier matrix, evidence and open questions](docs/Tiers.md)
-- [Design sheets](docs/Design.md) and [interactive mockups](docs/Mockups.html) (download and open locally)
-- [Development plan](docs/Plan.md)
+## Install and open
 
-## Try the research build
+1. Double-click **Install.cmd** from this checkout, or use `powershell -ExecutionPolicy Bypass -File .\scripts\deploy-local.ps1`.
+2. Restart WoW when installing for the first time or updating the manifest. A Lua-only update can use `/reload`.
+3. Open `/ee` or click the minimap launcher. Left-drag the launcher to move it around the rim.
 
-Run from the checkout in PowerShell.
+The installer defaults to `D:\World of Warcraft\_forever_`. Use `-GameRoot` for a different installation. It copies the manifest files, verifies the copy, and keeps the prior version outside AddOns. SavedVariables stay in the game profile. Roll back by closing WoW, moving the new version aside, and restoring the printed backup at `Interface\AddOns\EnchantsAndEnhancements`.
+
+## Browse and compare
+
+- **Enchantments** includes **BiS by slot**, equipped gear, recipe sources, profession skill, material costs, and finished-item quotes when recorded. Hover enhancement and reagent icons for tooltips, or click an enhancement to expand its materials. Use **Options** for Classic or Modern and to filter by tier, eligibility, profession, recipe knowledge, or cost.
+- **Consumables** starts at items usable at your selected level. Browse XP food, potions, weapon buffs and other buffs. Sort by buy price, craft price, or the selected specialization's preferred stats. Use **Guide buffs** to see only the recommendations for that profile.
+- Enter a level in the lower-left field and press Enter to preview. Click **Preview** to return to your actual level. Equipped gear always shows the real character.
+- Open your own profession window to populate recipe knowledge. The addon scans recognized self-owned windows and displays recorded data for that character.
+- Auctionator is optional. Prices are cached estimates. Use `/ee status` for client and market diagnostics and `/ee gear` for recognized and unresolved equipped enchant IDs. `/ee restoration gloves` still searches the enchant catalog in chat.
+
+## Test and package
+
+Run from the checkout root with Lua 5.1 and PowerShell.
 
 ```powershell
-.\scripts\test.ps1
-.\scripts\deploy-local.ps1 -WhatIf
-.\scripts\deploy-local.ps1
+lua scripts/test-market.lua
+lua scripts/test-guides.lua
+lua scripts/test-professions.lua
+lua scripts/test-consumables.lua
+lua scripts/test-window.lua
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-beta.ps1
 ```
 
-Default client is D:\World of Warcraft\_forever_. Override with -GameRoot pointing to another _forever_ installation. The installer copies manifest files only, checks hashes, and retains the previous addon folder outside AddOns. To roll back, close WoW, move the current EnchantsAndEnhancements folder aside and move the printed backup back to that exact folder name. SavedVariables are untouched.
+For an optional integration test, run `lua scripts/test-auctionator.lua "D:/World of Warcraft/_forever_/Interface/AddOns/Auctionator/Source"`. It uses the installed price and age functions with a controlled cache. Live auction prices still need an in-game comparison.
 
-Enable the addon and restart for initial discovery. Check /run print(GetBuildInfo()) against the provisional interface 16001. Use /ee restoration gloves, /ee bear or /enchantsande cat leveling. Use /reload after Lua edits. Open /ee for the equipment browser. Select a Druid specialization and slot. Options switches between Classic (default) and Modern. Appearance and specialization persist per character. Text queries still search chat. The browser lists research entries across stages. Level eligibility, consumables, full details and Auctionator pricing remain planned. No CurseForge release yet.
-Use /ee utility or /ee cat gloves. Shared profession entries appear once and also match profile searches. Ties are intentional.
+The package script builds a runtime-only ZIP in `dist`, then validates that exact archive against a temporary clean installation and an upgrade with a SavedVariables fixture. See the [live test matrix](docs/Local-Test.md) and [release draft](docs/Release.md).
+
+[Development plan](docs/Plan.md) ? [Tier evidence](docs/Tiers.md) ? [Consumable evidence](docs/Consumables.md) ? [Design](docs/Design.md)
+[All-class guide sources](docs/ClassGuides.md)

@@ -1,18 +1,42 @@
 -- Run from the repository root with Lua 5.1. Simulates state changes only.
 UISpecialFrames,SlashCmdList,UIParent={},{},{}
+local equipped="|Hitem:123:8206:0|h[Test gloves]|h"
+function GetInventoryItemLink(_,id) if id==10 then return equipped end end
+GameTooltip={SetHyperlink=function(self,link) self.link=link end, Hide=function() end, SetOwner=function() end, AddLine=function() end, Show=function() end}
+local cursorX,cursorY=0,0
+local minimapShape="ROUND"
+Minimap={
+  GetWidth=function() return 148 end,
+  GetHeight=function() return 148 end,
+  GetCenter=function() return 100,100 end,
+  GetEffectiveScale=function() return 2 end,
+  HookScript=function(self,name,handler) self[name]=handler end,
+}
+function GetCursorPosition() return cursorX,cursorY end
+function GetMinimapShape() return minimapShape end
+local characterLevel=60
+function UnitLevel() return characterLevel end
+function GetDetailedItemLevelInfo() return 25 end
 local frames={}
 local api={}
-for name in ("SetPoint SetSize SetFrameStrata SetMovable SetClampedToScreen EnableMouse RegisterForDrag SetJustifyH SetHighlightTexture SetTexture SetTexCoord SetFrameLevel SetDesaturated SetBackdropColor SetBackdropBorderColor SetFontObject SetTextColor StartMoving StopMovingOrSizing"):gmatch("%S+") do
+for name in ("SetOrientation SetThumbTexture SetValueStep SetObeyStepOnDrag SetMinMaxValues RegisterForClicks SetNumeric SetMaxLetters ClearFocus SetWordWrap ClearAllPoints EnableMouseWheel SetAutoFocus SetColorTexture RegisterEvent SetSize SetFrameStrata SetMovable SetClampedToScreen EnableMouse RegisterForDrag SetJustifyH SetHighlightTexture SetTexture SetTexCoord SetFrameLevel SetDesaturated SetBackdropColor SetBackdropBorderColor SetFontObject SetTextColor StartMoving StopMovingOrSizing"):gmatch("%S+") do
   api[name]=function() end
 end
 function CreateFrame(kind,name,parent)
   local f=setmetatable({parent=parent,shown=true},{__index=api})
+  if name=="EELevelPreview" then levelInput=f
+  elseif kind=="EditBox" and not search then search=f end
   frames[#frames+1]=f
   if name then _G[name]=f end
   return f
 end
 function api:CreateFontString() return CreateFrame("text",nil,self) end
 api.CreateTexture=api.CreateFontString
+function api:SetValue(v) self.sliderValue=v if self.OnValueChanged then self:OnValueChanged(v) end end
+function api:SetPoint(...) self.point={...} end
+function api:GetScript(k) return self[k] end
+function api:HasFocus() return false end
+function api:GetText() return self.value end
 function api:SetText(t) self.value=t end
 function api:SetScript(k,v) self[k]=v end
 function api:GetFrameLevel() return 1 end
@@ -22,9 +46,9 @@ function api:IsShown() return self.shown end
 function api:SetShown(v) self.shown=v if not v and self.OnHide then self:OnHide() end end
 function api:Hide() self:SetShown(false) end
 function api:visible() return self.shown and (not self.parent or self.parent==UIParent or self.parent:visible()) end
-local function find(text)
+local function find(text,partial)
   for _,f in ipairs(frames) do
-    if f.value==text and f:visible() then return f.parent end
+    if (f.value==text or (partial and f.value and f.value:find(text,1,true))) and f:visible() then return f.parent end
   end
   error("Missing "..text)
 end
@@ -34,25 +58,62 @@ local function click(text)
   b.OnClick(b)
 end
 local function loadAddon()
+  search=nil
   local ns={}
-  for _,file in ipairs({"Tiers","Window","Core"}) do
+  for _,file in ipairs({"Tiers","ClassGuides","Market","Gear","Professions","Consumables","ConsumableWindow","Window","Core"}) do
     assert(loadfile("addon/"..file..".lua"))("EnchantsAndEnhancements",ns)
   end
-  SlashCmdList.ENCHANTSANDENHANCEMENTS("")
+  EEMinimapButton:OnEvent("PLAYER_LOGIN")
+  EEMinimapButton:OnClick()
 end
 loadAddon()
 assert(EEBrowser.style.edgeSize==32)
-find("Superior Agility")
+local launcher=EEMinimapButton
+cursorX,cursorY=600,200
+launcher:OnDragStart()
+assert(math.abs(launcher.point[4]-80)<1e-8 and math.abs(launcher.point[5])<1e-8)
+cursorX,cursorY=600,600
+launcher:OnUpdate()
+assert(math.abs(launcher.point[4]-80/math.sqrt(2))<1e-8)
+launcher:OnDragStop()
+assert(launcher.OnUpdate==nil and math.abs(EEPreferences.minimapAngle-math.pi/4)<1e-8)
+minimapShape="SQUARE"
+Minimap:OnSizeChanged()
+assert(math.abs(launcher.point[4]-80)<1e-8 and math.abs(launcher.point[5]-80)<1e-8)
+minimapShape="ROUND"
+local first=find("Superior Agility")
+first:OnEnter()
+first.iconHit:OnEnter()
+assert(GameTooltip.link=="item:273583")
+assert(find("|cffd39affTest gloves|r").description:find("Greater Agility"))
+first.iconHit:OnClick()
+find("Bags / needed",true)
+local reagentHovered
+for _,frame in ipairs(frames) do
+  if frame.material and frame.material.id==20725 and frame:visible() then
+    frame:OnEnter()
+    assert(GameTooltip.link=="item:20725")
+    reagentHovered=true
+  end
+end
+assert(reagentHovered,"Expanded reagent icon was not visible")
+click("Superior Agility")
+equipped="|Hitem:123:999999:0|h[Test gloves]|h"
+EEBrowser:OnEvent("PLAYER_EQUIPMENT_CHANGED")
+find("|cffaaaaaaUnknown|r")
+equipped="|Hitem:123:0:0|h[Test gloves]|h"
+EEBrowser:OnEvent("PLAYER_EQUIPMENT_CHANGED")
+find("|cffaaaaaaNone|r")
 click("Next")
 find("Advanced Skinning")
 click("Previous")
-click("Feral (Cat)     v")
+click("Feral (Cat)")
 click("Feral (Bear)")
-find("Wild Leather")
-click("Feral (Bear)     v")
+find("Wild Leather Armor Kit")
+click("Feral (Bear)")
 click("Balance")
 find("Arcane Power")
-click("Balance     v")
+click("Balance")
 click("Restoration")
 find("Healing Power")
 click("Options")
@@ -61,9 +122,117 @@ assert(EEBrowser.style.edgeSize==1 and EEPreferences.spec=="Restoration")
 SlashCmdList.ENCHANTSANDENHANCEMENTS("")
 assert(not EEBrowser:IsShown())
 loadAddon()
+assert(math.abs(EEMinimapButton.point[4]-80/math.sqrt(2))<1e-8)
 assert(EEBrowser.style.edgeSize==1)
-find("Restoration     v")
+find("Restoration")
 click("Options")
 click("Classic")
 assert(EEBrowser.style.edgeSize==32)
-print("Window state checks passed")
+click("Druid")
+click("Mage")
+click("Arcane")
+click("Frost")
+click("All enchants")
+search:SetText("superior agility")
+search:OnTextChanged()
+find("Superior Agility")
+find("+15 Agility")
+click("Mage")
+click("Druid")
+find("Restoration")
+search:SetText("nonexistent")
+search:OnTextChanged()
+find("No matching entries.")
+characterLevel=39
+search:SetText("forceful thick")
+search:OnTextChanged()
+find("Requires level 40",true)
+levelInput:SetText("40")
+levelInput:OnEnterPressed()
+find("Preview")
+find("+8 Attack Power, +32 Armor")
+click("Preview")
+find("My level")
+find("Requires level 40",true)
+click("Compact")
+find("Leatherworking 185",true)
+click("Full Details")
+click("Wrists")
+search:SetText("stamina")
+search:OnTextChanged()
+Auctionator={API={v1={GetAuctionPriceByItemID=function(_,id)
+  return id==247786 and 10 or id==11083 and 50 or nil
+end}}}
+local function visibleRowNames()
+  local names={}
+  for _,frame in ipairs(frames) do
+    if frame.row and frame:visible() then names[#names+1]=frame.row[5] end
+  end
+  return names
+end
+click("Sort: Tier")
+local ascending=visibleRowNames()
+assert(ascending[1]=="Inferior Stamina" and ascending[2]=="Lesser Stamina")
+click("Cost: Low to high")
+local descending=visibleRowNames()
+assert(descending[1]=="Lesser Stamina" and descending[2]=="Inferior Stamina")
+click("Cost: High to low")
+click("Options")
+click("Profession: All")
+click("Profession: Enchanting")
+find("No matching entries.")
+click("Reset filters")
+find("Inferior Stamina")
+click("Options")
+click("Consumables")
+find("Brilliant Smallfish")
+search:SetText("Sage's Tea")
+search:OnTextChanged()
+find("No matching consumables.")
+click("Usable at level")
+find("Sage's Tea  |cffff9999Locked|r")
+levelInput:SetText("45")
+levelInput:OnEnterPressed()
+find("Sage's Tea")
+click("Compact")
+find("Cooking 250",true)
+click("Enchantments")
+assert(search:GetText()=="stamina")
+find("Inferior Stamina")
+click("Consumables")
+search:SetText("")
+search:OnTextChanged()
+local function firstTwoFoods()
+  local entries={}
+  for _,frame in ipairs(frames) do
+    if frame.data and frame:visible() then entries[#entries+1]=frame.data.entry.item end
+  end
+  assert(#entries==2)
+  return entries[1],entries[2]
+end
+local firstFood,secondFood=firstTwoFoods()
+EEBrowser:OnMouseWheel(-1)
+assert(firstTwoFoods()==secondFood)
+EEBrowser:OnMouseWheel(1)
+assert(firstTwoFoods()==firstFood)
+search:SetText("Sage's Tea")
+search:OnTextChanged()
+local buffHovered
+for _,frame in ipairs(frames) do
+  if frame.data and frame.data.entry.item==249870 and frame:visible() then
+    frame.iconHit:OnEnter()
+    assert(GameTooltip.link=="item:249870")
+    buffHovered=true
+  end
+end
+assert(buffHovered,"Consumable icon was not visible")
+local teaReagentHovered
+for _,frame in ipairs(frames) do
+  if frame.material and frame.material.id==13465 and frame:visible() then
+    frame:OnEnter()
+    assert(GameTooltip.link=="item:13465")
+    teaReagentHovered=true
+  end
+end
+assert(teaReagentHovered,"Expanded consumable reagent icon was not visible")
+print("Window state, icon hover and Full Details scroll checks passed")

@@ -15,8 +15,8 @@ Rename-Item "$dest\EnchantsAndEnhancements.toc" 'unknown.txt'
 $blocked=$false
 try { & $deploy -GameRoot $root } catch { $blocked=$_.Exception.Message -like 'Unrecognized existing*' }
 if(!$blocked){throw 'Unknown destination protection failed'}
-$rows=@(Get-Content "$dest\Tiers.lua" | Where-Object {$_ -match '^  \{'} | ForEach-Object {,(ConvertFrom-Json ('['+$_.Trim().TrimEnd(',').Trim('{}')+']'))})
-$doc=Get-Content "$project\docs\Tiers.md"
+$rows=@(Get-Content -Encoding UTF8 "$dest\Tiers.lua" | Where-Object {$_ -match '^  \{'} | ForEach-Object {,(ConvertFrom-Json ('['+$_.Trim().TrimEnd(',').Trim('{}')+']'))})
+$doc=Get-Content -Encoding UTF8 "$project\docs\Tiers.md"
 $seen=@{}
 foreach($r in $rows){
   $key=$r[0,1,2,4] -join '|'
