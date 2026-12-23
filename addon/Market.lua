@@ -188,13 +188,17 @@ catalog.Shield={
   ["Excellent Stamina"]={1219581,{14344,6},{16204,18},{7076,2},effect=7663,output=273602,skill=300,stats={Stamina=12},source="Formula: Enchant Shield - Excellent Stamina (location unconfirmed)"},
   ["Greater Stamina"]={20017,{11176,6},effect=1886,output=273554,skill=265,stats={Stamina=9},source="Mythrin'dir (Darnassus) or Daniel Bartlett (Undercity), limited stock"},
   ["Critical Strike"]={1220623,{14344,5},{16204,15},{12938,1,"Gather in the Plaguelands"},effect=7664,output=273605,skill=300,bonus="+1% critical strike chance",source="Formula: Enchant Shield - Critical Strike (location unconfirmed)"},
-    ["Thorium Shield Spike"]={16651,{12359,4},{12644,4},{7076,2},item=12645,profession=164,skill=275,display="Thorium Shield Spike",bonus="Deals damage when you block",source="World-drop plans, including Blackrock Spire trash. Applying the spike requires Blacksmithing 250."},
+    ["Thorium Shield Spike"]={16651,{12359,4},{12644,4},{7076,2},item=12645,effect=1704,profession=164,skill=275,display="Thorium Shield Spike",bonus="Deals 20-30 damage on block",source="World-drop plans, including Blackrock Spire trash. Applying the spike requires Blacksmithing 250."},
 }
 catalog["Main hand"].Agility={23800,{14344,6},{16203,6},{16204,4},{7082,2},effect=2564,output=273573,skill=290,
   stats={Agility=15},source="Meilosh at Timbermaw Hold"}
 catalog["Two-hand"]["Superior Impact"]={20030,{14344,4},{16204,10},effect=1896,output=273562,skill=295,
   stats={["Weapon Damage"]=9},source="Formula drops from Blackhand Elites in Blackrock Spire"}
 catalog.Ranged={
+  ["Crude Scope"]={3977,{4361,1},{774,1},{4359,1},item=4405,effect=30,profession=202,skill=90,useLevel=5,
+    display="Crude Scope",bonus="+1 ranged weapon damage",source="Engineering trainer"},
+  ["Standard Scope"]={3978,{4371,1},{1206,1},item=4406,effect=32,profession=202,skill=135,useLevel=10,
+    display="Standard Scope",bonus="+2 ranged weapon damage",source="Engineering trainer"},
   ["SAF-T Ultra Precision Scope"]={1306546,{251290,1},{251291,12},item=279272,effect=8720,profession=202,skill=300,useLevel=60,
     display="SAF-T Ultra Precision Scope",bonus="+2% ranged critical strike chance",source="Schematic drops in The Barrow Deeps"},
   ["Sniper Scope"]={12620,{10561,1},{7910,1},{6037,2},item=10548,effect=664,profession=202,skill=240,useLevel=40,

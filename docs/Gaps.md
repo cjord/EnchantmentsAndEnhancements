@@ -2,7 +2,7 @@
 
 The addon provides permanent enhancements and temporary gear buffs for WoW Forever. The baseline audit covered the 153 unique slot and enhancement combinations exposed in beta 2, 45 buffs and 28 level-60 PvE profiles. Each browsable permanent entry had an effect and material list. Thirteen entries showed an explicitly unconfirmed source or skill, and four complete recipes were absent from the browser. Exact acquisition details are still incomplete where the source is only a trainer type, formula name, vendor faction or estimated loot pool.
 
-Beta 5 exposes 170 slot and enhancement combinations, with materials and effects for all 170. Eight combinations still explicitly report an unconfirmed acquisition source. The original 239 Druid and shared tier records and the 299 all-class level-60 recommendations both pass their catalog checks.
+Beta 6 exposes 172 slot and enhancement combinations, with materials and effects for all 172. Eight combinations still explicitly report an unconfirmed acquisition source. The original 239 Druid and shared tier records and the 299 all-class level-60 recommendations both pass their catalog checks.
 
 | Area | Open work | How to verify it |
 | --- | --- | --- |
