@@ -38,3 +38,5 @@ The package script builds a runtime-only ZIP in `dist`, then validates that exac
 
 [Development plan](docs/Plan.md) ? [Tier evidence](docs/Tiers.md) ? [Consumable evidence](docs/Consumables.md) ? [Design](docs/Design.md)
 [All-class guide sources](docs/ClassGuides.md)
+
+[Current gaps and verification status](docs/Gaps.md)

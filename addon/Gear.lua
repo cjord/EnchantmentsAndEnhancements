@@ -21,8 +21,10 @@ function ns.equipped(slot,link,class,spec,level)
   local id=tonumber(raw)
   if raw~="" and not id then return "Pending" end
   if not id or id==0 then return "None" end
-  local name=ns.effectName(slot,id) or (effects[slot] and effects[slot][id])
+  local name,recipeSlot=ns.effectName(slot,id)
+  name=name or (effects[slot] and effects[slot][id])
   if not name then return "Unknown",id end
+  if recipeSlot then return "Unranked",id,name,recipeSlot end
   local fallback
   for _,row in ipairs(ns.rows) do
     if row[3]==slot and row[5]==name and ns.rowMatchesProfile(row,class,spec) then
@@ -53,9 +55,9 @@ function ns.gearSnapshot(class,spec)
     if location=="INVTYPE_2HWEAPON" and id==16 then slot="Two-hand" end
     if id==17 and location=="INVTYPE_SHIELD" then slot="Shield" end
     if id==17 and (itemClass==2 or location=="INVTYPE_WEAPONOFFHAND" or location=="INVTYPE_WEAPON") then slot="Off-hand weapon" end
-    local tier,effect,name=ns.equipped(slot,link,class,spec,level)
+    local tier,effect,name,recipeSlot=ns.equipped(slot,link,class,spec,level)
     if texture and not link then tier="Pending" end
-    snapshot[slot]={id=id,slot=slot,link=link,texture=texture,tier=tier,effect=effect,name=name,
+    snapshot[slot]={id=id,slot=slot,link=link,texture=texture,tier=tier,effect=effect,name=name,recipeSlot=recipeSlot,
       itemLevel=link and detailed and detailed(link) or nil,itemClass=itemClass,subclass=subclass}
   end
   return snapshot
@@ -72,11 +74,11 @@ function ns.compareGear(row,equipped)
   if not equipped or equipped.tier=="Empty" then return "No equipped item in this slot." end
   if equipped.tier=="Pending" then return "Equipped item details are loading." end
   if equipped.tier=="None" then return "Equipped item has no permanent enhancement." end
-  if equipped.name==row[5] then return "Equipped: "..ns.effectText(row),true end
+  if equipped.name==row[5] and not equipped.recipeSlot then return "Equipped: "..ns.effectText(row),true end
   if not equipped.name then
     return "Replaces unknown permanent effect #"..tostring(equipped.effect)
   end
-  local current={nil,nil,row[3],nil,equipped.name}
+  local current={nil,nil,equipped.recipeSlot or row[3],nil,equipped.name}
   local difference=ns.statDifference(current,row)
   local text="Replaces "..ns.displayName(current).." ("..ns.effectText(current)..")"
   if difference then text=text.."  /  Change: "..difference end

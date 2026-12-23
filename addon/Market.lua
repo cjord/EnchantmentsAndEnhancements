@@ -13,10 +13,10 @@ local recipes = {
   ["Advanced Skinning"]={1248528,{11176,2},{15407,1},effect=8210,skill=250,stats={Skinning=10},source="Formula from Spitelash Myrmidons in Azshara"},
   ["Advanced Mining"]={13841,{11137,2},{6037,1},effect=906,skill=215,stats={Mining=5},source="Formula: Enchant Gloves - Advanced Mining"},
   ["Advanced Herbalism"]={13868,{11137,2},{8838,1},effect=909,skill=225,stats={Herbalism=5},source="Formula drops in Swamp of Sorrows"},
-  Skinning={13698,{11137,1},{7392,1},effect=865,stats={Skinning=5},source="Formula: Enchant Gloves - Skinning"},
-  Mining={13612,{11083,1},{2772,1},effect=844,stats={Mining=2},source="Formula: Enchant Gloves - Mining"},
-  Herbalism={13617,{11083,1},{3356,1},effect=845,stats={Herbalism=2},source="Formula: Enchant Gloves - Herbalism"},
-  Fishing={13620,{11083,1},{6370,1},effect=846,stats={Fishing=2},source="Formula: Enchant Gloves - Fishing"},
+  Skinning={13698,{11137,1},{7392,1},effect=865,skill=200,stats={Skinning=5},source="Formula: Enchant Gloves - Skinning"},
+  Mining={13612,{11083,1},{2772,1},effect=844,skill=145,stats={Mining=2},source="Formula: Enchant Gloves - Mining"},
+  Herbalism={13617,{11083,1},{3356,1},effect=845,skill=145,stats={Herbalism=2},source="Formula: Enchant Gloves - Herbalism"},
+  Fishing={13620,{11083,1},{6370,1},effect=846,skill=145,stats={Fishing=2},source="Formula: Enchant Gloves - Fishing"},
 }
 local function safe(fn,...)
   if type(fn)=="function" then
@@ -58,7 +58,7 @@ local catalog={
     ["Greater Agility"]={20023,{16203,8},effect=1887,skill=295,stats={Agility=7},source="High-level world drop formula"},
     ["Lesser Agility"]={13637,{11083,1},effect=8204,output=273500,skill=160,stats={Agility=4},source="Enchanting trainer"},
     ["Minor Stamina"]={7863,{10940,4},effect=66,skill=125,stats={Stamina=3},source="Enchanting trainer"},
-    ["Minor Speed"]={13890,{11177,1},{7909,1},{11174,1},effect=911,bonus="+4% Movement Speed"},
+    ["Minor Speed"]={13890,{11177,1},{7909,1},{11174,1},effect=911,skill=225,bonus="+4% Movement Speed",source="Enchanting trainer"},
   },
   Chest={
     ["Greater Stats"]={20025,{14344,4},{16204,15},{16203,10},effect=1891,skill=300,bonus="+4 to all stats",stats={Strength=4,Agility=4,Stamina=4,Intellect=4,Spirit=4},source="Formula is a high-level world drop"},
@@ -188,7 +188,7 @@ catalog.Shield={
   ["Excellent Stamina"]={1219581,{14344,6},{16204,18},{7076,2},effect=7663,output=273602,skill=300,stats={Stamina=12},source="Formula: Enchant Shield - Excellent Stamina (location unconfirmed)"},
   ["Greater Stamina"]={20017,{11176,6},effect=1886,output=273554,skill=265,stats={Stamina=9},source="Mythrin'dir (Darnassus) or Daniel Bartlett (Undercity), limited stock"},
   ["Critical Strike"]={1220623,{14344,5},{16204,15},{12938,1,"Gather in the Plaguelands"},effect=7664,output=273605,skill=300,bonus="+1% critical strike chance",source="Formula: Enchant Shield - Critical Strike (location unconfirmed)"},
-  ["Thorium Shield Spike"]={16651,{12359,4},{12644,4},{7076,2},item=12645,profession=164,skill=275,display="Thorium Shield Spike",bonus="Deals damage when you block",source="Plans: Thorium Shield Spike. Applying the spike requires Blacksmithing 250."},
+    ["Thorium Shield Spike"]={16651,{12359,4},{12644,4},{7076,2},item=12645,profession=164,skill=275,display="Thorium Shield Spike",bonus="Deals damage when you block",source="World-drop plans, including Blackrock Spire trash. Applying the spike requires Blacksmithing 250."},
 }
 catalog["Main hand"].Agility={23800,{14344,6},{16203,6},{16204,4},{7082,2},effect=2564,output=273573,skill=290,
   stats={Agility=15},source="Meilosh at Timbermaw Hold"}
@@ -205,6 +205,21 @@ catalog.Shoulders["Shadow Mantle of the Dawn"]=arcanum(22596,2487,18173,"Shadow 
   {{12844,10,"Argent Dawn unlock quest token"}})
 headAndLegs["Voracity (Spirit)"]=voracity(15406,1510,11649,"Spirit")
 
+-- Forever tooltip quantities cross-checked against the local recipe index.
+catalog.Back["Minor Resistance"]={7454,{10940,1},{10938,1},effect=65,skill=45,stats={["All Resistances"]=2},source="Enchanting trainer"}
+catalog.Shield["Lesser Stamina"]={13631,{11134,1},effect=852,skill=155,stats={Stamina=5},source="Enchanting trainer"}
+catalog.Shield.Stamina={13817,{11137,2},effect=929,skill=210,stats={Stamina=7},source="World-drop formula from mid-level enemies"}
+catalog["Two-hand"]["Lesser Impact"]={13529,{11083,1},{11084,1},effect=1897,skill=145,stats={["Weapon Damage"]=5},source="Enchanting trainer"}
+local weaponRecipes=catalog["Main hand"]
+weaponRecipes["Minor Striking"]={7788,{10940,1},{10938,1},{10978,1},effect=250,skill=90,stats={["Weapon Damage"]=1},source="Enchanting trainer"}
+weaponRecipes.Striking={13693,{11135,1},{11139,1},effect=943,skill=195,stats={["Weapon Damage"]=3},source="Enchanting trainer"}
+weaponRecipes["Greater Striking"]={13943,{11178,1},{11175,1},effect=805,skill=245,stats={["Weapon Damage"]=4},source="Enchanting trainer"}
+catalog["Off-hand weapon"]={}
+for _,name in ipairs({"Minor Striking","Striking","Greater Striking"}) do
+  catalog["Off-hand weapon"][name]=weaponRecipes[name]
+  catalog["Two-hand"][name]=weaponRecipes[name]
+end
+
 ns.professionNames={[129]="First Aid",[164]="Blacksmithing",[165]="Leatherworking",[171]="Alchemy",[185]="Cooking",[202]="Engineering",[333]="Enchanting"}
 
 local kitSlots={Chest=true,Gloves=true,Legs=true,Feet=true}
@@ -214,10 +229,25 @@ local function lookup(row)
   return (kitSlots[slot] and kits[name]) or (list and list[name])
     or ((slot=="Two-hand" or slot=="Off-hand weapon") and catalog["Main hand"][name])
 end
+-- Every implemented recipe is searchable. The ranking data supplies its own tiers.
+if ns.rows then
+  local listed={}
+  for _,row in ipairs(ns.rows) do listed[row[3].."|"..row[5]]=true end
+  for slot,recipesForSlot in pairs(catalog) do
+    for name in pairs(recipesForSlot) do
+      local key=slot.."|"..name
+      if not listed[key] then
+        ns.rows[#ns.rows+1]={"All","Any",slot,"-",name,"Catalog entry without a guide tier.","Unranked","docs/ClassGuides.md"}
+      end
+    end
+  end
+end
+
+local scopeTargets={[2]=true,[3]=true,[18]=true}
 -- Application requirements are independent of the profession needed to craft a kit.
-function ns.applicationRequirements(row,level,targetLevel)
+function ns.applicationRequirements(row,level,targetLevel,target)
   local recipe=lookup(row)
-  if not recipe or (not recipe.useLevel and not recipe.targetLevel) then return end
+  if not recipe then return end
   local requirements={}
   if recipe.useLevel then requirements[1]="Use at level "..recipe.useLevel end
   if recipe.targetLevel and recipe.targetLevel>1 then
@@ -231,7 +261,14 @@ function ns.applicationRequirements(row,level,targetLevel)
     local targetReason="Equipped item below ilvl "..recipe.targetLevel
     reason=reason and (reason..", "..targetReason) or targetReason
   end
-  return table.concat(requirements,"  /  "),reason
+  if row[3]=="Ranged" then
+    requirements[#requirements+1]="Requires bow, gun or crossbow"
+    if target and target.subclass and (target.itemClass~=2 or not scopeTargets[target.subclass]) then
+      local incompatible="Equipped ranged weapon cannot take a scope"
+      reason=reason and (reason..", "..incompatible) or incompatible
+    end
+  end
+  if #requirements>0 then return table.concat(requirements,"  /  "),reason end
 end
 
 function ns.effectName(slot,id)
@@ -240,7 +277,10 @@ function ns.effectName(slot,id)
   end
   if slot=="Two-hand" or slot=="Off-hand weapon" then
     for name,recipe in pairs(catalog["Main hand"]) do
-      if recipe.effect==id then return name end
+      if recipe.effect==id then
+        -- A two-hand recipe can share a display name with a generic weapon enchant.
+        return name,catalog[slot] and catalog[slot][name] and "Main hand" or nil
+      end
     end
   end
   if kitSlots[slot] then
@@ -310,6 +350,21 @@ function ns.materialTooltip(material)
   GameTooltip:AddLine(material.name.."  /  Bags "..(material.held or "?").."/"..material.qty,1,.9,.66,true)
   local pricing=material.nonmarket or (ns.money(material.price).." each  /  "..material.age)
   GameTooltip:AddLine(pricing,1,1,1,true)
+end
+
+function ns.materialReadiness(materials)
+  if not materials or #materials==0 then return end
+  local missing,unavailable=0,0
+  for _,material in ipairs(materials) do
+    if material.held==nil then unavailable=unavailable+1
+    elseif material.held<material.qty then missing=missing+1 end
+  end
+  if unavailable>0 then
+    return missing>0 and (missing.." short, "..unavailable.." bag counts unavailable")
+      or (unavailable.." bag counts unavailable")
+  end
+  if missing>0 then return missing.." reagent types short" end
+  return "All reagents in bags"
 end
 
 function ns.icon(row)

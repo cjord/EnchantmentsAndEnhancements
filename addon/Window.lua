@@ -21,14 +21,15 @@ local function build()
     db.class="Druid"
     for _,c in ipairs(classes) do if c:upper()==token then db.class=c end end
   end
-  local remembered=db.savedSpecs or {}
+  local remembered=type(db.savedSpecs)=="table" and db.savedSpecs or {}
   db.savedSpecs=remembered
   local function selectClass(c)
     db.class=c
-    local wanted=remembered[c] or db.spec
+    local wanted=remembered[c]
     db.spec=profiles[c][1]
     for _,s in ipairs(profiles[c]) do if s==wanted then db.spec=s end end
   end
+  if not remembered[db.class] then remembered[db.class]=db.spec end
   selectClass(db.class)
   local w=CreateFrame("Frame","EEBrowser",UIParent,"BackdropTemplate")
   w:SetSize(790,550)
@@ -344,7 +345,8 @@ local function build()
     end
     local function expand(r,materials,tip,requirement,comparison,finishedPrice,finishedAge,hasOutput,ownership)
       local application=requirement and (requirement.."  /  ") or ""
-      local materialLabel=materials and "Bags / needed" or "Materials not recorded."
+      local readiness=ns.materialReadiness(materials)
+      local materialLabel=readiness and ("Bags / needed. "..readiness) or "Materials not recorded."
       local effect=full and (ns.effectText(r).."  /  ") or ""
       local source=ns.recipeSource(r)
       if ownership=="Learned" then source=source.."  |cffffd85cLearned|r"
@@ -539,7 +541,7 @@ local function build()
       local profession,id,skill=ns.recipeProfession(row)
       local ownership=ns.recipeOwnership(profession,id)
       local gear=equipped[row[3]]
-      local _,blocked=ns.applicationRequirements(row,level,gear and gear.itemLevel)
+      local _,blocked=ns.applicationRequirements(row,level,gear and gear.itemLevel,gear)
       local tier=ns.order[row[4]] and row[4] or "Unranked"
       local wantedOwnership=filters.ownership
       local matchesOwnership=not wantedOwnership or wantedOwnership==1
@@ -611,7 +613,7 @@ local function build()
         bands[i]:SetSize(594,height-1)
         b.tip=tips[r]
         local gear=equipped[r[3]]
-        b.requirement,b.blocked=ns.applicationRequirements(r,level,gear and gear.itemLevel)
+        b.requirement,b.blocked=ns.applicationRequirements(r,level,gear and gear.itemLevel,gear)
         b.comparison,b.isEquipped=ns.compareGear(r,gear)
         b.ownership=ns.recipeOwnership(ns.recipeProfession(r))
         b.finishedPrice,b.finishedAge,b.outputID=ns.outputQuote(r)

@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: Enchants & Enhancements
-## Version: 0.1.0-beta.2
+## Version: 0.1.0-beta.3
 ## Notes: All-class PvE enhancement and consumable browser for WoW Forever. Provisional guide tiers.
 ## OptionalDeps: Auctionator
 ## SavedVariablesPerCharacter: EEPreferences

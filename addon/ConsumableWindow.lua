@@ -120,8 +120,9 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
       end
       local extra=entry.restrictions or ""
       if entry.xp then extra="Well Fed replaces other food buffs." end
+      local readiness=ns.materialReadiness(quote.materials)
       materials:SetText((entry.item and "In bags: "..tostring(quote.held or "?") or "")
-        ..(quote.materials and "  |  Hover reagents for quantities and price" or ""))
+        ..(readiness and "  |  "..readiness or ""))
       restrictions:SetText(extra)
     end
     return {frame=section,render=render}

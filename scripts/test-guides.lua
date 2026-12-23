@@ -47,4 +47,25 @@ assert(gear.Shield.tier=="BiS" and gear.Shield.name=="Excellent Stamina" and not
 assert(ns.gearSnapshot("Hunter","Marksmanship").Ranged.tier=="BiS")
 assert(ns.guideBuff({name="Mighty Rage Potion"},"Warrior","Arms"))
 assert(not ns.guideBuff({name="Mighty Rage Potion"},"Rogue","Combat"))
+
+local known={}
+for _,row in ipairs(ns.rows) do known[row[3].." / "..row[5]]=row end
+for _,key in ipairs({"Shield / Thorium Shield Spike","Main hand / Recovery","Legs / Voracity (Intellect)",
+  "Off-hand weapon / Minor Striking","Two-hand / Lesser Impact","Shield / Lesser Stamina"}) do
+  local row=assert(known[key],key)
+  local _,_,materials=ns.quote(row)
+  assert(materials and #materials>0,key)
+end
+local scope=known["Ranged / SAF-T Ultra Precision Scope"]
+local _,blocked=ns.applicationRequirements(scope,60,60,{itemClass=2,subclass=2})
+assert(not blocked)
+_,blocked=ns.applicationRequirements(scope,60,60,{itemClass=2,subclass=19})
+assert(blocked=="Equipped ranged weapon cannot take a scope")
+_,blocked=ns.applicationRequirements(scope,59,nil,nil)
+assert(blocked=="Requires level 60")
+
+local tier,id,name,recipeSlot=ns.equipped("Two-hand","|Hitem:126:2564:0|h[Staff]|h","Druid","Bear",60)
+assert(tier=="Unranked" and recipeSlot=="Main hand")
+local comparison,isEquipped=ns.compareGear(known["Two-hand / Agility"],{tier=tier,effect=id,name=name,recipeSlot=recipeSlot})
+assert(not isEquipped and comparison:find("+10 Agility",1,true),comparison)
 print(rows.." guide rows checked across "..profileCount.." profiles")
