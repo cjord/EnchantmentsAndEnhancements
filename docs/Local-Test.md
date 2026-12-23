@@ -20,7 +20,7 @@ Market.lua maps 14 glove recipes by slot and current catalog label to spell IDs 
 
 Open /ee and check that terrain is hidden behind the brown Classic panel. Switch to Modern and back under Options. Select a class and specialization, then return to Druid to check the remembered selection.
 
-Choose All enchants to browse the recorded catalog across slots. Search by slot or enchant name, use the mouse wheel to page, and clear the search with Escape while typing. Matching slot and name pairs appear once. A dash means the selected specialization has no researched tier. Only Druid has combat rankings so far. Other classes can browse the same catalog and shared Utility entries. Visibility does not guarantee equipment eligibility.
+Choose All enchants to browse the recorded catalog across slots. Search by slot or enchant name, use the mouse wheel to page, and clear the search with Escape while typing. Matching slot and name pairs appear once. A dash means the selected specialization has no researched tier. Choose BiS by slot for the selected specialization's provisional level-60 list. Visibility does not guarantee equipment eligibility.
 
 ## Equipped gear and recipe checks
 
@@ -54,6 +54,8 @@ Use the exact ZIP from `scripts/package-beta.ps1`. The scripted clean and upgrad
 | Professions | Open your own Enchanting or Leatherworking panel, then filter it, link another character's panel, and reload. Verified learned entries should survive filtered and linked views. Check an untrained character. |
 | Consumables | Compare an entry before and at the use threshold. Compare food, a First Aid healing potion and a five-charge oil. Check buy price per use and a stone on a blunt weapon. |
 | Navigation | Search each tab, switch tabs, use Full Details wheel and scrollbar, and switch back. Repeat at reduced UI scale with long recipe descriptions and other addons enabled. |
+| Browser placement | Drag the window with My Gear visible. Drag near the left edge, resize the client, hide and show My Gear, then reload. Check the restored position and the gear panel bounds. |
+| Shopping | Save two recipes with a shared reagent. Increase one craft count and remove the other. Compare combined bag deficits, copy the text, then import the separate Auctionator export and check quantity and exact search mode. |
 
 Use `/ee gear` after swapping items to capture unresolved enchant IDs. Live status for this beta is pending. The installed local executable identifies as 1.60.1.71542.
 

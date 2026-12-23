@@ -1,5 +1,8 @@
 -- Run from the repository root with Lua 5.1. Simulates state changes only.
 UISpecialFrames,SlashCmdList,UIParent={},{},{}
+local screenWidth=1000
+function UIParent:GetWidth() return screenWidth end
+function UIParent:GetHeight() return 560 end
 local equipped="|Hitem:123:8206:0|h[Test gloves]|h"
 function GetInventoryItemLink(_,id) if id==10 then return equipped end end
 GameTooltip={SetHyperlink=function(self,link) self.link=link end, Hide=function() end, SetOwner=function() end, AddLine=function() end, Show=function() end}
@@ -34,6 +37,9 @@ function api:CreateFontString() return CreateFrame("text",nil,self) end
 api.CreateTexture=api.CreateFontString
 function api:SetValue(v) self.sliderValue=v if self.OnValueChanged then self:OnValueChanged(v) end end
 function api:SetPoint(...) self.point={...} end
+function api:GetPoint() return unpack(self.point) end
+function api:SetScale(scale) self.scale=scale end
+function api:SetClampRectInsets(left) self.clampLeft=left end
 function api:GetScript(k) return self[k] end
 function api:HasFocus() return false end
 function api:GetText() return self.value end
@@ -53,9 +59,14 @@ local function find(text,partial)
   error("Missing "..text)
 end
 local function click(text)
-  local b=find(text)
-  assert(b.enabled~=false)
-  b.OnClick(b)
+  for _,f in ipairs(frames) do
+    if f.value==text and f.parent and f.parent.OnClick and f:visible() then
+      assert(f.parent.enabled~=false)
+      f.parent:OnClick()
+      return
+    end
+  end
+  error("Missing button "..text)
 end
 local function loadAddon()
   search=nil
@@ -68,6 +79,17 @@ local function loadAddon()
 end
 loadAddon()
 assert(EEBrowser.style.edgeSize==32)
+assert(EEBrowser.clampLeft==-290 and EEBrowser.scale==1000/1100)
+click("My Gear")
+assert(EEBrowser.clampLeft==0 and EEBrowser.scale>1000/1100)
+click("My Gear")
+EEBrowser:OnDragStart()
+EEBrowser:SetPoint("TOPLEFT",UIParent,"TOPLEFT",345,-128)
+EEBrowser:OnDragStop()
+assert(EEPreferences.windowPosition.x==345)
+screenWidth=950
+EEBrowser:OnEvent("DISPLAY_SIZE_CHANGED")
+assert(EEBrowser.scale==950/1100 and EEBrowser.point[5]==-128)
 local launcher=EEMinimapButton
 cursorX,cursorY=600,200
 launcher:OnDragStart()
@@ -124,6 +146,7 @@ assert(not EEBrowser:IsShown())
 loadAddon()
 assert(math.abs(EEMinimapButton.point[4]-80/math.sqrt(2))<1e-8)
 assert(EEBrowser.style.edgeSize==1)
+assert(EEBrowser.point[4]==345 and EEBrowser.point[5]==-128)
 find("Restoration")
 click("Options")
 click("Classic")

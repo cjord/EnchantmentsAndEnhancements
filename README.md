@@ -14,7 +14,7 @@ The installer defaults to `D:\World of Warcraft\_forever_`. Use `-GameRoot` for 
 
 - **Enchantments** includes **BiS by slot**, equipped gear, recipe sources, profession skill, material costs, and finished-item quotes when recorded. Hover enhancement and reagent icons for tooltips, or click an enhancement to expand its materials. Use **Options** for Classic or Modern and to filter by tier, eligibility, profession, recipe knowledge, or cost.
 - **Consumables** starts at items usable at your selected level. Browse XP food, potions, weapon buffs and other buffs. Sort by buy price, craft price, or the selected specialization's preferred stats. Use **Guide buffs** to see only the recommendations for that profile.
-- **Shopping** saves recipes for this character. Right-click an enchantment or craftable buff to add or remove it. Change the number of crafts, check combined reagent needs against carried bags, or select **Copy missing** and press Ctrl+C to copy the list.
+- **Shopping** saves recipes for this character. Right-click an enchantment or craftable buff to add or remove it. Change the number of crafts and check combined reagent needs against carried bags. Select **Copy missing** for plain text or **Auctionator export** for exact searches with quantities, then press Ctrl+C. Pasting into Auctionator Shopping's import updates the `EE Missing Reagents` list.
 - Enter a level in the lower-left field and press Enter to preview. Click **Preview** to return to your actual level. Equipped gear always shows the real character.
 - Open your own profession window to populate recipe knowledge. The addon scans recognized self-owned windows and displays recorded data for that character.
 - Auctionator is optional. Prices are cached estimates. Use `/ee status` for client and market diagnostics and `/ee gear` for recognized and unresolved equipped enchant IDs. `/ee restoration gloves` still searches the enchant catalog in chat.
@@ -34,7 +34,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-beta.ps1
 ```
 
-For an optional integration test, run `lua scripts/test-auctionator.lua "D:/World of Warcraft/_forever_/Interface/AddOns/Auctionator/Source"`. It uses the installed price and age functions with a controlled cache. Live auction prices still need an in-game comparison.
+For an optional integration test, run `lua scripts/test-auctionator.lua "D:/World of Warcraft/_forever_/Interface/AddOns/Auctionator/Source"`. It uses the installed price and age functions with a controlled cache and checks the import of an exported shopping list. Live auction prices still need an in-game comparison.
 
 The package script builds a runtime-only ZIP in `dist`, then validates that exact archive against a temporary clean installation and an upgrade with a SavedVariables fixture. See the [live test matrix](docs/Local-Test.md) and [release draft](docs/Release.md).
 

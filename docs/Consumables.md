@@ -21,7 +21,7 @@ The item records below show a 15-minute Well Fed effect with 5% more kill XP. Th
 | [Sage's Tea](https://www.wowhead.com/forever/item=249870) | 45 | +44 Healing Power | 250 | [1249962](https://www.wowhead.com/forever/spell=1249962) |
 | [Swiftstrike Steak](https://www.wowhead.com/forever/item=250072) | 45 | +20 Agility | 275 | [1250149](https://www.wowhead.com/forever/spell=1250149) |
 
-Swiftstrike Steak has a batch material total when available. Its output is unverified, so craft cost per serving stays unavailable.
+Swiftstrike Steak and Savory Turtle Stew use a one-serving yield from the locally installed ForeverArtisan Cooking index. Confirm the yield when cooking each recipe in the live client.
 
 ## Potions, weapon coatings, and other buffs
 

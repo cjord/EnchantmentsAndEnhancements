@@ -43,7 +43,8 @@ Auctionator.API.v1.GetAuctionPriceByItemID=function() return 100 end
 local oilQuote=ns.consumableQuote(oil)
 assert(oilQuote.buy==20 and oilQuote.craft==120 and ns.hourlyCost(oilQuote.buy,oil)==40)
 assert(not ns.hourlyCost(100,catalog["Healing Potion"]))
-assert(ns.consumableQuote(catalog["Swiftstrike Steak"]).craft==nil)
+assert(ns.consumableQuote(catalog["Swiftstrike Steak"]).craft==500)
+assert(ns.consumableQuote(catalog["Savory Turtle Stew"]).craft==600)
 local melee={level=60,subclass=7}
 local poison=catalog["Instant Poison VI"]
 assert(ns.consumableEligibility(poison,60,melee,"Warrior")=="Locked")

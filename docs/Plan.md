@@ -195,4 +195,4 @@ The repository implements the enhancement browser, both price routes, gear compa
 - Recruit a non-enchanter and a character with Enchanting, Leatherworking or Cooking for recipe-cache and partial-scan testing.
 - Capture release screenshots, confirm title, license and game-version metadata, then publish with owner approval. See [the beta listing draft](Release.md).
 
-PvP and rankings for additional classes, multicharacter recipe sharing, active aura tracking, and shopping lists remain follow-up features.
+All nine classes have provisional level-60 PvE rankings. The Shopping tab combines recipe ingredients and can export missing market reagents to Auctionator. See the [current gap audit](Gaps.md) for live checks, broader leveling and PvP rankings, multicharacter recipe knowledge, and active aura tracking.

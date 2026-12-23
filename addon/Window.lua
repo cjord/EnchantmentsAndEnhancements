@@ -33,17 +33,45 @@ local function build()
   selectClass(db.class)
   local w=CreateFrame("Frame","EEBrowser",UIParent,"BackdropTemplate")
   w:SetSize(790,550)
-  w:SetPoint("CENTER",UIParent,"CENTER",145,0)
-  if UIParent.GetWidth then
-    w:SetScale(math.min(1,UIParent:GetWidth()/1100,UIParent:GetHeight()/570))
+  local anchors={TOPLEFT=true,TOP=true,TOPRIGHT=true,LEFT=true,CENTER=true,RIGHT=true,
+    BOTTOMLEFT=true,BOTTOM=true,BOTTOMRIGHT=true}
+  local function validPosition(position)
+    return type(position)=="table" and anchors[position.point] and anchors[position.relativePoint]
+      and type(position.x)=="number" and math.abs(position.x)<50000
+      and type(position.y)=="number" and math.abs(position.y)<50000
+  end
+  local function layout()
+    local screenWidth=UIParent.GetWidth and UIParent:GetWidth()
+    local screenHeight=UIParent.GetHeight and UIParent:GetHeight()
+    if screenWidth and screenHeight and screenWidth>0 and screenHeight>0 then
+      w:SetScale(math.min(1,screenWidth/(db.hideGear and 810 or 1100),screenHeight/570))
+    end
+    if w.SetClampRectInsets then w:SetClampRectInsets(db.hideGear and 0 or -290,0,0,0) end
+  end
+  local function restorePosition()
+    local saved=db.windowPosition
+    w:ClearAllPoints()
+    if validPosition(saved) then w:SetPoint(saved.point,UIParent,saved.relativePoint,saved.x,saved.y)
+    else w:SetPoint("CENTER",UIParent,"CENTER",db.hideGear and 0 or 145,0) end
+  end
+  local dragging=false
+  local function finishDrag()
+    if not dragging then return end
+    dragging=false
+    w:StopMovingOrSizing()
+    local point,relative,relativePoint,x,y=w:GetPoint(1)
+    local position={point=point,relativePoint=relativePoint,x=x,y=y}
+    if (not relative or relative==UIParent) and validPosition(position) then db.windowPosition=position end
   end
   w:SetFrameStrata("DIALOG")
   w:SetMovable(true)
   w:SetClampedToScreen(true)
+  layout()
+  restorePosition()
   w:EnableMouse(true)
   w:RegisterForDrag("LeftButton")
-  w:SetScript("OnDragStart",w.StartMoving)
-  w:SetScript("OnDragStop",w.StopMovingOrSizing)
+  w:SetScript("OnDragStart",function() dragging=true w:StartMoving() end)
+  w:SetScript("OnDragStop",finishDrag)
   table.insert(UISpecialFrames,"EEBrowser")
   local buttons,labels={},{}
   local function place(f,parent,x,y,width,height)
@@ -97,7 +125,7 @@ local function build()
     panel:EnableMouse(true)
     panel:Hide()
   end
-  w:SetScript("OnHide",function() menu:Hide() settings:Hide() end)
+  w:SetScript("OnHide",function() finishDrag() menu:Hide() settings:Hide() end)
   button(w,629,20,98,"Options",function() menu:Hide() settings:SetShown(not settings:IsShown()) end)
   label(settings,14,10,200,22,"Appearance","title")
   local themes={}
@@ -308,6 +336,8 @@ local function build()
   button(w,535,20,86,"My Gear",function()
     db.hideGear=gear:IsShown()
     gear:SetShown(not db.hideGear)
+    layout()
+    restorePosition()
   end)
   gear:SetShown(not db.hideGear)
   local function updateGear(snapshot)
@@ -473,7 +503,7 @@ local function build()
   foodView=ns.createConsumableWindow(w,{
     place=place,label=label,button=button,icon=icon,iconButton=iconButton,hover=hover,move=move,scrollBar=scrollBar,
   },db,function() refresh() end)
-  local shoppingView=ns.createShoppingWindow(w,{place=place,label=label,button=button,iconButton=iconButton},db,function() refresh() end)
+  local shoppingView=ns.createShoppingWindow(w,{place=place,label=label,button=button,iconButton=iconButton,hover=hover},db,function() refresh() end)
   switchTab=function(target)
     if target==tab then return end
     tabQueries[tab]=search:GetText() or ""
@@ -748,8 +778,14 @@ local function build()
   w:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
   w:RegisterEvent("PLAYER_ENTERING_WORLD")
   w:RegisterEvent("BAG_UPDATE_DELAYED")
+  pcall(w.RegisterEvent,w,"DISPLAY_SIZE_CHANGED")
+  pcall(w.RegisterEvent,w,"UI_SCALE_CHANGED")
   local refreshPending=false
   w:SetScript("OnEvent",function(_,event)
+    if event=="DISPLAY_SIZE_CHANGED" or event=="UI_SCALE_CHANGED" then
+      if not dragging then layout() restorePosition() end
+      return
+    end
     if not w:IsShown() then return end
     if event=="GET_ITEM_INFO_RECEIVED" and C_Timer and C_Timer.After then
       if refreshPending then return end

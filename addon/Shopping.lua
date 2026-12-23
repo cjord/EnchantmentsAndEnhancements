@@ -116,3 +116,25 @@ function ns.shoppingCosts(materials)
   if marketCount==0 then return end
   return fullKnown and full or nil,shortKnown and short or nil,marketCount
 end
+
+function ns.auctionatorShoppingExport(materials)
+  local encode=Auctionator and Auctionator.Search and Auctionator.Search.ReconstituteAdvancedSearch
+  if type(encode)~="function" then return end
+  local terms,skipped={},0
+  for _,material in ipairs(materials) do
+    if not material.nonmarket and material.short~=0 then
+      local name=material.name
+      if material.short and not name:match("^Item #") and not name:find('[%^;\r\n"]') then
+        local ok,term=pcall(encode,{searchString=name,isExact=true,quantity=material.short})
+        if ok and type(term)=="string" and term~="" and not term:find("[%^\r\n]") then
+          terms[#terms+1]=term
+        else
+          skipped=skipped+1
+        end
+      else
+        skipped=skipped+1
+      end
+    end
+  end
+  if #terms>0 then return "EE Missing Reagents^"..table.concat(terms,"^"),skipped end
+end
