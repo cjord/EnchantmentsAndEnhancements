@@ -58,4 +58,30 @@ assert(not ns.consumableQuote(windfury).buy)
 local firestone=catalog["Major Firestone"]
 assert(ns.consumableQuote(firestone).materials[1].id==6265)
 assert(ns.consumableEligibility(firestone,56,melee,"Warlock")=="Usable")
+local foodRows={}
+local potions=0
+for _,entry in ipairs(ns.consumables) do
+  assert(type(entry.level)=="number" and entry.level>0,entry.name)
+  if entry.category=="Potions" then
+    assert(ns.consumableGroup(entry)~="Potions",entry.name)
+    potions=potions+1
+  end
+  if entry.xp then foodRows[#foodRows+1]={entry=entry,quote={}} end
+end
+assert(potions==10 and #foodRows==16)
+for _,reverse in ipairs({false,true}) do
+  for _,key in ipairs({"name","bonus","level"}) do
+    ns.sortConsumables(foodRows,key,"Protection","Paladin",reverse)
+    for i=2,#foodRows do
+      local a,b=foodRows[i-1].entry,foodRows[i].entry
+      if reverse then a,b=b,a end
+      if key=="bonus" then
+        assert(a.stat<b.stat or (a.stat==b.stat and a.value>=b.value))
+      else assert(a[key]<=b[key]) end
+    end
+  end
+  local prices={{entry=foodRows[1].entry,quote={}},{entry=foodRows[2].entry,quote={buy=1}},{entry=foodRows[3].entry,quote={buy=2}}}
+  ns.sortConsumables(prices,"buy","Protection","Paladin",reverse)
+  assert(prices[1].quote.buy==(reverse and 2 or 1) and prices[3].quote.buy==nil)
+end
 print("Consumable catalog, eligibility and quote checks passed")

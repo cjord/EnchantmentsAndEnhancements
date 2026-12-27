@@ -7,14 +7,9 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
   local view={frame=frame}
   local category,eligible,page,selected="All",true,1,nil
   local recommended=false
-  local modes={
-    {key="buy",label="Buy: Low to high"},
-    {key="craft",label="Craft: Low to high"},
-    {key="stat",label="Sort: Matching stat"},
-  }
-  local mode=1
+  local priceMode,sortKey,descending="buy","cost",false
   local full=db.foodFullDetails==true
-  local categories={"All","XP Food","Potions","Weapon Buffs","Other Buffs"}
+  local categories={"All","XP Food","All Potions","Healing","Mana","Offense","Defense","Weapon Buffs","Other Buffs"}
   local categoryButtons={}
   for i,name in ipairs(categories) do
     categoryButtons[name]=button(frame,24,112+(i-1)*30,131,name,function()
@@ -22,7 +17,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
       refresh()
     end)
   end
-  local eligibility=button(frame,24,270,131,"Usable at level",function(self)
+  local eligibility=button(frame,24,390,131,"Usable at level",function(self)
     eligible=not eligible
     self.caption:SetText(eligible and "Usable at level" or "Any eligibility")
     page,selected=1,nil
@@ -32,31 +27,55 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
     GameTooltip:AddLine("Usable at level filters out locked and unverified requirements.",1,1,1,true)
     GameTooltip:AddLine("Select Any eligibility to browse all entries.",1,1,1,true)
   end)
-  button(frame,24,300,131,"Guide buffs: All",function(self)
+  button(frame,24,420,131,"Guide buffs: All",function(self)
     recommended=not recommended
     self.caption:SetText(recommended and "Guide buffs: Only" or "Guide buffs: All")
     page,selected=1,nil
     refresh()
   end)
-  local sort=button(frame,426,69,150,modes[1].label,function(self)
-    mode=mode%#modes+1
-    self.caption:SetText(modes[mode].label)
+  local profileSort=button(frame,24,450,131,"Match spec",function()
+    sortKey,descending,page="stat",false,1
+    refresh()
+  end)
+  hover(profileSort,function()
+    GameTooltip:AddLine("Show the selected specialization's preferred food stats first.",1,1,1,true)
+  end)
+  local price=button(frame,426,69,150,"Prices: Buy",function(self)
+    priceMode=priceMode=="buy" and "craft" or "buy"
+    self.caption:SetText(priceMode=="buy" and "Prices: Buy" or "Prices: Craft")
     page=1
     refresh()
   end)
-  hover(sort,function()
-    GameTooltip:AddLine("Buy uses the finished item quote. Craft uses priced ingredients and verified output.",1,1,1,true)
-    GameTooltip:AddLine("Matching stat uses the selected specialization's preferences.",1,1,1,true)
+  hover(price,function()
+    GameTooltip:AddLine("Switch the cost column between finished items and ingredients per use.",1,1,1,true)
   end)
-  label(frame,224,119,352,22,"Consumable","heading")
-  label(frame,578,119,175,22,"Cost per use","heading")
+  local headers={}
+  local function header(key,x,width,title)
+    headers[key]=ui.column(frame,x,width,title,function()
+      descending=sortKey==key and not descending
+      sortKey,page=key,1
+      refresh()
+    end)
+  end
+  header("name",215,195,"Consumable")
+  header("level",411,58,"Level")
+  header("bonus",470,147,"Bonus / type")
+  header("cost",618,135,"Cost per use")
+  hover(headers.bonus,function()
+    GameTooltip:AddLine("Group by stat or potion type. The strongest food in each group appears first. Click again to reverse.",1,1,1,true)
+  end)
   local rows={}
   for i=1,6 do
     local row=place(CreateFrame("Button",nil,frame),frame,168,0,594,49)
     row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
-    row.nameText=label(row,56,0,341,26,"","heading")
-    row.cost=label(row,410,0,175,26,"")
-    row.effect=label(row,56,25,531,22,"")
+    row.band=place(row:CreateTexture(nil,"BACKGROUND"),row,0,0,594,49)
+    row.band:SetColorTexture(0,0,0,i%2==1 and .24 or .14)
+    row.nameText=label(row,47,0,192,30,"","heading")
+    row.level=label(row,243,0,56,30,"")
+    row.bonus=label(row,302,0,145,30,"")
+    row.bonus:SetWordWrap(false)
+    row.cost=label(row,450,0,135,30,"")
+    row.effect=label(row,47,25,536,22,"")
     row:RegisterForClicks("LeftButtonUp","RightButtonUp")
     row:SetScript("OnClick",function(self,mouseButton)
       if mouseButton=="RightButton" then
@@ -76,6 +95,8 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
       GameTooltip:AddLine(ns.consumableEffect(entry),1,.88,.66,true)
       if self.data.reason then GameTooltip:AddLine(self.data.reason,1,.55,.55,true) end
       if entry.skill then GameTooltip:AddLine(ns.professionNames[entry.profession].." "..entry.skill,1,.9,.75,true) end
+      if entry.level then GameTooltip:AddLine("Required level "..entry.level) end
+      if entry.restrictions then GameTooltip:AddLine(entry.restrictions,1,.85,.65,true) end
       if entry.source then GameTooltip:AddLine(entry.source,1,.9,.75,true) end
       if self.data.guide then GameTooltip:AddLine("Recommended for the selected profile",.55,1,.67,true) end
       for _,material in ipairs(self.data.quote.materials or {}) do
@@ -88,51 +109,52 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
       end
     end
     hover(row,buffTooltip)
-    row.picture,row.iconHit=ui.iconButton(row,9,3,25,function() buffTooltip(row) end,
+    row.picture,row.iconHit=ui.iconButton(row,8,1,30,function() buffTooltip(row) end,
       function(_,mouseButton) row:GetScript("OnClick")(row,mouseButton) end)
     rows[i]=row
   end
   local function makeDetail()
-    local section=place(CreateFrame("Frame",nil,frame),frame,168,0,594,114)
-    local effect=label(section,9,0,576,20,"")
-    local source=label(section,9,20,576,28,"")
-    local costs=label(section,9,47,576,26,"")
-    local materials=label(section,9,74,576,18,"")
-    local restrictions=label(section,174,92,405,19,"")
+    local section=place(CreateFrame("Frame",nil,frame),frame,168,0,594,131)
+    local effect=label(section,9,0,576,17,"")
+    local source=label(section,9,17,576,30,"","heading")
+    local costs=label(section,9,47,576,17,"")
+    local materials=label(section,9,65,576,17,"")
+    local restrictions=label(section,9,111,576,18,"")
+    for _,line in ipairs({effect,costs,materials,restrictions}) do line:SetWordWrap(false) end
     local reagentIcons={}
     for i=1,6 do
-      local texture,hit=ui.iconButton(section,9+(i-1)*26,92,19,function(self) ns.materialTooltip(self.material) end)
-      reagentIcons[i]={texture=texture,hit=hit}
+      local texture,hit=ui.iconButton(section,9+(i-1)*96,83,26,function(self) ns.materialTooltip(self.material) end)
+      reagentIcons[i]={texture=texture,hit=hit,count=label(hit,31,0,62,26,"")}
     end
     local function render(row)
       local entry,quote=row.entry,row.quote
       local recipe=entry.recipe
-      local use=row.reason or ("Use level "..tostring(entry.level))
-      local trigger=entry.xp and "  |  10 sec seated for Well Fed" or ""
-      effect:SetText(ns.consumableEffect(entry).."  |  "..use..trigger)
+      local warning=row.reason and "    |cffff9999"..row.reason.."|r" or ""
+      effect:SetText(row.description..warning)
       local ownership=entry.profession and recipe and ns.recipeOwnership(entry.profession,recipe[1])
-      local craftRequirement=entry.skill and (ns.professionNames[entry.profession].." "..entry.skill.."  |  ") or ""
-      source:SetText(craftRequirement..(entry.source or "Source under review")..(ownership and "\n"..ownership or ""))
+      local craftRequirement=entry.skill and (ns.professionNames[entry.profession].." "..entry.skill.."   /   ") or ""
+      source:SetText(craftRequirement..(entry.source or "Source under review"))
       local hourly=ns.hourlyCost(quote.buy,entry)
-      local buy="Buy "..ns.money(quote.buy).." ("..ns.quoteAge(quote.buyAge)..")"
-      if hourly then buy=buy.."  /  "..ns.money(hourly).." per buff hour" end
-      local craft="Craft "..ns.money(quote.craft)
-      if quote.craft then craft=craft.." ("..ns.quoteAge(quote.craftAge)..")"
-      elseif quote.craftTotal then craft="Craft total "..ns.money(quote.craftTotal).." (yield unverified)" end
-      costs:SetText(buy.."  |  "..craft)
+      local buy="Buy  "..ns.money(quote.buy)
+      local craft="Craft  "..ns.money(quote.craft)
+      if not quote.craft and quote.craftTotal then craft="Batch  "..ns.money(quote.craftTotal).." (yield unknown)" end
+      local upkeep=hourly and "      Buy per hour  "..ns.money(hourly) or ""
+      costs:SetText(entry.spell and "Class spell" or (buy.."      "..craft..upkeep))
       for i,reagent in ipairs(reagentIcons) do
         local material=quote.materials and quote.materials[i]
         reagent.hit.material=material
         reagent.hit:SetShown(material~=nil)
         if material then
+          local color=not material.held and "aaaaaa" or material.held>=material.qty and "80df88" or "ff8888"
+          reagent.count:SetText("|cff"..color..(material.held or "?").."/"..material.qty.."|r")
           reagent.texture:SetTexture(material.icon or "Interface\\Icons\\INV_Misc_QuestionMark")
         end
       end
       local extra=entry.restrictions or ""
-      if entry.xp then extra="Well Fed replaces other food buffs." end
+      if entry.xp then extra="Sit for 10 sec. Well Fed replaces other food buffs." end
       local readiness=ns.materialReadiness(quote.materials)
       materials:SetText((entry.item and "In bags: "..tostring(quote.held or "?") or "")
-        ..(readiness and "  |  "..readiness or ""))
+        ..(readiness and "     Bags / needed     "..readiness or "")..(ownership and "     "..ownership or ""))
       restrictions:SetText(extra)
     end
     return {frame=section,render=render}
@@ -163,12 +185,16 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
     for _,entry in ipairs(ns.consumables) do
       local state,reason=ns.consumableEligibility(entry,level,weapon,class)
       local guide=ns.guideBuff(entry,class,spec)
-      if (category=="All" or entry.category==category) and (not eligible or state=="Usable") and (not recommended or guide)
+      if (category=="All" or entry.category==category or ns.consumableGroup(entry)==category
+        or (category=="All Potions" and entry.category=="Potions")) and (not eligible or state=="Usable") and (not recommended or guide)
         and ns.matchesQuery(query,entry.name.." "..entry.category.." "..ns.consumableEffect(entry).." "..(entry.source or "")) then
-        results[#results+1]={entry=entry,quote=ns.consumableQuote(entry),reason=reason,state=state,guide=guide}
+        local description=entry.xp and ("+"..entry.xp.."% kill XP for "..(entry.duration/60).." min") or entry.effect
+        results[#results+1]={description=description,entry=entry,quote=ns.consumableQuote(entry),reason=reason,state=state,guide=guide}
       end
     end
-    ns.sortConsumables(results,modes[mode].key,spec,class)
+    profileSort.caption:SetText(sortKey=="stat" and "[ Match spec ]" or "Match spec")
+    for key,control in pairs(headers) do control:mark(key==sortKey,descending) end
+    ns.sortConsumables(results,sortKey=="cost" and priceMode or sortKey,spec,class,descending)
     local count=full and 2 or #rows
     local lastPosition=math.max(1,full and (#results-count+1) or math.ceil(#results/count))
     if view.anchor then
@@ -196,18 +222,21 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
       row:SetShown(data~=nil)
       if data then
         local entry=data.entry
-        local height=open and not full and 29 or 49
+        local height=(open or full) and 33 or 53
+        row.band:SetSize(594,height-1)
         row:SetSize(594,height)
         move(row,frame,168,y)
         local texture=entry.item and ns.itemIcon(entry.item)
         local spellTexture=C_Spell and C_Spell.GetSpellTexture or GetSpellTexture
         if entry.spell and spellTexture then texture=spellTexture(entry.spell) end
         row.picture:SetTexture(texture or "Interface\\Icons\\INV_Misc_Food_15")
-        row.nameText:SetText(entry.name..(data.state~="Usable" and ("  |cffff9999"..data.state.."|r") or ""))
-        local usePrice=data.quote[modes[mode].key=="craft" and "craft" or "buy"]
-        row.cost:SetText(entry.spell and "Trainer spell" or ns.money(usePrice))
-        row.effect:SetShown(height>29)
-        row.effect:SetText(ns.consumableEffect(entry))
+        row.nameText:SetText(entry.name)
+        local required=tostring(entry.level or "?")
+        row.level:SetText(data.state=="Usable" and required or "|cffff9999"..required.." !|r")
+        row.bonus:SetText(entry.stat and ("+"..entry.value.." "..entry.stat) or ns.consumableGroup(entry))
+        row.cost:SetText(entry.spell and "Trainer spell" or ns.money(data.quote[priceMode]))
+        row.effect:SetShown(height>33)
+        row.effect:SetText(data.description..(data.reason and "   |cffff9999"..data.reason.."|r" or ""))
         y=y+height
         if full or entry==selected then
           detailIndex=detailIndex+1
@@ -215,7 +244,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
           move(section.frame,frame,168,y)
           section.frame:SetShown(true)
           section.render(data)
-          y=y+114
+          y=y+131
         end
       end
     end
@@ -223,7 +252,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
       or (#results.." items   "..page.." / "..lastPosition)
     status:SetText(#results==0 and "No matching consumables." or position)
     if ns.marketAvailable() then
-      note:SetText("Hourly estimates assume continuous buff uptime. Prices come from the Auctionator cache.")
+      note:SetText("Hover for quote age and materials. Right-click a recipe to add it to Shopping.")
     else
       note:SetText("Auctionator unavailable. Sources and effects are still available.")
     end

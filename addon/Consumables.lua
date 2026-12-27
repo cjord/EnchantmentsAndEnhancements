@@ -190,18 +190,39 @@ function ns.guideBuff(entry,class,spec)
   return false
 end
 
-function ns.sortConsumables(rows,sortMode,spec,class)
+local potionGroups={
+  [929]="Healing",[1710]="Healing",[13446]="Healing",
+  [3827]="Mana",[6149]="Mana",[13444]="Mana",
+  [250937]="Offense",[250943]="Offense",[13442]="Offense",[13455]="Defense",
+}
+
+function ns.consumableGroup(entry)
+  return potionGroups[entry.item] or entry.category
+end
+
+function ns.sortConsumables(rows,sortMode,spec,class,descending)
   local weights=statPreference[ns.profileRole(class or "Druid",spec)] or {}
+  local function key(row)
+    local entry=row.entry
+    if sortMode=="name" then return entry.name end
+    if sortMode=="level" then return entry.level end
+    if sortMode=="bonus" then return entry.stat or ns.consumableGroup(entry) end
+    if sortMode=="stat" then return -(weights[entry.stat] or 0) end
+    return row.quote[sortMode=="craft" and "craft" or "buy"]
+  end
   table.sort(rows,function(a,b)
-    if sortMode=="stat" then
-      local weightA,weightB=weights[a.entry.stat] or 0,weights[b.entry.stat] or 0
-      if weightA~=weightB then return weightA>weightB end
-      if weightA>0 and a.entry.value~=b.entry.value then return a.entry.value>b.entry.value end
-    else
-      local field=sortMode=="craft" and "craft" or "buy"
-      local costA,costB=a.quote[field],b.quote[field]
-      if costA~=costB then
-        return costA~=nil and (not costB or costA<costB)
+    local x,y=key(a),key(b)
+    if x~=y then
+      if x==nil then return false end
+      if y==nil then return true end
+      if descending then return x>y end
+      return x<y
+    end
+    if sortMode=="bonus" or (sortMode=="stat" and x<0) then
+      local v,w=a.entry.value or 0,b.entry.value or 0
+      if v~=w then
+        if descending then return v<w end
+        return v>w
       end
     end
     if a.entry.name==b.entry.name then return (a.entry.item or a.entry.spell)<(b.entry.item or b.entry.spell) end
