@@ -3,7 +3,7 @@ local _,ns=...
 function ns.createShoppingWindow(parent,ui,db,refresh)
   local place,label,button=ui.place,ui.label,ui.button
   local frame=place(CreateFrame("Frame",nil,parent),parent,0,103,785,444)
-  ui.stretch(frame,785,444)
+  ui.panel(frame,785,444)
   frame:Hide()
   local recipePage,materialPage=1,1
   local recipeSize,materialSize=8,12
@@ -20,12 +20,12 @@ function ns.createShoppingWindow(parent,ui,db,refresh)
   local materialHeader=ui.column(frame,329,290,"Combined materials",function() sortMaterials("name") end,6)
   local countHeader=ui.column(frame,630,125,"Bags / needed",function() sortMaterials("short") end,6)
   ui.hover(countHeader,function() GameTooltip:AddLine("Sort by quantity missing from your bags.") end)
-  local instruction=label(frame,32,367,710,25,"Right-click an enchantment or craftable buff to save it.")
+  local instruction=label(frame,32,367,710,25,"Use the List checkbox or right-click a recipe to save it here.")
   local recipes,materials={},{}
   local function visibleRow(y)
     return place(CreateFrame("Frame",nil,frame),frame,0,y,760,26)
   end
-  for i=1,recipeSize do
+  for i=1,19 do
     local row=visibleRow(36+(i-1)*28)
     row.name=label(row,32,0,165,26,"")
     row.name:SetWordWrap(false)
@@ -34,7 +34,7 @@ function ns.createShoppingWindow(parent,ui,db,refresh)
     button(row,258,0,26,"+",function() ns.changeShoppingQuantity(db,row.key,1) refresh() end)
     recipes[i]=row
   end
-  for i=1,materialSize do
+  for i=1,25 do
     local row=visibleRow(34+(i-1)*25)
     local texture,hit=ui.iconButton(row,329,3,20,function(self) ns.materialTooltip(self.material) end)
     row.icon,row.hit=texture,hit
@@ -72,6 +72,13 @@ function ns.createShoppingWindow(parent,ui,db,refresh)
   end
   local copy=button(frame,32,397,122,"Copy missing",function() edit(exportText:gsub("\n",", ")) end)
   local auctionatorCopy=button(frame,163,397,160,"Auctionator export",function() edit(auctionatorText) end)
+  ui.bottom(recipeCount,frame,32,268)
+  ui.bottom(materialCount,frame,329,338)
+  ui.bottom(costs,frame,32,306)
+  ui.bottom(instruction,frame,32,367)
+  ui.bottom(export,frame,336,397)
+  ui.bottom(copy,frame,32,397)
+  ui.bottom(auctionatorCopy,frame,163,397)
   ui.hover(auctionatorCopy,function()
     GameTooltip:AddLine("Copy the text, then paste it into Auctionator Shopping's import.",1,1,1,true)
     GameTooltip:AddLine("Import updates the EE Missing Reagents list. Only missing tradable ingredients with a known bag count are included.",1,1,1,true)
@@ -99,12 +106,15 @@ function ns.createShoppingWindow(parent,ui,db,refresh)
       if a.name==b.name then return a.id<b.id end
       return a.name<b.name
     end)
+    local extra=(db.detailRows-2)*164
+    recipeSize=8+math.floor(extra/28)
+    materialSize=12+math.floor(extra/25)
     local lastRecipe=math.max(1,#saved-recipeSize+1)
     local lastMaterial=math.max(1,#combined-materialSize+1)
     recipePage=math.min(lastRecipe,math.max(1,recipePage))
     materialPage=math.min(lastMaterial,math.max(1,materialPage))
     for i,row in ipairs(recipes) do
-      local entry=saved[recipePage-1+i]
+      local entry=i<=recipeSize and saved[recipePage-1+i]
       row:SetShown(entry~=nil)
       if entry then
         row.key=entry.key
@@ -113,7 +123,7 @@ function ns.createShoppingWindow(parent,ui,db,refresh)
       end
     end
     for i,row in ipairs(materials) do
-      local material=combined[materialPage-1+i]
+      local material=i<=materialSize and combined[materialPage-1+i]
       row:SetShown(material~=nil)
       if material then
         row.hit.material=material
@@ -139,7 +149,7 @@ function ns.createShoppingWindow(parent,ui,db,refresh)
     if exportText=="" then export:Hide() end
     local fullCost,missingCost,marketCount=ns.shoppingCosts(combined)
     costs:SetText(marketCount and ("All market reagents: "..ns.money(fullCost).."\nMissing market reagents: "..ns.money(missingCost)) or "")
-    instruction:SetText(#saved==0 and "Right-click an enchantment or craftable buff to save it."
+    instruction:SetText(#saved==0 and "Use the List checkbox or right-click a recipe to save it here."
       or "Quantities count crafts or turn-ins. Press Ctrl+C after selecting Copy missing.")
   end}
 end

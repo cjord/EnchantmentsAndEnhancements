@@ -116,13 +116,33 @@ first.iconHit:OnEnter()
 assert(GameTooltip.link=="item:273623")
 assert(find("|cffd39affTest gloves|r").description:find("Greater Agility"))
 first.iconHit:OnClick()
-find("Bags / needed",true)
 find("Missing materials",true)
-find("Each")
-find("Subtotal")
-find("Replaces Greater Agility",true)
-local materialTitle=find("Material")
-assert(materialTitle.width==594)
+assert(not pcall(find,"Replaces Greater Agility",true))
+assert(not pcall(find,"reagent types short",true))
+local function visibleEnchants()
+  local n=0
+  for _,f in ipairs(frames) do if f.row and f.list and f:visible() then n=n+1 end end
+  return n
+end
+assert(visibleEnchants()==2)
+first.list:OnClick()
+find("Added to Shopping",true)
+first:OnClick("RightButton")
+find("Removed from Shopping",true)
+click("Options")
+local function resize(sign)
+  for _,f in ipairs(frames) do
+    if f.value==sign and f:visible() and f.parent.point[5]==-199 then f.parent:OnClick() return end
+  end
+  error("Height stepper not found")
+end
+resize("+")
+assert(visibleEnchants()==3 and EEBrowser.height==714)
+resize("+")
+assert(visibleEnchants()==4 and EEBrowser.height==878)
+resize("-")
+resize("-")
+click("Options")
 local reagentHovered
 for _,frame in ipairs(frames) do
   if frame.material and frame.material.id==20725 and frame:visible() then
@@ -270,6 +290,10 @@ for group,sample in pairs({Healing="Healing Potion",Mana="Mana Potion",Offense="
     if frame.data and frame:visible() then assert(frame.bonus:GetText()==group) end
   end
 end
+for group,sample in pairs({Melee="Dense Weightstone",Casters="Wizard Oil",Healers="Minor Mana Oil",Other="Crippling Poison"}) do
+  click(group)
+  find(sample)
+end
 click("All Potions")
 find("16 items",true)
 click("All")
@@ -338,7 +362,7 @@ click("Copy missing")
 find("4 x Item #13465",true)
 click("-")
 click("-")
-find("Right-click an enchantment or craftable buff to save it.")
+find("Use the List checkbox or right-click a recipe to save it here.")
 click("Consumables")
 assert(search:GetText()=="Sage's Tea" and levelInput:IsShown())
 print("Window state, icon hover and Full Details scroll checks passed")

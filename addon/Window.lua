@@ -32,7 +32,9 @@ local function build()
   if not remembered[db.class] then remembered[db.class]=db.spec end
   selectClass(db.class)
   local w=CreateFrame("Frame","EEBrowser",UIParent,"BackdropTemplate")
-  w:SetSize(790,550)
+  db.detailRows=math.floor(math.max(2,math.min(4,tonumber(db.detailRows) or 2)))
+  local function extraHeight() return (db.detailRows-2)*164 end
+  w:SetSize(790,550+extraHeight())
   db.panelWidth=math.max(300,math.min(400,tonumber(db.panelWidth) or 330))
   db.uiPercent=math.max(75,math.min(125,tonumber(db.uiPercent) or 100))
   local resizeGear
@@ -59,12 +61,12 @@ local function build()
       and type(position.y)=="number" and math.abs(position.y)<50000
   end
   local function layout()
-    w:SetSize(db.browserWidth,550)
+    w:SetSize(db.browserWidth,550+extraHeight())
     for _,apply in ipairs(responsive) do apply(db.browserWidth-790) end
     local screenWidth=UIParent.GetWidth and UIParent:GetWidth()
     local screenHeight=UIParent.GetHeight and UIParent:GetHeight()
     if screenWidth and screenHeight and screenWidth>0 and screenHeight>0 then
-      w:SetScale(math.min(db.uiPercent/100,screenWidth/(db.browserWidth+20+(db.hideGear and 0 or db.panelWidth+4)),screenHeight/570))
+      w:SetScale(math.min(db.uiPercent/100,screenWidth/(db.browserWidth+20+(db.hideGear and 0 or db.panelWidth+4)),screenHeight/(570+extraHeight())))
     end
     if w.SetClampRectInsets then w:SetClampRectInsets(db.hideGear and 0 or -db.panelWidth-4,0,0,0) end
   end
@@ -157,7 +159,7 @@ local function build()
   local paper=fill(w,10,10,770,530)
   local header=fill(w,12,12,766,43)
   local rule=fill(w,20,55,750,1)
-  stretch(paper,770,530)
+  respond(function(extra) paper:SetSize(770+extra,530+extraHeight()) end)
   stretch(header,766,43)
   stretch(rule,750,1)
   local tab="enchants"
@@ -187,7 +189,7 @@ local function build()
   local previewLevel
   local slot,page="Gloves",1
   local menu=place(CreateFrame("Frame",nil,w,"BackdropTemplate"),w,24,99,176,275)
-  local settings=place(CreateFrame("Frame",nil,w,"BackdropTemplate"),w,490,49,250,210)
+  local settings=place(CreateFrame("Frame",nil,w,"BackdropTemplate"),w,490,49,250,242)
   local enchantFilters=place(CreateFrame("Frame",nil,w,"BackdropTemplate"),w,326,98,250,245)
   for _,panel in ipairs({menu,settings,enchantFilters}) do
     panel:SetFrameLevel(w:GetFrameLevel()+30)
@@ -223,6 +225,7 @@ local function build()
   stepper("uiPercent","Scale ",103,5,75,125)
   stepper("panelWidth","Gear width ",135,10,300,400)
   stepper("browserWidth","Width ",167,20,790,990)
+  stepper("detailRows","Height  x",199,1,2,4)
   label(enchantFilters,14,10,200,20,"Enchant filters","title")
   local filters={}
   local filterButtons={}
@@ -360,8 +363,8 @@ local function build()
   end
   headerButton("tier",178,80,"Tier")
   headerButton("name",262,220,"Enhancement")
-  local slotTitle=headerButton("slot",486,115,"Slot")
-  headerButton("cost",610,140,"Material cost").caption:SetJustifyH("RIGHT")
+  local slotTitle=headerButton("slot",486,94,"Slot")
+  headerButton("cost",580,134,"Material cost").caption:SetJustifyH("RIGHT")
   local filterToggle=button(w,426,69,150,"Filters",function()
     menu:Hide()
     settings:Hide()
@@ -376,9 +379,16 @@ local function build()
     f:ClearAllPoints()
     f:SetPoint("TOPLEFT",parent,"TOPLEFT",x,-y)
   end
+  local function panel(widget,width,height)
+    respond(function(extra) widget:SetSize(width+extra,height+extraHeight()) end)
+  end
+  local function bottom(widget,parent,x,y,right)
+    respond(function(extra) move(widget,parent,x+(right and extra or 0),y+extraHeight()) end)
+  end
   local function scrollBar(parent,onScroll,x,y,h)
     local slider=place(CreateFrame("Slider",nil,parent,"BackdropTemplate"),parent,x or 767,y or 146,13,h or 326)
     if not x or x>400 then shift(slider,parent,x or 767,y or 146) end
+    respond(function() slider:SetSize(13,(h or 326)+extraHeight()) end)
     slider:SetOrientation("VERTICAL")
     slider:SetThumbTexture("Interface\\Buttons\\UI-ScrollBar-Knob")
     slider:SetValueStep(1)
@@ -549,66 +559,70 @@ local function build()
   end
   local viewAnchor
   local lines,bands={},{}
-  local size=6
+  local feedback=label(w,415,500,205,24,"")
+  bottom(feedback,w,415,500,true)
+  local function shoppingBox(row,kind)
+    local box=place(CreateFrame("Button",nil,row),row,557,1,28,28)
+    shift(box,row,557,1)
+    icon(box,0,0,28):SetTexture("Interface\\Buttons\\UI-CheckBox-Up")
+    local mark=icon(box,0,0,28)
+    mark:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
+    box:SetHighlightTexture("Interface\\Buttons\\UI-CheckBox-Highlight")
+    box:RegisterForClicks("LeftButtonUp","RightButtonUp")
+    function box:bind(entry)
+      self.entry=entry
+      self:SetShown(entry~=nil)
+      mark:SetShown(entry and ns.shoppingSelected(db,kind,entry) or false)
+    end
+    box:SetScript("OnClick",function(self)
+      if not self.entry then return end
+      local added=ns.toggleShopping(db,kind,self.entry)
+      GameTooltip:Hide()
+      refresh()
+      feedback:SetText(added and "|cff80df88Added to Shopping|r" or "Removed from Shopping")
+    end)
+    hover(box,function() GameTooltip:AddLine(mark:IsShown() and "Remove from Shopping" or "Add to Shopping") end)
+    return box
+  end
+  local listTitle=label(w,722,115,38,26,"List","heading")
+  shift(listTitle,w,722,115)
+  enchantOnly[#enchantOnly+1]=listTitle
+  local size=12
   local full=db.fullDetails==true
   local function createDetail()
-    local detail=place(CreateFrame("Frame",nil,w),w,168,179,594,298)
-    stretch(detail,594,298)
-    local sheet=fill(detail,0,0,594,298)
-    stretch(sheet,594,298)
+    local detail=place(CreateFrame("Frame",nil,w),w,168,179,594,131)
+    stretch(detail,594,131)
+    local sheet=fill(detail,0,0,594,131)
+    stretch(sheet,594,131)
     sheet:SetColorTexture(0,0,0,.15)
-    local effect=label(detail,10,2,575,19,"","heading")
-    local source=label(detail,10,21,575,32,"")
-    local worn=label(detail,10,53,575,19,"")
-    worn:SetWordWrap(false)
-    local statusLine=label(detail,10,72,575,18,"")
-    stretch(statusLine,575,18)
-    stretch(effect,575,19)
-    stretch(source,575,32)
-    stretch(worn,575,19)
-    local function cell(parent,x,width,text,style)
-      local f=label(parent,x,0,width,26,text,style)
-      f:SetWordWrap(false)
-      if x>200 then shift(f,parent,x,0) f:SetJustifyH("RIGHT") else stretch(f,width,26) end
-      return f
-    end
-    local head=place(CreateFrame("Frame",nil,detail),detail,0,90,594,26)
-    stretch(head,594,26)
-    local heading=fill(head,0,0,594,26)
-    stretch(heading,594,26)
-    heading:SetColorTexture(0,0,0,.28)
-    cell(head,10,204,"Material","heading")
-    cell(head,216,103,"Bags / needed","heading")
-    cell(head,323,74,"Missing","heading")
-    cell(head,401,86,"Each","heading")
-    cell(head,489,96,"Subtotal","heading")
+    local effect=label(detail,10,0,575,18,"","heading")
+    local source=label(detail,10,18,575,30,"")
+    local footer=label(detail,10,112,575,18,"")
+    stretch(effect,575,18)
+    stretch(source,575,30)
+    stretch(footer,575,18)
+    effect:SetWordWrap(false)
+    footer:SetWordWrap(false)
     local reagents={}
     for i=1,6 do
-      local b=place(CreateFrame("Button",nil,detail),detail,0,116+(i-1)*26,594,26)
+      local b=place(CreateFrame("Button",nil,detail),detail,0,0,286,21)
       b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
-      stretch(b,594,26)
-      if i%2==0 then
-        local stripe=fill(b,0,0,594,26)
-        stretch(stripe,594,26)
-        stripe:SetColorTexture(0,0,0,.12)
-      end
-      b.icon=icon(b,8,1,24)
-      b.text=cell(b,37,186,"")
-      b.count=cell(b,227,92,"")
-      b.need=cell(b,323,74,"")
-      b.unit=cell(b,401,86,"")
-      b.price=cell(b,489,96,"")
+      b.icon=icon(b,0,0,20)
+      b.count=label(b,24,0,60,21,"")
+      b.text=label(b,84,0,200,21,"")
+      b.text:SetWordWrap(false)
+      b.price=label(b,0,0,110,21,"")
+      b.price:SetJustifyH("RIGHT")
+      b.unit=label(b,0,0,140,21,"")
+      b.unit:SetJustifyH("RIGHT")
       hover(b,function(self) ns.materialTooltip(self.material) end)
       reagents[i]=b
     end
-    local footer=label(detail,10,273,575,22,"")
-    stretch(footer,575,22)
-    local function expand(r,materials,requirement,comparison,finishedPrice,finishedAge,hasOutput,ownership,fee)
+    local function expand(r,materials,requirement,finishedPrice,finishedAge,hasOutput,ownership,fee)
       effect:SetText(ns.effectText(r)..(requirement and ("   /   "..requirement) or ""))
       source:SetText(ns.recipeSource(r))
-      worn:SetText(comparison)
-      local readiness=ns.materialReadiness(materials) or "Materials not recorded"
-      statusLine:SetText(readiness..(ownership and ("    /    "..ownership) or ""))
+      local grid=materials and #materials>3
+      local width=(db.browserWidth-214)/(grid and 2 or 1)
       local short,totalKnown,bound=0,true,false
       for i,b in ipairs(reagents) do
         local m=materials and materials[i]
@@ -618,9 +632,16 @@ local function build()
           b.icon:SetTexture(m.icon or "Interface\\Icons\\INV_Misc_QuestionMark")
           b.text:SetText(m.name)
           local need=m.held and math.max(0,m.qty-m.held)
-          b.count:SetText((m.held or "?").." / "..m.qty)
-          b.need:SetText(not need and "?" or need==0 and "|cff80df88Ready|r" or "|cffffaa77"..need.."|r")
-          b.unit:SetText(m.nonmarket and "Gather" or ns.coins(m.price))
+          move(b,detail,9+math.floor((i-1)/3)*width,48+(i-1)%3*21)
+          b:SetSize(width,21)
+          b.text:SetSize(width-(grid and 88 or 340),21)
+          local color=not need and "aaaaaa" or need==0 and "80df88" or "ff9999"
+          b.count:SetText("|cff"..color..(m.held or "?").."/"..m.qty.."|r")
+          b.unit:SetShown(not grid)
+          b.price:SetShown(not grid)
+          move(b.unit,b,width-252,0)
+          move(b.price,b,width-110,0)
+          b.unit:SetText(m.nonmarket and "Gather" or ns.coins(m.price).." each")
           b.price:SetText(m.nonmarket and "-" or ns.coins(m.price and m.price*m.qty))
           if m.nonmarket then bound=true
           elseif not need or (need>0 and not m.price) then totalKnown=false
@@ -631,11 +652,11 @@ local function build()
       local text=(bound and "Missing market items  " or "Missing materials  ")..cost
       if fee then text=text.."     Turn-in fee  "..ns.coins(fee) end
       if hasOutput and finishedPrice then text=text.."     Finished  "..ns.coins(finishedPrice).." ("..ns.quoteAge(finishedAge)..")" end
-      footer:SetText(text)
+      footer:SetText(text..(ownership and ("     "..ownership) or ""))
     end
     return {frame=detail,render=expand}
   end
-  local detail=createDetail()
+  local details={createDetail(),createDetail(),createDetail(),createDetail()}
   for i=1,size do
     local b=place(CreateFrame("Button",nil,w),w,168,0,594,51)
     bands[i]=fill(b,0,0,594,51)
@@ -646,9 +667,10 @@ local function build()
     b.check:SetTexture("Interface\\RaidFrame\\ReadyCheck-Ready")
     b.rank=label(b,8,0,47,28,"")
     b.nameText=label(b,94,0,223,28,"","heading")
-    b.slotText=label(b,318,0,115,28,"")
-    b.cost=label(b,442,0,140,28,"")
-    shift(b.cost,b,442,0)
+    b.slotText=label(b,318,0,94,28,"")
+    b.cost=label(b,412,0,134,28,"")
+    shift(b.cost,b,412,0)
+    b.list=shoppingBox(b,"enchant")
     shift(b.slotText,b,318,0)
     b.cost:SetJustifyH("RIGHT")
     b.reason=label(b,94,24,492,26,"")
@@ -657,8 +679,7 @@ local function build()
     b:SetScript("OnClick",function(self,mouseButton)
       GameTooltip:Hide()
       if mouseButton=="RightButton" then
-        if self.tip and self.row and ns.enhancementLink(self.row) then ns.toggleShopping(db,"enchant",self.row) end
-        refresh()
+        self.list:GetScript("OnClick")(self.list)
         return
       end
       viewAnchor=self.key
@@ -671,7 +692,6 @@ local function build()
       GameTooltip:AddLine(ns.displayName(r).."  /  "..r[3])
       GameTooltip:AddLine(ns.effectText(r),1,1,1,true)
       GameTooltip:AddLine(ns.recipeSource(r),1,.83,.4,true)
-      GameTooltip:AddLine(self.comparison,1,.9,.66,true)
       if self.ownership then GameTooltip:AddLine(self.ownership,1,.9,.66,true) end
       if self.outputID then
         GameTooltip:AddLine("Finished item: "..ns.money(self.finishedPrice).."  /  "..ns.quoteAge(self.finishedAge),1,.9,.66,true)
@@ -693,6 +713,7 @@ local function build()
   levelInput:SetAutoFocus(false)
   levelInput:SetNumeric(true)
   levelInput:SetMaxLetters(2)
+  bottom(levelInput,w,30,510)
   local function liveLevel()
     return UnitLevel and UnitLevel("player")
   end
@@ -723,6 +744,8 @@ local function build()
     GameTooltip:AddLine("Enter a level from 1 to 60 and press Enter to preview.")
     GameTooltip:AddLine("Click here to return to your character's level.",1,1,1)
   end)
+  bottom(levelButton,w,70,509)
+  respond(function() railBackground:SetSize(137,396+extraHeight()) end)
   local note=label(w,178,481,570,18,"Hover or click a price for ingredients, bag counts and Auctionator age.")
   local status=label(w,178,501,265,24,"")
   local detailToggle=button(w,625,498,128,full and "Full Details" or "Compact",function(self)
@@ -732,15 +755,17 @@ local function build()
     self.caption:SetText(full and "Full Details" or "Compact")
     refresh()
   end)
-  shift(detailToggle,w,625,498)
+  bottom(detailToggle,w,625,498,true)
+  bottom(note,w,178,481)
+  bottom(status,w,178,501)
   local scroll,scrollBounds=scrollBar(w,function(position) page=position refresh() end)
   for _,control in ipairs({note,status,detailToggle}) do
     enchantOnly[#enchantOnly+1]=control
   end
   foodView=ns.createConsumableWindow(w,{
-    shift=shift,stretch=stretch,navigation=navigation,column=column,place=place,label=label,button=button,icon=icon,iconButton=iconButton,hover=hover,move=move,scrollBar=scrollBar,
+    shoppingBox=shoppingBox,panel=panel,bottom=bottom,shift=shift,stretch=stretch,navigation=navigation,column=column,place=place,label=label,button=button,icon=icon,iconButton=iconButton,hover=hover,move=move,scrollBar=scrollBar,
   },db,function() refresh() end)
-  local shoppingView=ns.createShoppingWindow(w,{shift=shift,stretch=stretch,scrollBar=scrollBar,column=column,place=place,label=label,button=button,iconButton=iconButton,hover=hover},db,function() refresh() end)
+  local shoppingView=ns.createShoppingWindow(w,{panel=panel,bottom=bottom,shift=shift,stretch=stretch,scrollBar=scrollBar,column=column,place=place,label=label,button=button,iconButton=iconButton,hover=hover},db,function() refresh() end)
   switchTab=function(target)
     if target==tab then return end
     tabQueries[tab]=search:GetText() or ""
@@ -789,7 +814,7 @@ local function build()
       slotTitle:SetShown(false)
       scroll:SetShown(false)
       for _,row in ipairs(lines) do row:Hide() end
-      detail.frame:Hide()
+      for _,panel in ipairs(details) do panel.frame:Hide() end
       if isFood then foodView:populate(query,level,db.spec,ns.weaponInfo(equipped),db.class)
       else shoppingView.render() end
       return
@@ -878,7 +903,7 @@ local function build()
       return a[5]<b[5]
     end)
     detailToggle.caption:SetText(full and "Full Details" or "Compact")
-    local pageSize=full and 1 or size
+    local pageSize=full and db.detailRows or db.detailRows*3
     if viewAnchor then
       for i,row in ipairs(rows) do
         if row[3].."|"..row[5]==viewAnchor then
@@ -898,7 +923,7 @@ local function build()
       b.row=r
       b.key=r and r[3].."|"..r[5]
     end
-    detail.frame:Hide()
+    for _,panel in ipairs(details) do panel.frame:Hide() end
     local y=146
     local height=full and 33 or 53
     for i,b in ipairs(lines) do
@@ -909,6 +934,7 @@ local function build()
         b:SetSize(db.browserWidth-196,height-1)
         bands[i]:SetSize(db.browserWidth-196,height-1)
         b.tip=tips[r]
+        b.list:bind(b.tip and ns.enhancementLink(r) and r or nil)
         local gear=equipped[r[3]]
         b.requirement,b.blocked=ns.applicationRequirements(r,level,gear and gear.itemLevel,gear)
         b.comparison,b.isEquipped=ns.compareGear(r,gear)
@@ -931,11 +957,12 @@ local function build()
         b.reason:SetText(description)
         y=y+height
         if full then
+          local detail=details[i]
           move(detail.frame,w,168,y)
           detail.frame:SetShown(true)
-          detail.render(r,reagentLists[r],b.blocked or b.requirement,b.comparison,
+          detail.render(r,reagentLists[r],b.blocked or b.requirement,
             b.finishedPrice,b.finishedAge,b.outputID,b.ownership,ns.turnInFee(r))
-          y=y+298
+          y=y+131
         end
       end
     end
@@ -962,6 +989,7 @@ local function build()
     status:SetText(#rows==0 and "No matching entries." or position)
   end
   refresh=function()
+    feedback:SetText("")
     ns.beginMarketRead()
     local ok,message=pcall(render)
     ns.endMarketRead()

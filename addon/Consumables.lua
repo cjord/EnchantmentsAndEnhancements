@@ -38,37 +38,37 @@ ns.consumables={
   food("Nightfin Soup",13931,35,"Spell Damage",22,{18243,{13759,1},{159,1}},250,"Recipe from Gikkix in Tanaris",1),
   food("Sage's Tea",249870,45,"Healing Power",44,{1249962,{8766,1},{13465,2}},250,"Recipe from Deadwind Ogre Mages in Deadwind Pass",1),
   food("Swiftstrike Steak",250072,45,"Agility",20,{1250149,{12202,3},{3713,2}},275,"Recipe from Frostsaber Pride Watchers in Winterspring",1),
-  buff("Minor Healing Potion",118,1,"Potions","Restores 88-113 health",1,nil,129,1,"First Aid trainer",{1244431,{3371,1},{2678,1},{2447,1}},"Shared potion cooldown: 2 min."),
-  buff("Lesser Healing Potion",858,3,"Potions","Restores 175-225 health",1,nil,129,55,"First Aid trainer",{1244432,{3371,1},{2678,2},{2450,1}},"Shared potion cooldown: 2 min."),
-  buff("Healing Potion",929,12,"Potions","Restores 350-450 health",1,nil,129,110,"First Aid trainer",{1244433,{3372,1},{2692,1},{2453,1}},"Shared potion cooldown: 2 min."),
-  buff("Greater Healing Potion",1710,21,"Potions","Restores 569-731 health",1,nil,129,155,"Manual drops from Syndicate Mercenary",{1244434,{3372,1},{2692,3},{3357,1}},"Shared potion cooldown: 2 min."),
-  buff("Superior Healing Potion",3928,35,"Potions","Restores 875-1,125 health",1,nil,129,215,"Manual drops from Gordunni Shaman",{1244435,{8925,1},{3713,1},{8838,1}},"Shared potion cooldown: 2 min."),
-  buff("Major Healing Potion",13446,45,"Potions","Restores 1,313-2,188 health",1,nil,129,275,"A Rest Without Pain (Elderwild, level 54) or Mount Hyjal vendor",{1244436,{8925,1},{3713,3},{13464,1}},"Shared potion cooldown: 2 min."),
-  buff("Minor Mana Potion",2455,5,"Potions","Restores 140-180 mana",1,nil,171,25,"Alchemy trainer",{2331,{785,1},{2447,1},{3371,1}},"Shared potion cooldown: 2 min."),
-  buff("Lesser Mana Potion",3385,14,"Potions","Restores 280-360 mana",1,nil,171,120,"Alchemy trainer",{3173,{785,1},{3820,1},{3371,1}},"Shared potion cooldown: 2 min."),
-  buff("Mana Potion",3827,22,"Potions","Restores 455-585 mana",1,nil,171,160,"Alchemy trainer",{3452,{3820,1},{3356,1},{3372,1}},"Shared potion cooldown: 2 min."),
-  buff("Greater Mana Potion",6149,31,"Potions","Restores 700-900 mana",1,nil,171,205,"Alchemy trainer",{11448,{3358,1},{3821,1},{3372,1}},"Shared potion cooldown: 2 min."),
-  buff("Superior Mana Potion",13443,41,"Potions","Restores 900-1,500 mana",1,nil,171,260,"Recipe from Algernon in Undercity or Ulthir in Darnassus",{17553,{8838,1},{8839,1},{8925,1}},"Shared potion cooldown: 2 min."),
-  buff("Major Mana Potion",13444,49,"Potions","Restores 1,350-2,250 mana",1,nil,171,295,"Darkmaster Gandling in Scholomance or Western Plaguelands vendor",{17580,{13463,2},{13467,1},{8925,1}},"Shared potion cooldown: 2 min."),
-  buff("Minor Wizard Oil",20744,5,"Weapon Buffs","+8 spell damage and healing for 30 min",5,1800,333,5,"Nata Dawnstrider in Thunder Bluff or Tilli Thistlefuzz in Ironforge",{25124,{10940,1},{17034,1},{3371,1}},"Replaces a temporary weapon coating."),
-  buff("Minor Mana Oil",20745,20,"Weapon Buffs","+5 mana per 5 sec, +10 Healing Power for 30 min",5,1800,333,150,"Enchanting suppliers in Thunder Bluff, Ironforge and other capitals",{25125,{11083,1},{17034,2},{3372,1}},"Replaces a temporary weapon coating."),
-  buff("Lesser Wizard Oil",20746,30,"Weapon Buffs","+16 spell damage and healing for 30 min",5,1800,333,200,"Thaddeus Webb in Undercity or Tilli Thistlefuzz in Ironforge",{25126,{11137,1},{17035,2},{3372,1}},"Replaces a temporary weapon coating."),
-  buff("Lesser Mana Oil",20747,40,"Weapon Buffs","+10 mana per 5 sec, +20 Healing Power for 30 min",5,1800,333,250,"Formula sold by Kania in Silithus",{25127,{11176,1},{8831,1},{8925,1}},"Replaces a temporary weapon coating."),
-  buff("Wizard Oil",20750,40,"Weapon Buffs","+24 spell damage and healing for 30 min",5,1800,333,275,"Formula sold by Kania in Silithus",{25128,{16204,3},{4625,2},{8925,1}},"Replaces a temporary weapon coating."),
-  buff("Solid Sharpening Stone",7964,25,"Weapon Buffs","+6 sharp weapon damage for 30 min",1,1800,164,175,"Blacksmithing trainer",{9918,{7912,1}},"Replaces a coating. Feral damage benefit remains unverified.",sharp),
-  buff("Dense Sharpening Stone",12404,35,"Weapon Buffs","+8 sharp weapon damage for 30 min",1,1800,164,225,"Blacksmithing trainer",{16641,{12365,1}},"Replaces a coating. Feral damage benefit remains unverified.",sharp),
-  buff("Dense Weightstone",12643,35,"Weapon Buffs","+8 blunt weapon damage for 30 min",1,1800,164,225,"Blacksmithing trainer",{16640,{12365,1}},"Replaces a coating. Feral damage benefit remains unverified.",blunt),
-  buff("Elixir of the Mongoose",13452,46,"Other Buffs","+25 Agility and +2% physical crit for 1 hr",1,3600,171,280,"Recipe drops from high-level enemies, including Commander Eligor Dawnbringer",{17571,{13465,2},{13466,2},{8925,1}},"Overlapping elixir stats can conflict."),
-  buff("Arcane Elixir",9155,37,"Other Buffs","+20 spell damage for 1 hr",1,3600,171,235,"Alchemy trainer",{11461,{8839,1},{3821,1},{8925,1}},"Conflicts with stronger versions of the same elixir effect."),
-  buff("Greater Arcane Elixir",13454,47,"Other Buffs","+35 spell damage for 1 hr",1,3600,171,285,"High-level world drop recipe",{17573,{13463,2},{13465,1},{8925,1}},"Conflicts with Arcane Elixir."),
-  buff("Flask of Distilled Wisdom",13511,50,"Other Buffs","+2,000 maximum Mana for 2 hr",1,7200,171,300,"Recipe drops from Balnazzar in Stratholme. Requires an alchemy laboratory.",{17636,{13463,20},{13467,6},{13468,1},{8925,1}},"One flask at a time. Persists through death."),
-  buff("Scroll of Intellect IV",10308,50,"Other Buffs","+16 Intellect for 30 min",1,1800,nil,nil,"World drop",nil,"Overlapping Intellect buffs may conflict."),
-  buff("Flask of Supreme Power",13512,50,"Other Buffs","+150 spell damage for 2 hr",1,7200,171,300,"Ras Frostwhisper in Scholomance. Requires an alchemy laboratory.",{17637,{13463,20},{13465,6},{13468,1},{8925,1}},"One flask at a time. Persists through death."),
-  buff("Flask of the Titans",13510,50,"Other Buffs","+1,200 maximum health for 2 hr",1,7200,171,300,"General Drakkisath in Upper Blackrock Spire. Requires an alchemy laboratory.",{17635,{8846,20},{13423,6},{13468,1},{8925,1}},"One flask at a time. Persists through death."),
-  buff("Major Spellblasting Potion",250937,55,"Potions","+47 spell damage for 30 sec",1,30,171,285,"Durelle (The Barrens) or Nina Surefire (Redridge), Honored and 180 Merchant's Favor",{1251734,{13463,2},{13465,1},{8925,1}},"Shared potion cooldown: 2 min."),
-  buff("Major Frenzy Potion",250943,55,"Potions","+80 Attack Power for 30 sec",1,30,171,290,"Supply faction alchemist, Honored and 180 Merchant's Favor",{1251740,{13466,2},{8839,2},{8925,1}},"Shared potion cooldown: 2 min."),
-  buff("Greater Stoneshield Potion",13455,46,"Potions","+2,000 Armor for 2 min",1,120,171,280,"High-level world drop recipe, including Shy-Rotam in Winterspring",{17570,{13423,3},{10620,1},{8925,1}},"Shared potion cooldown: 2 min."),
-  buff("Mighty Rage Potion",13442,46,"Potions","Restores 45-75 Rage and grants +60 Strength for 20 sec",1,20,171,255,"Recipe drops from Blackrock Slayers in Burning Steppes",{17552,{8846,2},{8925,1}},"Warrior and Druid. Shared potion cooldown: 2 min."),
+  buff("Minor Healing Potion",118,1,"Potions","Restores 88-113 health",1,nil,129,1,"First Aid trainer",{1244431,{3371,1},{2678,1},{2447,1}}),
+  buff("Lesser Healing Potion",858,3,"Potions","Restores 175-225 health",1,nil,129,55,"First Aid trainer",{1244432,{3371,1},{2678,2},{2450,1}}),
+  buff("Healing Potion",929,12,"Potions","Restores 350-450 health",1,nil,129,110,"First Aid trainer",{1244433,{3372,1},{2692,1},{2453,1}}),
+  buff("Greater Healing Potion",1710,21,"Potions","Restores 569-731 health",1,nil,129,155,"Manual drops from Syndicate Mercenary",{1244434,{3372,1},{2692,3},{3357,1}}),
+  buff("Superior Healing Potion",3928,35,"Potions","Restores 875-1,125 health",1,nil,129,215,"Manual drops from Gordunni Shaman",{1244435,{8925,1},{3713,1},{8838,1}}),
+  buff("Major Healing Potion",13446,45,"Potions","Restores 1,313-2,188 health",1,nil,129,275,"A Rest Without Pain (Elderwild, level 54) or Mount Hyjal vendor",{1244436,{8925,1},{3713,3},{13464,1}}),
+  buff("Minor Mana Potion",2455,5,"Potions","Restores 140-180 mana",1,nil,171,25,"Alchemy trainer",{2331,{785,1},{2447,1},{3371,1}}),
+  buff("Lesser Mana Potion",3385,14,"Potions","Restores 280-360 mana",1,nil,171,120,"Alchemy trainer",{3173,{785,1},{3820,1},{3371,1}}),
+  buff("Mana Potion",3827,22,"Potions","Restores 455-585 mana",1,nil,171,160,"Alchemy trainer",{3452,{3820,1},{3356,1},{3372,1}}),
+  buff("Greater Mana Potion",6149,31,"Potions","Restores 700-900 mana",1,nil,171,205,"Alchemy trainer",{11448,{3358,1},{3821,1},{3372,1}}),
+  buff("Superior Mana Potion",13443,41,"Potions","Restores 900-1,500 mana",1,nil,171,260,"Recipe from Algernon in Undercity or Ulthir in Darnassus",{17553,{8838,1},{8839,1},{8925,1}}),
+  buff("Major Mana Potion",13444,49,"Potions","Restores 1,350-2,250 mana",1,nil,171,295,"Darkmaster Gandling in Scholomance or Western Plaguelands vendor",{17580,{13463,2},{13467,1},{8925,1}}),
+  buff("Minor Wizard Oil",20744,5,"Weapon Buffs","+8 spell damage and healing for 30 min",5,1800,333,5,"Nata Dawnstrider in Thunder Bluff or Tilli Thistlefuzz in Ironforge",{25124,{10940,1},{17034,1},{3371,1}}),
+  buff("Minor Mana Oil",20745,20,"Weapon Buffs","+5 mana per 5 sec, +10 Healing Power for 30 min",5,1800,333,150,"Enchanting suppliers in Thunder Bluff, Ironforge and other capitals",{25125,{11083,1},{17034,2},{3372,1}}),
+  buff("Lesser Wizard Oil",20746,30,"Weapon Buffs","+16 spell damage and healing for 30 min",5,1800,333,200,"Thaddeus Webb in Undercity or Tilli Thistlefuzz in Ironforge",{25126,{11137,1},{17035,2},{3372,1}}),
+  buff("Lesser Mana Oil",20747,40,"Weapon Buffs","+10 mana per 5 sec, +20 Healing Power for 30 min",5,1800,333,250,"Formula sold by Kania in Silithus",{25127,{11176,1},{8831,1},{8925,1}}),
+  buff("Wizard Oil",20750,40,"Weapon Buffs","+24 spell damage and healing for 30 min",5,1800,333,275,"Formula sold by Kania in Silithus",{25128,{16204,3},{4625,2},{8925,1}}),
+  buff("Solid Sharpening Stone",7964,25,"Weapon Buffs","+6 sharp weapon damage for 30 min",1,1800,164,175,"Blacksmithing trainer",{9918,{7912,1}},"Feral damage benefit remains unverified.",sharp),
+  buff("Dense Sharpening Stone",12404,35,"Weapon Buffs","+8 sharp weapon damage for 30 min",1,1800,164,225,"Blacksmithing trainer",{16641,{12365,1}},"Feral damage benefit remains unverified.",sharp),
+  buff("Dense Weightstone",12643,35,"Weapon Buffs","+8 blunt weapon damage for 30 min",1,1800,164,225,"Blacksmithing trainer",{16640,{12365,1}},"Feral damage benefit remains unverified.",blunt),
+  buff("Elixir of the Mongoose",13452,46,"Other Buffs","+25 Agility and +2% physical crit for 1 hr",1,3600,171,280,"Recipe drops from high-level enemies, including Commander Eligor Dawnbringer",{17571,{13465,2},{13466,2},{8925,1}}),
+  buff("Arcane Elixir",9155,37,"Other Buffs","+20 spell damage for 1 hr",1,3600,171,235,"Alchemy trainer",{11461,{8839,1},{3821,1},{8925,1}}),
+  buff("Greater Arcane Elixir",13454,47,"Other Buffs","+35 spell damage for 1 hr",1,3600,171,285,"High-level world drop recipe",{17573,{13463,2},{13465,1},{8925,1}}),
+  buff("Flask of Distilled Wisdom",13511,50,"Other Buffs","+2,000 maximum Mana for 2 hr",1,7200,171,300,"Recipe drops from Balnazzar in Stratholme. Requires an alchemy laboratory.",{17636,{13463,20},{13467,6},{13468,1},{8925,1}}),
+  buff("Scroll of Intellect IV",10308,50,"Other Buffs","+16 Intellect for 30 min",1,1800,nil,nil,"World drop",nil),
+  buff("Flask of Supreme Power",13512,50,"Other Buffs","+150 spell damage for 2 hr",1,7200,171,300,"Ras Frostwhisper in Scholomance. Requires an alchemy laboratory.",{17637,{13463,20},{13465,6},{13468,1},{8925,1}}),
+  buff("Flask of the Titans",13510,50,"Other Buffs","+1,200 maximum health for 2 hr",1,7200,171,300,"General Drakkisath in Upper Blackrock Spire. Requires an alchemy laboratory.",{17635,{8846,20},{13423,6},{13468,1},{8925,1}}),
+  buff("Major Spellblasting Potion",250937,55,"Potions","+47 spell damage for 30 sec",1,30,171,285,"Durelle (The Barrens) or Nina Surefire (Redridge), Honored and 180 Merchant's Favor",{1251734,{13463,2},{13465,1},{8925,1}}),
+  buff("Major Frenzy Potion",250943,55,"Potions","+80 Attack Power for 30 sec",1,30,171,290,"Supply faction alchemist, Honored and 180 Merchant's Favor",{1251740,{13466,2},{8839,2},{8925,1}}),
+  buff("Greater Stoneshield Potion",13455,46,"Potions","+2,000 Armor for 2 min",1,120,171,280,"High-level world drop recipe, including Shy-Rotam in Winterspring",{17570,{13423,3},{10620,1},{8925,1}}),
+  buff("Mighty Rage Potion",13442,46,"Potions","Restores 45-75 Rage and grants +60 Strength for 20 sec",1,20,171,255,"Recipe drops from Blackrock Slayers in Burning Steppes",{17552,{8846,2},{8925,1}}),
 }
 ns.consumables[#ns.consumables].allowedClasses={Warrior=true,Druid=true}
 ns.consumables[#ns.consumables].classRequirement="Warrior or Druid"
@@ -79,25 +79,27 @@ local function addClassBuff(class,entry)
   ns.consumables[#ns.consumables+1]=entry
 end
 
+addClassBuff("Rogue",buff("Crippling Poison",3775,20,"Weapon Buffs",
+  "30% chance on hit to slow movement by 50% for 12 sec",1,1800,nil,nil,
+  "Rogue Poisons after the level 20 class quest",{3420,{2930,1},{3371,1}}))
 addClassBuff("Rogue",buff("Instant Poison VI",8928,60,"Weapon Buffs",
   "20% chance on hit to deal 91-121 Nature damage, up to 250 hits",1,1800,nil,nil,
   "Rogue trainer at level 60 after unlocking Poisons through the class quest",
-  {11343,{8924,4},{8925,1}},"Replaces a temporary weapon coating."))
+  {11343,{8924,4},{8925,1}}))
 addClassBuff("Rogue",buff("Deadly Poison IV",8985,54,"Weapon Buffs",
   "30% chance on hit to deal 96 Nature damage over 12 sec, stacks to 5",1,1800,nil,nil,
   "Rogue trainer at level 54 after unlocking Poisons through the class quest",
-  {11358,{5173,5},{8925,1}},"Replaces a temporary weapon coating."))
+  {11358,{5173,5},{8925,1}}))
 addClassBuff("Warlock",buff("Major Firestone",13701,56,"Weapon Buffs",
   "+2% spell critical strike and +21 Fire spell damage",1,nil,nil,nil,"Warlock trainer at level 56",
-  {17953,{6265,1,"Create with Drain Soul"}},"Conjured. Replaces a temporary weapon coating."))
+  {17953,{6265,1,"Create with Drain Soul"}}))
 addClassBuff("Warlock",buff("Major Spellstone",13603,60,"Weapon Buffs",
   "+2% spell haste and +21 Shadow spell damage",1,nil,nil,nil,"Warlock trainer at level 60",
-  {17728,{6265,1,"Create with Drain Soul"}},"Conjured. Replaces a temporary weapon coating."))
+  {17728,{6265,1,"Create with Drain Soul"}}))
 addClassBuff("Shaman",{
   name="Windfury Weapon (Rank 4)",spell=16362,level=60,category="Weapon Buffs",needsWeapon=true,
   source="Shaman trainer at level 60. No reagents.",
   effect="20% chance on hit to gain 2 extra attacks with bonus melee Attack Power",
-  restrictions="Costs 165 Mana and replaces a temporary weapon coating.",
 })
 
 function ns.consumableEffect(entry)
@@ -203,7 +205,13 @@ local potionGroups={
   [250937]="Offense",[250943]="Offense",[13442]="Offense",[13455]="Defense",
 }
 
+local weaponGroups={
+  [20744]="Casters",[20746]="Casters",[20750]="Casters",[13701]="Casters",[13603]="Casters",
+  [20745]="Healers",[20747]="Healers",
+  [7964]="Melee",[12404]="Melee",[12643]="Melee",[8928]="Melee",[8985]="Melee",[16362]="Melee",
+}
 function ns.consumableGroup(entry)
+  if entry.needsWeapon then return weaponGroups[entry.item or entry.spell] or "Other" end
   return potionGroups[entry.item] or entry.category
 end
 
