@@ -248,6 +248,15 @@ end
 
 ns.professionNames={[129]="First Aid",[164]="Blacksmithing",[165]="Leatherworking",[171]="Alchemy",[185]="Cooking",[202]="Engineering",[333]="Enchanting"}
 
+-- Profession skill on the item is for application. Plans can have a different threshold.
+local chain={7224,{3859,8},{3486,2},{4234,4},item=6041,effect=37,profession=164,skill=165,applySkill=190,
+  bonus="Disarm immunity",source="Dropped plans for Steel Weapon Chain"}
+for _,slot in ipairs({"Main hand","Off-hand weapon","Two-hand"}) do catalog[slot]["Steel Weapon Chain"]=chain end
+catalog["Two-hand"]["Iron Counterweight"]={7222,{3575,4},{3478,2},{1705,1},item=6043,effect=34,profession=164,
+  skill=140,applySkill=165,bonus="+3% weapon attack speed",source="Dropped plans for Iron Counterweight"}
+catalog.Feet["Mithril Spurs"]={9964,{3860,4},{7966,3},item=7969,effect=464,profession=164,skill=210,applySkill=215,
+  bonus="Increases mounted movement speed",source="Dropped plans (210 to learn, crafting spell lists 235)"}
+
 local kitSlots={Chest=true,Gloves=true,Legs=true,Feet=true}
 local function lookup(row)
   local slot,name=row[3],row[5]
@@ -297,6 +306,11 @@ function ns.applicationRequirements(row,level,targetLevel,target)
       reason=reason and (reason..", "..incompatible) or incompatible
     end
   end
+  if recipe.item==6043 then
+    requirements[#requirements+1]="Two-handed sword, mace, axe or polearm"
+    local kind=target and target.subclass
+    if kind and kind~=1 and kind~=5 and kind~=6 and kind~=8 then reason="Incompatible two-hand weapon" end
+  end
   if #requirements>0 then return table.concat(requirements,"  /  "),reason end
 end
 
@@ -321,7 +335,7 @@ end
 function ns.displayName(row)
   local recipe=lookup(row)
   if not recipe then return row[5] end
-  return recipe.display or (recipe.item and (row[5].." Armor Kit")) or row[5]
+  return recipe.display or (kits[row[5]]==recipe and (row[5].." Armor Kit")) or row[5]
 end
 local function statText(stats,format)
   local fields={}

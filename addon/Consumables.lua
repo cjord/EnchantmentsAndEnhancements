@@ -249,11 +249,94 @@ addClassBuff("Warlock",buff("Major Firestone",13701,56,"Weapon Buffs",
 addClassBuff("Warlock",buff("Major Spellstone",13603,60,"Weapon Buffs",
   "+2% spell haste and +21 Shadow spell damage",1,nil,nil,nil,"Warlock trainer at level 60",
   {17728,{6265,1,"Create with Drain Soul"}}))
-addClassBuff("Shaman",{
-  name="Windfury Weapon (Rank 4)",spell=16362,level=60,category="Weapon Buffs",needsWeapon=true,
-  source="Shaman trainer at level 60. No reagents.",
-  effect="20% chance on hit to gain 2 extra attacks with bonus melee Attack Power",
-})
+-- Keep rank-specific use requirements separate from recipe skill.
+local function addWeapon(entry,group)
+  entry.group=group
+  ns.consumables[#ns.consumables+1]=entry
+end
+for _,rank in ipairs({
+  {"Rough",1,1,2835,2,2862,2660,3239,3115},
+  {"Coarse",5,40,2836,3,2863,2665,3240,3116},
+  {"Heavy",15,100,2838,4,2871,2674,3241,3117},
+  {"Solid",25,175,7912,6,nil,nil,7965,9921},
+}) do
+  local name,level,skill,stone,damage=unpack(rank,1,5)
+  local source=skill==1 and "Apprentice Blacksmithing" or "Blacksmithing trainer"
+  local function stoneBuff(item,spell,title,kind,targets)
+    local entry=buff(name..title,item,level,"Weapon Buffs","+"..damage.." "..kind.." weapon damage for 30 min",
+      1,1800,164,skill,source,{spell,{stone,1}},nil,targets)
+    addWeapon(entry,"Melee")
+  end
+  if rank[6] then stoneBuff(rank[6],rank[7]," Sharpening Stone","sharp",sharp) end
+  stoneBuff(rank[8],rank[9]," Weightstone","blunt",blunt)
+end
+addWeapon(buff("Elemental Sharpening Stone",18262,50,"Weapon Buffs","+2% melee critical chance for 30 min",
+  1,1800,164,300,"Plans drop in Molten Core",{22757,{7067,2},{12365,3}}),"Melee")
+local function procOil(name,item,level,effect,skill,source,recipe)
+  local entry=buff(name,item,level,"Weapon Buffs",effect,1,1800,171,skill,source,recipe)
+  entry.yield=2
+  addWeapon(entry,"Melee")
+end
+procOil("Frost Oil",3829,30,"10% chance to cast Frostbolt on hit for 30 min",200,
+  "Recipe sold by Bro'kin",{3454,{3358,4},{3819,2},{3372,1}})
+procOil("Shadow Oil",3824,24,"15% chance to cast Shadow Bolt III on hit for 30 min",165,
+  "Alchemy recipe vendors",{3449,{3818,4},{3369,4},{3372,1}})
+
+for _,rank in ipairs({
+  {"Instant Poison",6947,20,"20% chance for 16-20 Nature damage",{8681,{2928,1},{3371,1}}},
+  {"Instant Poison II",6949,28,"20% chance for 25-31 Nature damage",{8687,{2928,3},{3372,1}}},
+  {"Instant Poison III",6950,36,"20% chance for 35-45 Nature damage",{8691,{8924,1},{3372,1}}},
+  {"Instant Poison IV",8926,44,"20% chance for 54-68 Nature damage",{11341,{8924,2},{8925,1}}},
+  {"Instant Poison V",8927,52,"20% chance for 74-96 Nature damage",{11342,{8924,3},{8925,1}}},
+  {"Deadly Poison",2892,30,"30% chance for 32 Nature over 12 sec, stacks to 5",{2835,{5173,1},{3372,1}}},
+  {"Deadly Poison II",2893,38,"30% chance for 48 Nature over 12 sec, stacks to 5",{2837,{5173,2},{3372,1}}},
+  {"Deadly Poison III",8984,46,"30% chance for 76 Nature over 12 sec, stacks to 5",{11357,{5173,3},{8925,1}}},
+  {"Crippling Poison II",3776,50,"30% chance to slow movement by 70% for 12 sec",{3421,{8923,3},{8925,1}}},
+  {"Mind-numbing Poison",5237,24,"20% chance to increase cast time by 40% for 10 sec",{5763,{2928,1},{2930,1},{3371,1}}},
+  {"Mind-numbing Poison II",6951,38,"20% chance to increase cast time by 50% for 12 sec",{8694,{2928,4},{2930,4},{3372,1}}},
+  {"Mind-numbing Poison III",9186,52,"20% chance to increase cast time by 60% for 14 sec",{11400,{8924,2},{8923,2},{8925,1}}},
+  {"Wound Poison",10918,32,"30% chance to reduce healing received by 67 for 15 sec, stacks to 5",{13220,{2930,1},{5173,1},{3372,1}}},
+  {"Wound Poison II",10920,40,"30% chance to reduce healing received by 92 for 15 sec, stacks to 5",{13228,{2930,1},{5173,2},{3372,1}}},
+  {"Wound Poison III",10921,48,"30% chance to reduce healing received by 128 for 15 sec, stacks to 5",{13229,{8923,1},{5173,2},{8925,1}}},
+  {"Wound Poison IV",10922,56,"30% chance to reduce healing received by 165 for 15 sec, stacks to 5",{13230,{8923,2},{5173,2},{8925,1}}},
+}) do
+  local name,item,level,effect,recipe=unpack(rank)
+  local entry=buff(name,item,level,"Weapon Buffs",effect,1,1800,nil,nil,
+    "Rogue Poisons at level "..level.." after the class quest",recipe)
+  entry.group=(name:find("^Instant") or name:find("^Deadly")) and "Melee" or "Other"
+  addClassBuff("Rogue",entry)
+end
+for _,rank in ipairs({
+  {"Lesser Firestone",1254,28,6366,1,10},{"Firestone",13699,36,17951,1,14},
+  {"Greater Firestone",13700,46,17952,2,17},{"Spellstone",5522,36,2362,1,14},
+  {"Greater Spellstone",13602,48,17727,2,17},
+}) do
+  local name,item,level,spell,pct,power=unpack(rank)
+  local fire=name:find("Firestone")
+  local effect="+"..pct..(fire and "% spell crit, +" or "% spell haste, +")..power..(fire and " Fire damage" or " Shadow damage")
+  local entry=buff(name,item,level,"Weapon Buffs",effect,1,nil,nil,nil,
+    "Warlock trainer at level "..level,{spell,{6265,1,"Create with Drain Soul"}})
+  entry.group="Casters"
+  addClassBuff("Warlock",entry)
+end
+local function imbues(name,ranks,describe)
+  for i,rank in ipairs(ranks) do
+    local id,level,amount=unpack(rank)
+    addClassBuff("Shaman",{
+      name=name.." Weapon (Rank "..i..")",spell=id,level=level,category="Weapon Buffs",
+      needsWeapon=true,group="Melee",duration=3600,source=level==1 and "Starting spell" or "Shaman trainer at level "..level,
+      effect=describe(amount).." (1 hr)",
+    })
+  end
+end
+imbues("Windfury",{{8232,30,104},{8235,40,221},{10486,50,315},{16362,60,433}},
+  function(n) return "20% chance for 2 extra attacks with +"..n.." melee Attack Power" end)
+imbues("Rockbiter",{{8017,1,50},{8018,8,79},{8019,16,118},{10399,24,194},{16314,34,355},{16315,44,522},{16316,54,686}},
+  function(n) return "+"..n.." melee Attack Power and increased threat" end)
+imbues("Frostbrand",{{8033,20,45},{8038,28,72},{10456,38,117},{16355,48,159},{16356,58,203}},
+  function(n) return "Chance for "..n.." Frost damage and a 25% slow for 8 sec" end)
+imbues("Flametongue",{{8024,10},{8027,18},{8030,26},{16339,36},{16341,46},{16342,56}},
+  function() return "Adds Fire damage on hit based on weapon speed" end)
 
 function ns.foodBonus(entry)
   local percent=entry.stat=="Critical Strike" or entry.stat:find("^Speed in ")
@@ -426,7 +509,7 @@ local weaponGroups={
   [7964]="Melee",[12404]="Melee",[12643]="Melee",[8928]="Melee",[8985]="Melee",[16362]="Melee",
 }
 function ns.consumableGroup(entry)
-  if entry.needsWeapon then return weaponGroups[entry.item or entry.spell] or "Other" end
+  if entry.needsWeapon then return entry.group or weaponGroups[entry.item or entry.spell] or "Other" end
   return potionGroups[entry.item] or entry.category
 end
 

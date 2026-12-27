@@ -105,4 +105,24 @@ for _,reverse in ipairs({false,true}) do
   ns.sortConsumables(prices,"buy","Protection","Paladin",reverse)
   assert(prices[1].quote.buy==(reverse and 2 or 1) and prices[3].quote.buy==nil)
 end
+local weaponCount=0
+local ids={}
+for _,entry in ipairs(ns.consumables) do
+  if entry.needsWeapon then
+    local id=entry.item or entry.spell
+    assert(not ids[id],entry.name)
+    ids[id]=true
+    weaponCount=weaponCount+1
+  end
+end
+assert(weaponCount==66,weaponCount)
+assert(catalog["Shadow Oil"].yield==2)
+assert(ns.consumableEligibility(catalog["Coarse Weightstone"],10,melee,"Rogue")=="Locked")
+assert(ns.consumableEligibility(catalog["Coarse Sharpening Stone"],10,melee,"Rogue")=="Usable")
+assert(ns.consumableEligibility(catalog["Rockbiter Weapon (Rank 7)"],54,melee,"Shaman")=="Usable")
+assert(ns.consumableEligibility(catalog["Rockbiter Weapon (Rank 7)"],54,melee,"Druid")=="Locked")
+assert(ns.effectName("Feet",464)=="Mithril Spurs")
+assert(ns.effectName("Two-hand",34)=="Iron Counterweight")
+assert(ns.displayName({nil,nil,"Main hand",nil,"Steel Weapon Chain"})=="Steel Weapon Chain")
+assert(select(2,ns.applicationRequirements({nil,nil,"Two-hand",nil,"Iron Counterweight"},60,60,{subclass=10})))
 print("Consumable catalog, eligibility and quote checks passed")

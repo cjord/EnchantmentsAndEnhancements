@@ -296,7 +296,11 @@ for group,sample in pairs({Healing="Healing Potion",Mana="Mana Potion",Offense="
 end
 for group,sample in pairs({Melee="Dense Weightstone",Casters="Wizard Oil",Healers="Minor Mana Oil",Other="Crippling Poison"}) do
   click(group)
+  search:SetText(sample)
+  search:OnTextChanged()
   find(sample)
+  search:SetText("")
+  search:OnTextChanged()
 end
 click("All Potions")
 find("73 items",true)

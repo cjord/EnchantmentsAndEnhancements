@@ -542,6 +542,10 @@ local function magnitudePenalty(slot,stats)
 end
 
 function ns.alternativeRank(slot,name,class,spec)
+  if name=="Steel Weapon Chain" or name=="Mithril Spurs" then return "Utility" end
+  if name=="Iron Counterweight" then
+    return (class=="Warrior" or class=="Paladin" or class=="Shaman" or class=="Hunter") and "B" or "D"
+  end
   local role=ns.profileRole and ns.profileRole(class,spec)
   if not role then return "-" end
   local reviewed=ns.reviewedOptions[class..":"..spec]
