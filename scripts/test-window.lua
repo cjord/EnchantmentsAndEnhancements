@@ -46,6 +46,8 @@ function api:HasFocus() return false end
 function api:GetText() return self.value end
 function api:SetText(t) self.value=t end
 function api:SetScript(k,v) self[k]=v end
+function api:SetToplevel(flag) self.top=flag end
+function api:Raise() self.raised=true end
 function api:GetFrameLevel() return 1 end
 function api:SetEnabled(v) self.enabled=v end
 function api:SetBackdrop(v) self.style=v end
@@ -72,13 +74,16 @@ end
 local function loadAddon()
   search=nil
   local ns={}
-  for _,file in ipairs({"Tiers","ClassGuides","Market","Gear","Professions","Consumables","Shopping","ShoppingWindow","ConsumableWindow","Window","Core"}) do
+  for _,file in ipairs({"Tiers","ClassGuides","Market","Gear","Professions","Consumables","Weights","Shopping","ShoppingWindow","ConsumableWindow","Window","Core"}) do
     assert(loadfile("addon/"..file..".lua"))("EnchantsAndEnhancements",ns)
   end
   EEMinimapButton:OnEvent("PLAYER_LOGIN")
   EEMinimapButton:OnClick()
 end
 loadAddon()
+assert(EEBrowser.top)
+EEBrowser:OnMouseDown()
+assert(EEBrowser.raised)
 assert(EEBrowser.style.edgeSize==32)
 assert(EEBrowser.clampLeft==-334 and EEBrowser.scale==1000/1144)
 click("Hide My Gear")
@@ -248,9 +253,20 @@ local ascending=visibleRowNames()
 assert(ascending[1]=="Inferior Stamina" and ascending[2]=="Lesser Stamina")
 click("Material cost")
 local descending=visibleRowNames()
-assert(descending[1]=="Lesser Stamina" and descending[2]=="Inferior Stamina")
+assert(descending[1]=="Stamina" and descending[2]=="Lesser Stamina" and descending[3]=="Inferior Stamina")
 click("Tier")
 click("Filters")
+click("Cheapest per tier")
+find("Cheapest per tier",true)
+local tiers={}
+for _,f in ipairs(frames) do
+  if f.row and f:visible() then
+    assert(f.row.price and not tiers[f.row[4]])
+    tiers[f.row[4]]=true
+  end
+end
+assert(next(tiers))
+click("Cheapest per tier")
 click("Profession: All")
 click("Profession: Enchanting")
 find("No matching entries.")
@@ -261,6 +277,22 @@ find("Inferior Stamina")
 click("Consumables")
 find("Barbecued Buzzard Wing")
 click("XP Food")
+local function statDropdown()
+  for _,f in ipairs(frames) do
+    if f.OnClick and f.point and f.point[4]==570+EEBrowser.width-790 and f.point[5]==-115 and f:visible() then f:OnClick() return end
+  end
+  error("No stat dropdown")
+end
+statDropdown()
+click("Agility")
+find("Best match",true)
+local count=0
+for _,f in ipairs(frames) do
+  if f.data and f:visible() then assert(f.data.entry.stat=="Agility") count=count+1 end
+end
+assert(count>0)
+statDropdown()
+click("All stats")
 click("Bonus / type")
 assert(find("Bonus / type").sorted=="up")
 find("+15 Agility")

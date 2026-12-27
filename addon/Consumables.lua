@@ -419,13 +419,6 @@ local specBuffs={
   ["Warrior:Fury"]={["Mighty Rage Potion"]=true},
   ["Paladin:Protection"]={["Greater Arcane Elixir"]=true,["Wizard Oil"]=true},
 }
-local statPreference={
-  melee={Agility=3,Strength=3,["Attack Power"]=2},
-  hunter={Agility=3,["Attack Power"]=2,Intellect=1},
-  tank={Stamina=3,Agility=2,Armor=1},
-  healer={["Healing Power"]=3,Intellect=2,Spirit=1},
-  caster={["Spell Damage"]=3,Intellect=2,Spirit=1},
-}
 function ns.profileRole(class,spec)
   return roles[class] and roles[class][spec]
 end
@@ -513,14 +506,20 @@ function ns.consumableGroup(entry)
   return potionGroups[entry.item] or entry.category
 end
 
-function ns.sortConsumables(rows,sortMode,spec,class,descending)
-  local weights=statPreference[ns.profileRole(class or "Druid",spec)] or {}
+function ns.sortConsumables(rows,sortMode,spec,class,descending,weights)
+  if sortMode=="stat" and not weights then
+    weights=ns.weightProfile(class or "Druid",spec)
+    for _,row in ipairs(rows) do
+      local entry=row.entry
+      row.score=entry.stat and ns.statScore({[entry.stat]=entry.value},weights)
+    end
+  end
   local function key(row)
     local entry=row.entry
     if sortMode=="name" then return entry.name end
     if sortMode=="level" then return entry.level end
     if sortMode=="bonus" then return entry.stat or ns.consumableGroup(entry) end
-    if sortMode=="stat" then return -(weights[entry.stat] or 0) end
+    if sortMode=="stat" then return -(row.score or 0) end
     return row.quote[sortMode=="craft" and "craft" or "buy"]
   end
   table.sort(rows,function(a,b)

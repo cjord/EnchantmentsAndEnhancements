@@ -217,9 +217,9 @@ catalog["Main hand"].Agility={23800,{14344,6},{16203,6},{16204,4},{7082,2},effec
 catalog["Two-hand"]["Superior Impact"]={20030,{14344,4},{16204,10},effect=1896,output=273562,skill=295,
   stats={["Weapon Damage"]=9},source="Formula drops from Blackhand Elites in Blackrock Spire"}
 catalog.Ranged={
-  ["Crude Scope"]={3977,{4361,1},{774,1},{4359,1},item=4405,effect=30,profession=202,skill=90,useLevel=5,
+  ["Crude Scope"]={3977,{4361,1},{774,1},{4359,1},item=4405,effect=30,profession=202,skill=60,useLevel=5,
     display="Crude Scope",bonus="+1 ranged weapon damage",source="Engineering trainer"},
-  ["Standard Scope"]={3978,{4371,1},{1206,1},item=4406,effect=32,profession=202,skill=135,useLevel=10,
+  ["Standard Scope"]={3978,{4371,1},{1206,1},item=4406,effect=32,profession=202,skill=110,useLevel=10,
     display="Standard Scope",bonus="+2 ranged weapon damage",source="Engineering trainer"},
   ["SAF-T Ultra Precision Scope"]={1306546,{251290,1},{251291,12},item=279272,effect=8720,profession=202,skill=300,useLevel=60,
     display="SAF-T Ultra Precision Scope",bonus="+2% ranged critical strike chance",source="Schematic drops in The Barrow Deeps"},
@@ -254,8 +254,99 @@ local chain={7224,{3859,8},{3486,2},{4234,4},item=6041,effect=37,profession=164,
 for _,slot in ipairs({"Main hand","Off-hand weapon","Two-hand"}) do catalog[slot]["Steel Weapon Chain"]=chain end
 catalog["Two-hand"]["Iron Counterweight"]={7222,{3575,4},{3478,2},{1705,1},item=6043,effect=34,profession=164,
   skill=140,applySkill=165,bonus="+3% weapon attack speed",source="Dropped plans for Iron Counterweight"}
-catalog.Feet["Mithril Spurs"]={9964,{3860,4},{7966,3},item=7969,effect=464,profession=164,skill=210,applySkill=215,
-  bonus="Increases mounted movement speed",source="Dropped plans (210 to learn, crafting spell lists 235)"}
+catalog.Feet["Mithril Spurs"]={9964,{3860,4},{7966,3},item=7969,effect=464,profession=164,skill=235,applySkill=215,
+  bonus="Increases mounted movement speed",source="Dropped plans (210 to learn, 235 on the crafting spell)"}
+
+-- Additional Forever spell records, indexed in docs/Beta12.md.
+catalog["Two-hand"]["Greater Impact"]={13937,{11178,1},{11176,1},effect=963,skill=240,stats={["Weapon Damage"]=7},source="Enchanting trainer"}
+catalog["Two-hand"]["Impact"]={13695,{11137,2},{11139,1},effect=8205,skill=200,stats={["Weapon Damage"]=6},source="Enchanting trainer"}
+catalog["Two-hand"]["Lesser Agility"]={1248510,{11137,2},{11139,1},{11174,1},effect=2618,skill=210,stats={["Agility"]=15},source="Firemane Scout in Dustwallow Marsh"}
+catalog["Two-hand"]["Lesser Intellect"]={7793,{10938,4},effect=723,skill=100,stats={["Intellect"]=5},source="Formula vendors"}
+catalog["Two-hand"]["Lesser Spirit"]={13380,{10998,1},{10940,3},effect=851,skill=110,stats={["Spirit"]=5},source="Dropped formula"}
+catalog["Two-hand"]["Lesser Strength"]={1248511,{11137,1},{11139,1},{11174,2},effect=2563,skill=220,stats={["Strength"]=15},source="Hatecrest Sorceress in Feralas"}
+catalog["Two-hand"]["Major Intellect"]={20036,{16203,12},{14344,2},effect=1904,skill=300,stats={["Intellect"]=9},source="Crimson Sorcerer in Stratholme"}
+catalog["Two-hand"]["Major Spirit"]={20035,{16203,12},{14344,2},effect=1903,skill=300,stats={["Spirit"]=9},source="Scholomance Adept"}
+catalog["Two-hand"]["Minor Impact"]={7745,{10940,1},{10978,1},effect=805,skill=100,stats={["Weapon Damage"]=4},source="Enchanting trainer"}
+catalog["Two-hand"]["Strength"]={1248668,{14344,8},{16203,10},{16204,8},{12363,4},effect=8215,skill=290,stats={["Strength"]=25},source="Spectral Tutor in Scholomance"}
+catalog["Feet"]["Agility"]={13935,{11175,1},effect=904,skill=235,stats={["Agility"]=5},source="Enchanting trainer"}
+catalog["Feet"]["Lesser Spirit"]={13687,{11134,2},effect=8203,skill=190,stats={["Spirit"]=4},source="Dropped formula"}
+catalog["Feet"]["Lesser Stamina"]={13644,{11083,2},effect=254,skill=170,stats={["Stamina"]=4},source="Enchanting trainer"}
+catalog["Feet"]["Minor Agility"]={7867,{10940,3},{10998,1},effect=247,skill=125,stats={["Agility"]=3},source="Formula vendors"}
+catalog["Feet"]["Stamina"]={13836,{11137,2},effect=852,skill=215,stats={["Stamina"]=5},source="Enchanting trainer"}
+catalog["Wrists"]["Deflection"]={13931,{11174,2},{11176,1},effect=923,skill=235,stats={["Defense"]=7},source="Formula vendors"}
+catalog["Wrists"]["Greater Intellect"]={20008,{16202,2},effect=1883,skill=255,stats={["Intellect"]=7},source="Vilebranch Shadowcaster in the Hinterlands"}
+catalog["Wrists"]["Greater Spirit"]={13846,{11174,1},{11137,1},effect=907,skill=220,stats={["Spirit"]=7},source="Drops or fishing"}
+catalog["Wrists"]["Greater Stamina"]={13945,{11176,3},effect=929,skill=245,stats={["Stamina"]=7},source="Dropped formula"}
+catalog["Wrists"]["Greater Strength"]={13939,{11176,1},{11174,2},effect=927,skill=240,stats={["Strength"]=7},source="Enchanting trainer"}
+catalog["Wrists"]["Intellect"]={13822,{11174,1},effect=905,skill=210,stats={["Intellect"]=5},source="Enchanting trainer"}
+catalog["Wrists"]["Lesser Agility"]={1248460,{11134,1},effect=8204,skill=140,stats={["Agility"]=4},source="Quest reward or formula vendor"}
+catalog["Wrists"]["Lesser Deflection"]={13646,{11134,1},{11083,1},effect=925,skill=170,stats={["Defense"]=5},source="Formula vendors"}
+catalog["Wrists"]["Lesser Intellect"]={13622,{11082,1},effect=8734,skill=150,stats={["Intellect"]=3},source="Enchanting trainer"}
+catalog["Wrists"]["Lesser Spirit"]={7859,{10998,1},effect=8203,skill=120,stats={["Spirit"]=4},source="Dropped formula"}
+catalog["Wrists"]["Lesser Strength"]={13536,{11083,1},effect=823,skill=140,stats={["Strength"]=4},source="Formula vendors"}
+catalog["Wrists"]["Mana Regeneration"]={23801,{16204,16},{16203,4},{7080,2},effect=2565,skill=290,stats={MP5=4},bonus="+4 mana per 5 sec",source="Argent Dawn quartermaster at Honored"}
+catalog["Wrists"]["Minor Deflect"]={7428,{10938,1},effect=924,skill=1,stats={["Defense"]=3},source="Apprentice Enchanting"}
+catalog["Wrists"]["Minor Healing Power"]={1248459,{10938,2},effect=8208,skill=90,stats={Healing=8,["Spell Damage"]=3},source="Dark Strand Cultist"}
+catalog["Wrists"]["Minor Intellect"]={1248458,{10938,1},effect=246,skill=70,stats={["Intellect"]=3},source="Dropped formula"}
+catalog["Wrists"]["Minor Spirit"]={7766,{10938,1},effect=243,skill=60,stats={["Spirit"]=3},source="Drops, fishing or pickpocketing"}
+catalog["Wrists"]["Spirit"]={13642,{11134,1},effect=851,skill=165,stats={["Spirit"]=5},source="Enchanting trainer"}
+catalog["Wrists"]["Stamina"]={13648,{11083,3},effect=852,skill=170,stats={["Stamina"]=5},source="Enchanting trainer"}
+catalog["Wrists"]["Strength"]={13661,{11137,1},effect=856,skill=180,stats={["Strength"]=5},source="Enchanting trainer"}
+catalog["Wrists"]["Superior Spirit"]={20009,{16202,2},{11176,7},effect=1884,skill=270,stats={["Spirit"]=9},source="Dropped formula"}
+catalog["Chest"]["Greater Intellect"]={13663,{11134,1},effect=857,skill=185,stats={["Intellect"]=6},source="Enchanting trainer"}
+catalog["Chest"]["Greater Stamina"]={13640,{11083,2},effect=850,skill=160,stats={["Stamina"]=6},source="Enchanting trainer"}
+catalog["Chest"]["Intellect"]={13607,{11082,1},effect=843,skill=145,stats={["Intellect"]=4},source="Enchanting trainer"}
+catalog["Chest"]["Lesser Absorption"]={13538,{10940,1},{10998,1},{11084,1},effect=63,skill=140,bonus="5% chance on hit to absorb 25 damage, once per 5 sec",source="Enchanting trainer"}
+catalog["Chest"]["Lesser Intellect"]={7776,{10938,2},effect=246,skill=80,stats={["Intellect"]=3},source="Wrathtail Sea Witch in Ashenvale"}
+catalog["Chest"]["Lesser Stamina"]={7748,{10940,1},{10938,1},effect=242,skill=60,stats={["Stamina"]=3},source="Enchanting trainer"}
+catalog["Chest"]["Lesser Stats"]={13700,{11135,1},{11137,1},{11139,1},effect=866,skill=200,stats={Agility=2,Intellect=2,Spirit=2,Strength=2,Stamina=2},bonus="+2 to all stats",source="Enchanting trainer"}
+catalog["Chest"]["Minor Absorption"]={7426,{10938,1},effect=44,skill=40,bonus="2% chance on hit to absorb 10 damage, once per 5 sec",source="Enchanting trainer"}
+catalog["Chest"]["Minor Intellect"]={7443,{10938,1},effect=24,skill=20,stats={["Intellect"]=2},source="Formula vendors"}
+catalog["Chest"]["Stamina"]={7857,{10940,2},{10998,1},effect=254,skill=120,stats={["Stamina"]=4},source="Enchanting trainer"}
+catalog["Chest"]["Stats"]={13941,{11178,1},{11176,1},{11175,1},effect=928,skill=245,stats={Agility=3,Intellect=3,Spirit=3,Strength=3,Stamina=3},bonus="+3 to all stats",source="Enchanting trainer"}
+catalog["Chest"]["Superior Intellect"]={13917,{11175,1},effect=913,skill=230,stats={["Intellect"]=8},source="Enchanting trainer"}
+catalog["Chest"]["Superior Stamina"]={13858,{11137,3},effect=908,skill=220,stats={["Stamina"]=8},source="Enchanting trainer"}
+catalog["Back"]["Defense"]={13635,{11138,1},{11083,1},effect=848,skill=155,stats={["Armor"]=30},source="Enchanting trainer"}
+catalog["Back"]["Fire Resistance"]={13657,{11134,1},{7068,1},effect=2463,skill=175,bonus="+12 Fire Resistance",source="Enchanting trainer"}
+catalog["Back"]["Greater Defense"]={13746,{11137,1},effect=884,skill=205,stats={["Armor"]=60},source="Enchanting trainer"}
+catalog["Back"]["Lesser Fire Resistance"]={7861,{6371,1},{10998,1},effect=256,skill=125,bonus="+10 Fire Resistance",source="Enchanting trainer"}
+catalog["Back"]["Lesser Protection"]={13421,{10940,3},{10978,1},effect=744,skill=115,stats={["Armor"]=20},source="Enchanting trainer"}
+catalog["Back"]["Lesser Shadow Resistance"]={13522,{10998,1},{6048,1},effect=804,skill=135,bonus="+10 Shadow Resistance",source="Dropped formula"}
+catalog["Back"]["Minor Agility"]={13419,{10998,1},effect=247,skill=110,stats={["Agility"]=3},source="Drops or formula vendor"}
+catalog["Back"]["Resistance"]={13794,{11174,1},effect=903,skill=205,bonus="+3 All Resistances",source="Enchanting trainer"}
+catalog["Gloves"]["Lotus Claw"]={1294054,{248822,1},{14343,2},{16204,12},{16202,4},effect=8695,skill=295,bonus="Chance for Death Lotus when gathering herbs in Hyjal",source="Dala Fairmaw in Mount Hyjal"}
+catalog["Gloves"]["Riding Skill"]={13947,{11178,1},{11176,2},effect=930,skill=250,bonus="Increases mounted movement speed",source="Dropped formula"}
+catalog["Shield"]["Frost Resistance"]={13933,{11178,1},{3829,1},effect=926,skill=235,bonus="+8 Frost Resistance",source="Dropped formula"}
+catalog["Main hand"]["Demonslaying"]={13915,{11177,1},{11176,1},{9224,1},effect=912,skill=230,bonus="Chance to stun and damage demons",source="Dropped formula"}
+catalog["Main hand"]["Icy Chill"]={20029,{14343,4},{7080,1},{7082,1},{13467,1},effect=1894,skill=285,bonus="Chance to slow movement and attacks",source="Anguished Highborne in Winterspring"}
+catalog["Main hand"]["Lesser Beastslayer"]={13653,{5637,1},{11138,1},effect=853,skill=175,stats={["Beastslaying"]=6},source="Dropped formula"}
+catalog["Main hand"]["Lesser Elemental Slayer"]={13655,{7067,1},{11138,1},effect=854,skill=175,stats={["Elemental Slayer"]=6},source="Dropped formula"}
+catalog["Main hand"]["Lesser Striking"]={13503,{11083,1},{11084,1},effect=241,skill=140,stats={["Weapon Damage"]=2},source="Enchanting trainer"}
+catalog["Main hand"]["Lifestealing"]={20032,{14344,6},{12808,6},{12803,6},effect=1898,skill=300,bonus="Chance to drain health on hit",source="Spectral Researcher in Scholomance"}
+catalog["Main hand"]["Mighty Intellect"]={23804,{14344,15},{16203,12},{16204,20},effect=2568,skill=300,stats={["Intellect"]=22},source="Thorium Brotherhood at Revered, Lokhtos Darkbargainer"}
+catalog["Main hand"]["Mighty Spirit"]={23803,{14344,10},{16203,8},{16204,15},effect=2567,skill=300,stats={["Spirit"]=22},source="Thorium Brotherhood at Honored, Lokhtos Darkbargainer"}
+catalog["Main hand"]["Minor Beastslayer"]={7786,{10940,2},{10939,1},effect=249,skill=90,stats={["Beastslaying"]=2},source="Dropped formula"}
+catalog["Main hand"]["Strength"]={23799,{14344,6},{16203,6},{16204,4},{7076,2},effect=2563,skill=290,stats={["Strength"]=15},source="Thorium Brotherhood at Friendly, Lokhtos Darkbargainer"}
+catalog["Main hand"]["Superior Striking"]={20031,{14344,2},{16203,10},effect=1897,skill=300,stats={["Weapon Damage"]=5},source="Spirestone Warlord in Blackrock Spire"}
+catalog["Main hand"]["Unholy Weapon"]={20033,{14344,4},{12808,4},effect=1899,skill=295,bonus="Chance to reduce enemy melee damage",source="Thuzadin Shadowcaster in Stratholme"}
+catalog["Main hand"]["Winter's Might"]={21931,{11135,1},{11137,1},{11139,1},{3819,1},effect=2443,skill=190,stats={["Frost Damage"]=15},source="A Ticking Present during Winter Veil"}
+-- Generic melee recipes also apply to the second weapon and to two-handers.
+-- Preserve the distinct two-hand Strength recipe and avoid ambiguous IDs.
+for _,name in ipairs({"Demonslaying","Icy Chill","Lesser Beastslayer","Lesser Elemental Slayer",
+  "Lesser Striking","Lifestealing","Mighty Intellect","Mighty Spirit","Minor Beastslayer",
+  "Strength","Superior Striking","Unholy Weapon","Winter's Might"}) do
+  catalog["Off-hand weapon"][name]=weaponRecipes[name]
+  local key=name=="Strength" and "Strength (weapon)" or name
+  catalog["Two-hand"][key]=weaponRecipes[name]
+end
+catalog.Ranged["Accurate Scope"]={3979,{4371,1},{1529,1},{3864,1},item=4407,effect=33,profession=202,
+  skill=180,useLevel=20,bonus="+3 ranged weapon damage",source="Engineering schematic vendors"}
+catalog.Ranged["Deadly Scope"]={12597,{10559,1},{7909,2},{4304,2},item=10546,effect=663,profession=202,
+  skill=210,useLevel=30,bonus="+5 ranged weapon damage",source="Engineering schematic vendors"}
+catalog.Ranged["Biznicks 247x128 Accurascope"]={22793,{17011,2},{7076,2},{16006,4},{11371,6},{16000,1},
+  item=18283,effect=2523,profession=202,skill=300,useLevel=50,bonus="+3% ranged hit",source="Schematic drops in Molten Core"}
+kits.Core={22727,{17012,3},{14341,2},item=18251,effect=2503,skill=300,useLevel=50,targetLevel=45,
+  stats={Defense=3},source="Pattern from Golemagg the Incinerator in Molten Core"}
 
 local kitSlots={Chest=true,Gloves=true,Legs=true,Feet=true}
 local function lookup(row)
@@ -268,6 +359,13 @@ end
 if ns.rows then
   local listed={}
   for _,row in ipairs(ns.rows) do listed[row[3].."|"..row[5]]=true end
+  for slot in pairs(kitSlots) do
+    for name in pairs(kits) do
+      if not listed[slot.."|"..name] then
+        ns.rows[#ns.rows+1]={"All","Any",slot,"-",name,"Armor kit.","Unranked","docs/ForeverCatalog.md"}
+      end
+    end
+  end
   for slot,recipesForSlot in pairs(catalog) do
     for name in pairs(recipesForSlot) do
       local key=slot.."|"..name
@@ -315,6 +413,10 @@ function ns.applicationRequirements(row,level,targetLevel,target)
 end
 
 function ns.effectName(slot,id)
+  -- Generic and two-handed recipes can leave the exact same permanent effect.
+  if slot=="Two-hand" and id==805 then return "Minor Impact" end
+  if slot=="Two-hand" and id==1897 then return "Lesser Impact" end
+  if slot=="Two-hand" and id==2563 then return "Lesser Strength" end
   for name,recipe in pairs(catalog[slot] or {}) do
     if recipe.effect==id then return name end
   end

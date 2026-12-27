@@ -86,6 +86,11 @@ local function build()
     if (not relative or relative==UIParent) and validPosition(position) then db.windowPosition=position end
   end
   w:SetFrameStrata("DIALOG")
+  if w.SetToplevel then w:SetToplevel(true) end
+  local function raiseBrowser()
+    if w.Raise then w:Raise() end
+  end
+  w:SetScript("OnMouseDown",raiseBrowser)
   w:SetMovable(true)
   w:SetClampedToScreen(true)
   layout()
@@ -108,12 +113,44 @@ local function build()
     labels[f]=style or "body"
     return f
   end
+  local function leave() GameTooltip:Hide() end
+  local function hover(b,fn)
+    b:SetScript("OnEnter",function(self)
+      GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
+      fn(self)
+      GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave",leave)
+  end
+  local help={
+    ["Enchantments"]="Browse permanent enhancements by slot and specialization.",
+    ["Consumables"]="Compare food, potions, weapon buffs and other consumables.",
+    ["Shopping"]="Review saved recipes and export missing materials.",
+    ["Options"]="Adjust appearance, scale, panel widths and rows per page.",
+    ["Refresh prices"]="Read the local Auctionator cache again. Scan the auction house in Auctionator to update prices.",
+    ["Filters"]="Narrow the list or reset the current filters.",
+    ["Reset filters"]="Restore this tab's filter defaults.",
+    ["Missing only"]="Show only worn items missing an enhancement. Click again to show all gear.",
+    ["Compact"]="Switch between compact rows and expanded recipe details.",
+    ["Full Details"]="Switch between compact rows and expanded recipe details.",
+    ["Guide buffs: All"]="Show only consumables recommended by the selected specialization guide.",
+    ["Copy missing"]="Copy a readable list of missing materials.",
+    ["Classic"]="Use the warm journal theme.",
+    ["Modern"]="Use the cool dark theme.",
+  }
+  local function hintButton(control,message)
+    hover(control,function(self)
+      GameTooltip:AddLine(self.caption:GetText(),1,.85,.45)
+      GameTooltip:AddLine(message,1,1,1,true)
+    end)
+  end
   local function button(parent,x,y,width,value,action)
     local b=place(CreateFrame("Button",nil,parent,"BackdropTemplate"),parent,x,y,width,26)
     b.caption=label(b,5,0,width-10,26,value,"button")
     b.caption:SetJustifyH("CENTER")
     b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
     b:SetScript("OnClick",action)
+    if help[value] then hintButton(b,help[value]) end
     buttons[#buttons+1]=b
     return b
   end
@@ -190,14 +227,14 @@ local function build()
   local slot,page="Gloves",1
   local menu=place(CreateFrame("Frame",nil,w,"BackdropTemplate"),w,24,99,176,275)
   local settings=place(CreateFrame("Frame",nil,w,"BackdropTemplate"),w,490,49,250,242)
-  local enchantFilters=place(CreateFrame("Frame",nil,w,"BackdropTemplate"),w,326,98,250,245)
+  local enchantFilters=place(CreateFrame("Frame",nil,w,"BackdropTemplate"),w,326,98,250,275)
   for _,panel in ipairs({menu,settings,enchantFilters}) do
     panel:SetFrameLevel(w:GetFrameLevel()+30)
     panel:EnableMouse(true)
     panel:Hide()
   end
-  w:SetScript("OnHide",function() finishDrag() menu:Hide() settings:Hide() enchantFilters:Hide() if foodView then foodView.filters:Hide() end end)
-  local options=button(w,634,20,100,"Options",function() menu:Hide() foodView.filters:Hide() enchantFilters:Hide() settings:SetShown(not settings:IsShown()) end)
+  w:SetScript("OnHide",function() finishDrag() menu:Hide() settings:Hide() enchantFilters:Hide() if foodView then foodView.statMenu:Hide() foodView.filters:Hide() end end)
+  local options=button(w,634,20,100,"Options",function() menu:Hide() foodView.statMenu:Hide() foodView.filters:Hide() enchantFilters:Hide() settings:SetShown(not settings:IsShown()) end)
   shift(options,w,634,20)
   shift(settings,w,490,49)
   label(settings,14,10,200,22,"Appearance","title")
@@ -222,8 +259,8 @@ local function build()
       end
       if resizeGear then resizeGear() layout() restorePosition() refresh() end
     end
-    button(settings,14,y,32,"-",function() update(-step) end)
-    button(settings,204,y,32,"+",function() update(step) end)
+    hintButton(button(settings,14,y,32,"-",function() update(-step) end),"Decrease "..title:lower())
+    hintButton(button(settings,204,y,32,"+",function() update(step) end),"Increase "..title:lower())
     update(0)
   end
   stepper("uiPercent","Scale ",103,5,75,125)
@@ -240,6 +277,7 @@ local function build()
       page=1
       refresh()
     end)
+    hintButton(control,"Click to cycle through "..field.." filters.")
     filterButtons[#filterButtons+1]={control=control,default=values[1],field=field,values=values}
   end
   cycleFilter("eligible",130,{"Eligibility: All","Eligibility: No known blocker"})
@@ -263,7 +301,19 @@ local function build()
   end
   local goldLimit=numericFilter("gold",243,"Max material cost (g)",7)
   local skillLimit=numericFilter("skill",269,"Max crafting skill",4)
-  button(enchantFilters,12,207,226,"Reset filters",function()
+  local cheapest=place(CreateFrame("Button",nil,enchantFilters),enchantFilters,12,201,226,28)
+  cheapest.caption=label(cheapest,30,0,193,28,"Cheapest per tier","heading")
+  place(cheapest:CreateTexture(nil,"ARTWORK"),cheapest,0,0,28,28):SetTexture("Interface\\Buttons\\UI-CheckBox-Up")
+  local tick=place(cheapest:CreateTexture(nil,"OVERLAY"),cheapest,0,0,28,28)
+  tick:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
+  cheapest:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
+  cheapest:SetScript("OnClick",function()
+    filters.cheapest=not filters.cheapest
+    page=1
+    refresh()
+  end)
+  hintButton(cheapest,"Lowest complete material quote plus fees per slot and tier. Skips known blockers and missing nonmarket inputs. Spec scores break price ties.")
+  button(enchantFilters,12,237,226,"Reset filters",function()
     enchantFilters:Hide()
     filters={}
     for _,entry in ipairs(filterButtons) do entry.control.caption:SetText(entry.default) end
@@ -274,7 +324,7 @@ local function build()
   end)
   local choices={}
   local function dropdown(kind)
-    foodView.filters:Hide()
+    foodView.statMenu:Hide() foodView.filters:Hide()
     settings:Hide() enchantFilters:Hide()
     if menu:IsShown() and menu.kind==kind then menu:Hide() return end
     menu.kind=kind
@@ -299,6 +349,8 @@ local function build()
   portrait:SetTexture("Interface\\GLUES\\CHARACTERCREATE\\UI-CHARACTERCREATE-CLASSES")
   local classButton=button(w,62,69,138,"",function() dropdown("class") end)
   local selector=button(w,208,69,176,"",function() dropdown("spec") end)
+  hintButton(classButton,"Preview another class without changing your equipped gear.")
+  hintButton(selector,"Change the guide and stat weights for the selected class.")
   for _,b in ipairs({classButton,selector}) do
     b.caption:SetJustifyH("LEFT")
     local arrow=place(b:CreateTexture(nil,"OVERLAY"),b,0,0,18,18)
@@ -333,6 +385,9 @@ local function build()
       settings:Hide() enchantFilters:Hide()
       refresh()
     end)
+    hintButton(rail[s],s=="BiS by slot" and "Level 60 guide picks for this specialization."
+      or s=="All enchants" and "Browse all gear slots. Click a heading to sort."
+      or "Show enhancements for this slot.")
     enchantOnly[#enchantOnly+1]=rail[s]
   end
   local function column(parent,x,width,title,action,y)
@@ -341,7 +396,9 @@ local function build()
     b.caption=label(b,0,0,width,26,title,"heading")
     b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
     b:SetScript("OnClick",action)
+    hintButton(b,"Sort by this column. Click again to reverse the order.")
     local arrow=place(b:CreateTexture(nil,"ARTWORK"),b,width-15,6,14,14)
+    b.arrow=arrow
     if title=="Material cost" or title=="Cost per use" then
       arrow:ClearAllPoints()
       arrow:SetPoint("LEFT",b,"LEFT",0,0)
@@ -414,15 +471,6 @@ local function build()
   end
   local function icon(parent,x,y,size)
     return place(parent:CreateTexture(nil,"ARTWORK"),parent,x,y,size,size)
-  end
-  local function leave() GameTooltip:Hide() end
-  local function hover(b,fn)
-    b:SetScript("OnEnter",function(self)
-      GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
-      fn(self)
-      GameTooltip:Show()
-    end)
-    b:SetScript("OnLeave",leave)
   end
   local function iconButton(parent,x,y,size,tooltip,onClick)
     local hit=place(CreateFrame("Button",nil,parent),parent,x,y,size,size)
@@ -695,6 +743,7 @@ local function build()
       if link then ns.tooltipLink(ns.enhancementLink(r)) end
       GameTooltip:AddLine(ns.displayName(r).."  /  "..r[3])
       GameTooltip:AddLine(ns.effectText(r),1,1,1,true)
+      if r.score then GameTooltip:AddLine(("%.2f stat points  /  %s"):format(r.score,r.weightSource),.6,.9,1,true) end
       GameTooltip:AddLine(ns.recipeSource(r),1,.83,.4,true)
       if self.ownership then GameTooltip:AddLine(self.ownership,1,.9,.66,true) end
       if self.outputID then
@@ -781,7 +830,7 @@ local function build()
     menu:Hide()
     for _,control in ipairs(enchantOnly) do control:SetShown(isEnchant) end
     railBackground:SetShown(not isShopping)
-    foodView.filters:Hide()
+    foodView.statMenu:Hide() foodView.filters:Hide()
     foodView.frame:SetShown(isFood)
     shoppingView.frame:SetShown(isShopping)
     search:SetShown(not isShopping)
@@ -860,6 +909,8 @@ local function build()
         row[7],row[8]=evidence or "Role estimate",evidence and "docs/Alternatives.md" or "docs/ClassGuides.md"
       end
     end
+    local weights,weightSource=ns.weightProfile(db.class,db.spec,level)
+    tick:SetShown(filters.cheapest==true)
     local costs,tips,reagentLists,ages={},{},{},{}
     local included={}
     local tierFilters={nil,"BiS","A","B","C","D","Utility","Unranked"}
@@ -880,13 +931,18 @@ local function build()
         and (not filters.skill or (skill and skill<=filters.skill)) and matchesOwnership
         and (filters.eligible~=2 or not blocked) then
         local cost,tip,materials,age=ns.quote(row)
+        row.score=ns.enchantScore(row,weights)
+        row.weightSource=weightSource
+        row.price=ns.comparableCost(cost,materials,ns.turnInFee(row))
+        row.blocked=blocked
+        if filters.cheapest then cost=row.price end
         if not filters.gold or (cost and cost<=filters.gold*10000) then
           included[#included+1]=row
           costs[row],tips[row],reagentLists[row],ages[row]=cost,tip,materials,age
         end
       end
     end
-    rows=included
+    rows=filters.cheapest and ns.cheapestTiers(included) or included
     if not catalog and sortKey=="slot" then sortKey,descending="tier",false end
     for key,control in pairs(headers) do control:mark(key==sortKey,descending) end
     local function sortValue(row)
@@ -903,6 +959,7 @@ local function build()
         if descending then return x>y end
         return x<y
       end
+      if sortKey=="tier" and (a.score or 0)~=(b.score or 0) then return (a.score or 0)>(b.score or 0) end
       if a[5]==b[5] then return a[3]<b[3] end
       return a[5]<b[5]
     end)
@@ -985,11 +1042,15 @@ local function build()
         active[#active+1]=item.field=="eligible" and "Eligible" or item.values[index]:gsub("^Profession: ",""):gsub("^Recipes: ","")
       end
     end
+    if filters.cheapest then active[#active+1]="Cheapest per tier" end
     if filters.gold then active[#active+1]="Max "..filters.gold.."g" end
     if filters.skill then active[#active+1]="Skill <= "..filters.skill end
     filterToggle.caption:SetText(#active>0 and "Filters ("..#active..")" or "Filters")
     if #active>0 then note:SetText("|cffffd85cFilters|r   "..table.concat(active,"  /  ")) end
     local position=first.."-"..math.min(first+pageSize-1,#rows).." of "..#rows.." enchants"
+    if filters.cheapest and #rows==0 then
+      note:SetText(ns.marketAvailable() and "No eligible complete quotes. Check filters, materials or Auctionator scans." or "Cheapest per tier needs Auctionator prices. Clear the filter to see all entries.")
+    end
     status:SetText(#rows==0 and "No matching entries." or position)
   end
   refresh=function()
@@ -1025,7 +1086,7 @@ local function build()
       if modern then t:SetColorTexture(.09,.12,.17,1)
       else t:SetColorTexture(.105+shade,.083+shade,.055+shade,1) end
     end
-    for _,panel in ipairs({w,gear,menu,settings,enchantFilters,foodView.filters}) do
+    for _,panel in ipairs({w,gear,menu,settings,enchantFilters,foodView.filters,foodView.statMenu}) do
       panel:SetBackdrop(modern and flat or ((panel==w or panel==gear) and stone or brass))
       if modern then
         panel:SetBackdropColor(.055,.07,.10,1)
@@ -1063,7 +1124,20 @@ local function build()
     elseif tab=="consumables" then foodView:changePage(-delta)
     elseif tab=="enchants" then page=page-delta refresh() end
   end)
-  w:SetScript("OnShow",refresh)
+  w:SetScript("OnShow",function() raiseBrowser() refresh() end)
+  w.refreshData=refresh
+  local api=ForeverLevelingBiS_API
+  if api and type(api.OnChanged)=="function" and C_Timer and C_Timer.After then
+    local queued=false
+    pcall(api.OnChanged,function()
+      if queued or not w:IsShown() then return end
+      queued=true
+      C_Timer.After(.15,function()
+        queued=false
+        if w:IsShown() then refresh() end
+      end)
+    end)
+  end
   w:RegisterEvent("PLAYER_LEVEL_UP")
   w:RegisterEvent("GET_ITEM_INFO_RECEIVED")
   w:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
@@ -1095,7 +1169,7 @@ local function build()
   return w
 end
 function ns.refreshOpenWindow()
-  if window and window:IsShown() then window:GetScript("OnShow")(window) end
+  if window and window:IsShown() then window.refreshData() end
 end
 
 function ns.Toggle()

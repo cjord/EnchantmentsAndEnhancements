@@ -400,6 +400,9 @@ local priorities={
   caster={["Spell Damage"]="A",Intellect="A",Spirit="B",Stamina="C"},
 }
 local special={
+  ["Lotus Claw"]="Utility",["Riding Skill"]="Utility",["Accurate Scope"]="C",["Deadly Scope"]="B",
+  ["Biznicks 247x128 Accurascope"]="A",["Mana Regeneration"]="B",
+  ["Lesser Stats"]="C",Stats="B",
   ["Greater Stats"]="A",["Minor Stats"]="C",Speed="A",["Minor Speed"]="B",
   ["Greater Resistance"]="C",["Minor Resistance"]="D",Rapidity="A",["Minor Haste"]="B",
   ["Chromatic Mantle of the Dawn"]="B",["Shadow Mantle of the Dawn"]="C",
@@ -555,6 +558,7 @@ function ns.alternativeRank(slot,name,class,spec)
   if slot=="Ranged" and class~="Hunter" then
     return (class=="Warrior" or class=="Rogue") and "Utility" or "D"
   end
+  if name=="Winter's Might" and class=="Mage" and spec=="Frost" then return "B" end
   if special[name] then return special[name] end
   if situational[name] then return situational[name][role] or "D" end
   local best=4

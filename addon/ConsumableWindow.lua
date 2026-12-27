@@ -12,6 +12,31 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
   local full=db.foodFullDetails==true
   local categories={"All","XP Food","All Potions","Healing","Mana","Offense","Defense","Utility","Weapon Buffs","Melee","Casters","Healers","Other","Other Buffs"}
   local categoryButtons={}
+  local stat,statButton
+  local statMenu=place(CreateFrame("Frame",nil,frame,"BackdropTemplate"),frame,450,142,188,400)
+  statMenu:SetFrameLevel(parent:GetFrameLevel()+27)
+  statMenu:EnableMouse(true)
+  statMenu:Hide()
+  view.statMenu=statMenu
+  local stats,seen={},{}
+  for _,entry in ipairs(ns.consumables) do
+    if entry.xp and not seen[entry.stat] then
+      seen[entry.stat]=true
+      stats[#stats+1]=entry.stat
+    end
+  end
+  table.sort(stats)
+  table.insert(stats,1,"All stats")
+  statMenu:SetSize(188,12+#stats*25)
+  ui.shift(statMenu,frame,429,142)
+  for i,value in ipairs(stats) do
+    button(statMenu,7,6+(i-1)*25,174,value,function()
+      stat=i~=1 and value or nil
+      page,selected=1,nil
+      statMenu:Hide()
+      refresh()
+    end)
+  end
   local icons={"INV_Misc_Bag_10","INV_Misc_Food_15","INV_Potion_54","INV_Potion_51","INV_Potion_76",
     "Ability_Warrior_BattleShout","INV_Shield_04","INV_Potion_95","INV_Stone_SharpeningStone_05",
     "Ability_MeleeDamage","Spell_Holy_MagicalSentry","Spell_Holy_Heal","INV_Misc_Gear_01","INV_Scroll_03"}
@@ -20,14 +45,20 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
   filters:EnableMouse(true)
   filters:Hide()
   view.filters=filters
-  local toggle=button(frame,23,426,134,"Filters",function() filters:SetShown(not filters:IsShown()) end)
+  local toggle=button(frame,23,426,134,"Filters",function() statMenu:Hide() filters:SetShown(not filters:IsShown()) end)
   local active=label(frame,28,454,128,54,"")
   for i,name in ipairs(categories) do
     local child=(i>=4 and i<=8) or (i>=10 and i<=13)
     categoryButtons[name]=ui.navigation(frame,child and 34 or 22,112+(i-1)*22,child and 124 or 136,22,name,icons[i],function()
       filters:Hide()
+      statMenu:Hide()
       category,page,selected=name,1,nil
       refresh()
+    end)
+    hover(categoryButtons[name],function()
+      GameTooltip:AddLine(name,1,.86,.45)
+      GameTooltip:AddLine(name=="XP Food" and "Use the arrow beside Bonus to choose a stat. Click Best now to find the recommendation."
+        or "Browse this category with the current level and filter settings.",1,1,1,true)
     end)
   end
   local eligibility=button(filters,10,8,154,"Usable at level",function(self)
@@ -54,6 +85,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
     GameTooltip:AddLine("Show the selected specialization's preferred food stats first.",1,1,1,true)
   end)
   button(filters,10,98,154,"Reset filters",function()
+    stat=nil
     eligible,recommended,sortKey,descending,page,selected=false,false,"cost",false,1,nil
     eligibility.caption:SetText("Any eligibility")
     guideButton.caption:SetText("Guide buffs: All")
@@ -81,6 +113,16 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
   header("name",215,195,"Consumable")
   header("level",411,58,"Level")
   header("bonus",470,123,"Bonus / type")
+  statButton=place(CreateFrame("Button",nil,frame),frame,570,115,23,26)
+  ui.shift(statButton,frame,570,115)
+  statButton:SetFrameLevel(frame:GetFrameLevel()+3)
+  icon(statButton,1,3,20):SetTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Up")
+  statButton:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight")
+  statButton:SetScript("OnClick",function()
+    filters:Hide()
+    statMenu:SetShown(not statMenu:IsShown())
+  end)
+  hover(statButton,function() GameTooltip:AddLine("Filter XP food by bonus stat. Choose All stats to clear.") end)
   header("cost",594,121,"Cost per use")
   headers.cost.caption:SetJustifyH("RIGHT")
   hover(headers.bonus,function()
@@ -121,6 +163,11 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
       ns.tooltipLink(entry.item and ("item:"..entry.item) or ("spell:"..entry.spell))
       GameTooltip:AddLine(entry.name,1,.9,.66,true)
       GameTooltip:AddLine(ns.consumableEffect(entry),1,.88,.66,true)
+      if self.data.score then GameTooltip:AddLine(("%.2f stat points  /  %s"):format(self.data.score,self.data.weightSource),.6,.9,1,true) end
+      if self.data.best then GameTooltip:AddLine("Best now for this level and selection",1,.8,.3,true) end
+      if self.data.valueGain then
+        GameTooltip:AddLine("Value  /  +"..self.data.valueGain.."% benefit per gold vs Best now",.45,1,.65,true)
+      end
       if self.data.reason then GameTooltip:AddLine(self.data.reason,1,.55,.55,true) end
       if entry.skill then GameTooltip:AddLine(ns.professionNames[entry.profession].." "..entry.skill,1,.9,.75,true) end
       if entry.level then GameTooltip:AddLine("Required level "..entry.level) end
@@ -162,7 +209,8 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
       local entry,quote=row.entry,row.quote
       local recipe=entry.recipe
       local warning=row.reason and "    |cffff9999"..row.reason.."|r" or ""
-      effect:SetText(row.description..warning)
+      local badge=row.valueGain and "|cff79ea9bValue|r    " or row.best and "|cffffd15cBest now|r    " or ""
+      effect:SetText(badge..row.description..warning)
       local ownership=entry.profession and recipe and ns.recipeOwnership(entry.profession,recipe[1])
       local craftRequirement=entry.skill and (ns.professionNames[entry.profession].." "..entry.skill.."   /   ") or ""
       local batch=entry.yield and entry.yield>1 and ("Makes "..entry.yield.."   /   ") or ""
@@ -193,6 +241,24 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
   end
   local sections={makeDetail(),makeDetail(),makeDetail(),makeDetail()}
   local note=label(frame,178,479,570,18,"")
+  note:SetWordWrap(false)
+  ui.stretch(note,570,18)
+  local jump=place(CreateFrame("Button",nil,frame),frame,174,477,580,22)
+  ui.bottom(jump,frame,174,477)
+  jump:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
+  jump:SetScript("OnClick",function(self)
+    view.anchor=self.pick.entry
+    refresh()
+  end)
+  hover(jump,function(self)
+    local r=self.pick
+    GameTooltip:AddLine(r.entry.name,1,.86,.45)
+    GameTooltip:AddLine(ns.consumableEffect(r),1,1,1,true)
+    GameTooltip:AddLine(r.entry.xp and (stat and "Highest selected bonus" or r.weightSource)
+      or "Highest average instant recovery. Excludes potions with drawbacks.",.65,.85,1,true)
+    GameTooltip:AddLine("Ties favor the lower known cost per use. Click to locate.",1,1,1,true)
+    GameTooltip:AddLine("Value means at least 25% more benefit per gold with at least 60% of the best benefit.",.55,1,.7,true)
+  end)
   local status=label(frame,178,505,223,24,"")
   local detailButton=button(frame,625,498,128,full and "Full Details" or "Compact",function(self)
     local anchor=selected or (rows[1].data and rows[1].data.entry)
@@ -215,25 +281,38 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
   local _,scrollBounds=ui.scrollBar(frame,function(position) page=position refresh() end)
   function view:populate(query,level,spec,weapon,class)
     local results={}
+    local weights,weightSource=ns.weightProfile(class,spec,level)
+    local foodOnly=category=="XP Food"
+    statButton:SetShown(foodOnly)
+    headers.bonus.arrow:ClearAllPoints()
+    headers.bonus.arrow:SetPoint("TOPLEFT",headers.bonus,"TOPLEFT",foodOnly and 84 or 108,-6)
+    headers.bonus:SetSize(foodOnly and 99 or 123,26)
+    headers.bonus.caption:SetSize(foodOnly and 85 or 123,26)
+    headers.bonus.caption:SetText(foodOnly and stat and "Stat *" or "Bonus / type")
     for _,entry in ipairs(ns.consumables) do
       local state,reason=ns.consumableEligibility(entry,level,weapon,class)
       local guide=ns.guideBuff(entry,class,spec)
-      if (category=="All" or entry.category==category or ns.consumableGroup(entry)==category
+      if (not foodOnly or not stat or entry.stat==stat) and (category=="All" or entry.category==category or ns.consumableGroup(entry)==category
         or (category=="All Potions" and entry.category=="Potions")) and (not eligible or state=="Usable") and (not recommended or guide)
         and ns.matchesQuery(query,entry.name.." "..entry.category.." "..ns.consumableEffect(entry).." "..(entry.source or "")) then
         local description=entry.xp and ("+"..entry.xp.."% kill XP for "..(entry.duration/60).." min") or entry.effect
-        results[#results+1]={description=description,entry=entry,quote=ns.consumableQuote(entry),reason=reason,state=state,guide=guide}
+        local score=entry.stat and ns.statScore({[entry.stat]=entry.value},weights)
+        results[#results+1]={score=score,weightSource=weightSource,description=description,entry=entry,quote=ns.consumableQuote(entry),reason=reason,state=state,guide=guide}
       end
     end
+    local pick=ns.bestConsumable(results,category,priceMode,stat)
+    jump.pick=pick
+    jump:SetShown(pick~=nil)
     local applied={}
+    if foodOnly and stat then applied[#applied+1]=stat end
     if eligible then applied[#applied+1]="Usable at level" end
     if recommended then applied[#applied+1]="Guide buffs only" end
     if sortKey=="stat" then applied[#applied+1]="Match spec" end
-    active:SetText(table.concat(applied,"\n"))
+    active:SetText(table.concat(applied,"\n",1,math.min(3,#applied)))
     toggle.caption:SetText(#applied>0 and "Filters ("..#applied..")" or "Filters")
     profileSort.caption:SetText(sortKey=="stat" and "[ Match spec ]" or "Match spec")
     for key,control in pairs(headers) do control:mark(key==sortKey,descending) end
-    ns.sortConsumables(results,sortKey=="cost" and priceMode or sortKey,spec,class,descending)
+    ns.sortConsumables(results,sortKey=="cost" and priceMode or sortKey,spec,class,descending,weights)
     local count=full and db.detailRows or db.detailRows*3
     local lastPosition=math.max(1,#results-count+1)
     if view.anchor then
@@ -254,7 +333,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
     if not open then selected=nil end
     for _,section in ipairs(sections) do section.frame:Hide() end
     local y,detailIndex=145,0
-    for _,row in ipairs(rows) do
+    for rowNumber,row in ipairs(rows) do
       local data=row.data
       row:SetShown(data~=nil)
       if data then
@@ -269,6 +348,9 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
         row.picture:SetTexture(texture or "Interface\\Icons\\INV_Misc_Food_15")
         row.list:bind(entry.item and entry.recipe and entry or nil)
         row.nameText:SetText(entry.name)
+        if data.best then row.band:SetColorTexture(.54,.36,.08,.36)
+        elseif data.valueGain then row.band:SetColorTexture(.08,.46,.25,.28)
+        else row.band:SetColorTexture(0,0,0,rowNumber%2==1 and .24 or .14) end
         local info=C_Item and C_Item.GetItemInfo or GetItemInfo
         local quality
         if entry.item and info then quality=select(3,info(entry.item)) end
@@ -281,7 +363,8 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
         row.bonus:SetText(entry.stat and ns.foodBonus(entry) or ns.consumableGroup(entry))
         row.cost:SetText(entry.spell and "Trainer spell" or ns.coins(data.quote[priceMode]))
         row.effect:SetShown(height>33)
-        row.effect:SetText(data.description..(data.reason and "   |cffff9999"..data.reason.."|r" or ""))
+        local badge=data.valueGain and "|cff79ea9bValue|r    " or data.best and "|cffffd15cBest now|r    " or ""
+        row.effect:SetText(badge..data.description..(data.reason and "   |cffff9999"..data.reason.."|r" or ""))
         y=y+height
         if full or entry==selected then
           detailIndex=detailIndex+1
@@ -295,7 +378,15 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
     end
     local position=first.."-"..math.min(first+count-1,#results).." of "..#results.." items"
     status:SetText(#results==0 and "No matching consumables." or position)
-    if ns.marketAvailable() then
+    if pick then
+      local bonus=foodOnly and ns.foodBonus(pick.entry) or pick.entry.effect
+      local price=pick.quote[priceMode]
+      local scope=(query~="" or recommended or (foodOnly and stat)) and "Best match" or "Best now"
+      note:SetText("|cffffd15c"..scope.."  /  Lv "..level.."|r    "..pick.entry.name.."    "..bonus
+        ..(price and ("    "..ns.coins(price)) or ""))
+    elseif foodOnly and stat then
+      note:SetText("XP food    /    "..stat.."     Choose All stats from the bonus dropdown to clear.")
+    elseif ns.marketAvailable() then
       note:SetText("Check List or right-click a recipe to save its materials to Shopping.")
     else
       note:SetText("Auctionator unavailable. Sources and effects are still available.")
