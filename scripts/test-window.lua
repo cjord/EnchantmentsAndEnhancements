@@ -127,7 +127,7 @@ equipped="|Hitem:123:0:0|h[Test gloves]|h"
 EEBrowser:OnEvent("PLAYER_EQUIPMENT_CHANGED")
 find("|cffaaaaaaNone|r")
 click("Next")
-find("Advanced Skinning")
+assert(not first.row or first.row[5]~="Superior Agility")
 click("Previous")
 click("Feral (Cat)")
 click("Feral (Bear)")

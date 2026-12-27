@@ -319,6 +319,11 @@ function ns.statDifference(current,proposed)
   if next(changes) then return statText(changes,"%+d %s") end
 end
 
+function ns.enhancementStats(slot,name)
+  local recipe=lookup({nil,nil,slot,nil,name})
+  return recipe and recipe.stats
+end
+
 function ns.effectText(row)
   local recipe=lookup(row)
   if not recipe then return "Effect details not recorded" end

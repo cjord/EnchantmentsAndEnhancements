@@ -390,3 +390,50 @@ function ns.isGuideProfile(class,spec)
   end
   return false
 end
+
+-- Provisional guide alternatives. Explicit profile rows take precedence.
+local priorities={
+  melee={Strength="A",Agility="A",["Attack Power"]="A",["Weapon Damage"]="B",Stamina="C"},
+  hunter={Agility="A",["Attack Power"]="A",Intellect="B",Stamina="C",Strength="D"},
+  tank={Stamina="A",Defense="A",Armor="B",Agility="B",Strength="B",["Attack Power"]="C",["Weapon Damage"]="C"},
+  healer={Healing="A",Spirit="A",Intellect="A",Stamina="C"},
+  caster={["Spell Damage"]="A",Intellect="A",Spirit="B",Stamina="C"},
+}
+local special={
+  ["Greater Stats"]="A",["Minor Stats"]="C",Speed="A",["Minor Speed"]="B",
+  ["Greater Resistance"]="C",["Minor Resistance"]="D",Rapidity="A",["Minor Haste"]="B",
+  ["Chromatic Mantle of the Dawn"]="B",["Shadow Mantle of the Dawn"]="C",
+  ["SAF-T Ultra Precision Scope"]="A",["Sniper Scope"]="A",["Standard Scope"]="B",["Crude Scope"]="C",
+}
+local situational={
+  Crusader={melee="A",tank="B"},["Fiery Weapon"]={melee="B",tank="C"},
+  Recovery={tank="A",melee="C"},Revelation={caster="A",healer="B"},
+  Insight={healer="A",caster="B"},Dodge={tank="A",melee="C"},
+  Subtlety={caster="B",healer="B",melee="B",hunter="B"},
+  ["Critical Strike"]={tank="B",caster="A",healer="B"},
+  ["Thorium Shield Spike"]={tank="B"},
+}
+local weakRanks={Inferior=3,Minor=2,Lesser=1,Light=3,Medium=2,Heavy=1,Thick=1}
+local grades={"A","B","C","D"}
+local gradeIndex={A=1,B=2,C=3,D=4}
+
+function ns.alternativeRank(slot,name,class,spec)
+  local role=ns.profileRole and ns.profileRole(class,spec)
+  if not role then return "-" end
+  local stats=ns.enhancementStats(slot,name)
+  if stats and (stats.Mining or stats.Herbalism or stats.Skinning or stats.Fishing) then return "Utility" end
+  if special[name] then return special[name] end
+  if situational[name] then return situational[name][role] or "D" end
+  local best=4
+  for stat in pairs(stats or {}) do
+    local rank=priorities[role][stat]
+    if class=="Paladin" and spec=="Protection" and (stat=="Spell Damage" or stat=="Holy Damage") then rank="B" end
+    if stat=="Nature Damage" and class=="Shaman" and spec=="Elemental" then rank="A" end
+    if stat=="Arcane Damage" and (spec=="Arcane" or spec=="Balance") then rank="A" end
+    if stat=="Holy Damage" and spec=="Retribution" then rank="B" end
+    if rank then best=math.min(best,gradeIndex[rank]) end
+  end
+  local penalty=weakRanks[name:match("^%S+")] or weakRanks[name:match("%S+$")] or 0
+  if slot=="Gloves" and (name=="Strength" or name=="Agility") then penalty=1 end
+  return grades[math.min(4,best+penalty)]
+end

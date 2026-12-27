@@ -176,12 +176,12 @@ local statPreference={
   healer={["Healing Power"]=3,Intellect=2,Spirit=1},
   caster={["Spell Damage"]=3,Intellect=2,Spirit=1},
 }
-local function roleOf(class,spec)
+function ns.profileRole(class,spec)
   return roles[class] and roles[class][spec]
 end
 
 function ns.guideBuff(entry,class,spec)
-  local role=roleOf(class,spec)
+  local role=ns.profileRole(class,spec)
   local extra=class and spec and specBuffs[class..":"..spec]
   if extra and extra[entry.name] then return true end
   for _,name in ipairs(roleBuffs[role] or {}) do
@@ -191,7 +191,7 @@ function ns.guideBuff(entry,class,spec)
 end
 
 function ns.sortConsumables(rows,sortMode,spec,class)
-  local weights=statPreference[roleOf(class or "Druid",spec)] or {}
+  local weights=statPreference[ns.profileRole(class or "Druid",spec)] or {}
   table.sort(rows,function(a,b)
     if sortMode=="stat" then
       local weightA,weightB=weights[a.entry.stat] or 0,weights[b.entry.stat] or 0

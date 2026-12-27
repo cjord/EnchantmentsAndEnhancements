@@ -583,6 +583,14 @@ local function build()
         end
       end
     end
+    for _,row in ipairs(rows) do
+      if row[4]=="-" then
+        row[4]=ns.alternativeRank(row[3],row[5],db.class,db.spec)
+        row[1],row[2],row[9]=db.spec,"Any",db.class
+        row[6]="Provisional alternative based on role, effect and rank."
+        row[7],row[8]="Role estimate","docs/ClassGuides.md"
+      end
+    end
     local costs,tips,reagentLists,ages={},{},{},{}
     local included={}
     local tierFilters={nil,"BiS","A","B","C","D","Utility","Unranked"}

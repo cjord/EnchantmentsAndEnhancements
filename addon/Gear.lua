@@ -35,7 +35,8 @@ function ns.equipped(slot,link,class,spec,level)
       end
     end
   end
-  return fallback or "Unranked",id,name
+  local rank=fallback or ns.alternativeRank(slot,name,class,spec)
+  return rank=="-" and "Unranked" or rank,id,name
 end
 
 function ns.gearSnapshot(class,spec)

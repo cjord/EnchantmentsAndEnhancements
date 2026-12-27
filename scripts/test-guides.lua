@@ -78,4 +78,13 @@ local tier,id,name,recipeSlot=ns.equipped("Two-hand","|Hitem:126:2564:0|h[Staff]
 assert(tier=="Unranked" and recipeSlot=="Main hand")
 local comparison,isEquipped=ns.compareGear(known["Two-hand / Agility"],{tier=tier,effect=id,name=name,recipeSlot=recipeSlot})
 assert(not isEquipped and comparison:find("+10 Agility",1,true),comparison)
+for _,guide in ipairs(ns.classGuides) do
+  for _,entry in pairs(known) do
+    local rank=ns.alternativeRank(entry[3],entry[5],guide.class,guide.spec)
+    assert(rank:match("^[ABCD]$") or rank=="Utility",entry[5])
+  end
+end
+assert(ns.equipped("Wrists","item:123:1886:0","Paladin","Protection",57)=="A")
+assert(ns.equipped("Chest","item:123:8488:0","Paladin","Protection",57)=="C")
+assert(ns.equipped("Shield","item:123:99999:0","Paladin","Protection",57)=="Unknown")
 print(rows.." guide rows checked across "..profileCount.." profiles")
