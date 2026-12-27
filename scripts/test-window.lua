@@ -159,7 +159,8 @@ click("All enchants")
 search:SetText("superior agility")
 search:OnTextChanged()
 find("Superior Agility")
-find("+15 Agility")
+find("+15 Agility",true)
+find("Source unconfirmed",true)
 click("Mage")
 click("Druid")
 find("Restoration")
@@ -239,7 +240,7 @@ for group,sample in pairs({Healing="Healing Potion",Mana="Mana Potion",Offense="
   end
 end
 click("All Potions")
-find("10 items",true)
+find("16 items",true)
 click("All")
 search:SetText("Sage's Tea")
 search:OnTextChanged()

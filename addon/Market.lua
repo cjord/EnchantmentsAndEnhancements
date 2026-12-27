@@ -7,12 +7,12 @@ local hyjal="Dust to Dust (60), Aisarra Nightmeadow in Mount Hyjal. Choose one o
 -- Provisional glove spell IDs and consumed item quantities. Tools excluded.
 local recipes = {
   ["Superior Strength"]={1248640,{20725,4},{16203,8},{7076,2},effect=2563,output=273623,skill=300,stats={Strength=15},source=supply(240,"Honored")},
-  ["Superior Agility"]={25080,{20725,3},{14344,8},{7082,4},effect=2564,output=273583,skill=300,stats={Agility=15},source="Ahn'Qiraj raid formula. Check phase availability."},
+  ["Superior Agility"]={25080,phaseUnconfirmed=true,{20725,3},{14344,8},{7082,4},effect=2564,output=273583,skill=300,stats={Agility=15},source="Classic Ahn'Qiraj loot. Forever source unconfirmed."},
   ["Greater Strength"]={20013,{16203,4},{16204,4},effect=8207,output=273550,skill=295,stats={Strength=10},source="Formula drops from Spirestone Mystics in Blackrock Spire"},
   ["Greater Agility"]={20012,{16202,2},{16204,2},effect=8206,output=273549,skill=270,stats={Agility=10},source="Formula drops in Azshara"},
   Agility={13815,{11137,1},effect=1887,skill=210,stats={Agility=7},source="Enchanting trainer"},
   Strength={13887,{11174,1},{11137,2},effect=927,skill=225,stats={Strength=7},source="Enchanting trainer"},
-  ["Healing Power"]={25079,{20725,3},{14344,8},{12811,1},effect=2617,output=273582,skill=300,stats={Healing=35,["Spell Damage"]=12},source="Ahn'Qiraj raid formula (Classic source, Forever drops unconfirmed)"},
+  ["Healing Power"]={25079,phaseUnconfirmed=true,{20725,3},{14344,8},{12811,1},effect=2617,output=273582,skill=300,stats={Healing=35,["Spell Damage"]=12},source="Ahn'Qiraj raid formula (Classic source, Forever drops unconfirmed)"},
   ["Arcane Power"]={1213626,{20725,2},{14344,5},{12753,1,"Gather in Scholomance"},effect=7647,skill=300,stats={["Arcane Damage"]=20},source=supply(240,"Honored")},
   ["Natural Power"]={1248645,{20725,2},{14344,5},{248822,4},effect=8213,skill=300,stats={["Nature Damage"]=20},source=supply(240,"Honored")},
   ["Advanced Skinning"]={1248528,{11176,2},{15407,1},effect=8210,skill=250,stats={Skinning=10},source="Formula from Spitelash Myrmidons in Azshara"},
@@ -90,9 +90,9 @@ catalog["Wrists"]["Greater Spellpower"]={1220624,{16203,3},{16204,9},{12808,12},
 
 catalog["Back"]=catalog["Back"] or {}
 catalog["Back"]["Superior Defense"]={20015,{16204,8},effect=1889,skill=285,stats={["Armor"]=70},source="Lorelae Wintersong in Moonglade"}
-catalog["Back"]["Dodge"]={25086,{20725,3},{14344,8},{12809,8},effect=2622,skill=300,bonus="+1% Dodge",source="Ahn'Qiraj raid formula (Classic source, Forever drops unconfirmed)"}
+catalog["Back"]["Dodge"]={25086,phaseUnconfirmed=true,{20725,3},{14344,8},{12809,8},effect=2622,skill=300,bonus="+1% Dodge",source="Ahn'Qiraj raid formula (Classic source, Forever drops unconfirmed)"}
 catalog["Back"]["Greater Resistance"]={20014,{16202,1},{7077,1},{7075,1},{7079,1},{7081,1},{7972,1},effect=1888,skill=265,stats={["All Resistances"]=5},source="Formula drops from Atal'ai Witch Doctors in the Sunken Temple"}
-catalog["Back"]["Subtlety"]={25084,{20725,4},{14344,6},{11754,2},effect=2621,skill=300,bonus="-2% Threat",source="Emperor Vek'lor in the Temple of Ahn'Qiraj (Classic source, Forever drops unconfirmed)"}
+catalog["Back"]["Subtlety"]={25084,phaseUnconfirmed=true,{20725,4},{14344,6},{11754,2},effect=2621,skill=300,bonus="-2% Threat",source="Emperor Vek'lor in the Temple of Ahn'Qiraj (Classic source, Forever drops unconfirmed)"}
 
 catalog["Chest"]=catalog["Chest"] or {}
 catalog["Chest"]["Major Stamina"]={20026,{16204,6},{14343,1},effect=1892,skill=275,stats={["Stamina"]=10},source="Qia in Everlook, Winterspring"}
@@ -311,6 +311,10 @@ function ns.effectName(slot,id)
       if recipe.effect==id then return name end
     end
   end
+end
+function ns.unconfirmedRaidSource(row)
+  local recipe=lookup(row)
+  return recipe and recipe.phaseUnconfirmed
 end
 function ns.displayName(row)
   local recipe=lookup(row)

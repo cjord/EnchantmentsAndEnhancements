@@ -83,6 +83,10 @@ assert(vendors==22 and hyjal==4,vendors.." vendor entries, "..hyjal.." Hyjal ent
 assert(ns.effectName("Chest",8220)=="Absorption")
 assert(ns.recipeSource(known["Feet / Speed"]):find("180 Merchant's Favor"))
 assert(ns.recipeSearchText(known["Wrists / Greater Spellpower"]):find("240 Merchant's Favor, Honored"))
+for _,key in ipairs({"Gloves / Superior Agility","Gloves / Healing Power","Back / Dodge","Back / Subtlety"}) do
+  assert(ns.unconfirmedRaidSource(known[key]),key)
+end
+assert(not ns.unconfirmedRaidSource(known["Gloves / Superior Strength"]))
 local reviewed=0
 for _,guide in ipairs(ns.classGuides) do
   local key=guide.class..":"..guide.spec

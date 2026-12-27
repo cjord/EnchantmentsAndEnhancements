@@ -45,6 +45,15 @@ assert(oilQuote.buy==20 and oilQuote.craft==120 and ns.hourlyCost(oilQuote.buy,o
 assert(not ns.hourlyCost(100,catalog["Healing Potion"]))
 assert(ns.consumableQuote(catalog["Swiftstrike Steak"]).craft==500)
 assert(ns.consumableQuote(catalog["Savory Turtle Stew"]).craft==600)
+for name,expected in pairs({
+  ["Minor Healing Potion"]={1,1,300},["Lesser Healing Potion"]={3,55,400},["Superior Healing Potion"]={35,215,300},
+  ["Minor Mana Potion"]={5,25,300},["Lesser Mana Potion"]={14,120,300},["Superior Mana Potion"]={41,260,300},
+}) do
+  local entry=assert(catalog[name],name)
+  assert(ns.consumableEligibility(entry,expected[1]-1)=="Locked")
+  assert(ns.consumableEligibility(entry,expected[1])=="Usable")
+  assert(entry.skill==expected[2] and ns.consumableQuote(entry).craft==expected[3])
+end
 local melee={level=60,subclass=7}
 local poison=catalog["Instant Poison VI"]
 assert(ns.consumableEligibility(poison,60,melee,"Warrior")=="Locked")
@@ -68,7 +77,7 @@ for _,entry in ipairs(ns.consumables) do
   end
   if entry.xp then foodRows[#foodRows+1]={entry=entry,quote={}} end
 end
-assert(potions==10 and #foodRows==16)
+assert(potions==16 and #foodRows==16)
 for _,reverse in ipairs({false,true}) do
   for _,key in ipairs({"name","bonus","level"}) do
     ns.sortConsumables(foodRows,key,"Protection","Paladin",reverse)

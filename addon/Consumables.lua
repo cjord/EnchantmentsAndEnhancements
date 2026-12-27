@@ -38,12 +38,18 @@ ns.consumables={
   food("Nightfin Soup",13931,35,"Spell Damage",22,{18243,{13759,1},{159,1}},250,"Recipe from Gikkix in Tanaris",1),
   food("Sage's Tea",249870,45,"Healing Power",44,{1249962,{8766,1},{13465,2}},250,"Recipe from Deadwind Ogre Mages in Deadwind Pass",1),
   food("Swiftstrike Steak",250072,45,"Agility",20,{1250149,{12202,3},{3713,2}},275,"Recipe from Frostsaber Pride Watchers in Winterspring",1),
+  buff("Minor Healing Potion",118,1,"Potions","Restores 88-113 health",1,nil,129,1,"First Aid trainer",{1244431,{3371,1},{2678,1},{2447,1}},"Shared potion cooldown: 2 min."),
+  buff("Lesser Healing Potion",858,3,"Potions","Restores 175-225 health",1,nil,129,55,"First Aid trainer. Verify healing on the live tooltip.",{1244432,{3371,1},{2678,2},{2450,1}},"Shared potion cooldown: 2 min."),
   buff("Healing Potion",929,12,"Potions","Restores 350-450 health",1,nil,129,110,"First Aid trainer",{1244433,{3372,1},{2692,1},{2453,1}},"Shared potion cooldown: 2 min."),
-  buff("Greater Healing Potion",1710,21,"Potions","Restores 569-731 health",1,nil,129,155,"Manual: Greater Healing Potion",{1244434,{3372,1},{2692,3},{3357,1}},"Shared potion cooldown: 2 min."),
-  buff("Major Healing Potion",13446,45,"Potions","Restores 1,313-2,188 health",1,nil,129,275,"Manual: Major Healing Potion",{1244436,{8925,1},{3713,3},{13464,1}},"Shared potion cooldown: 2 min."),
+  buff("Greater Healing Potion",1710,21,"Potions","Restores 569-731 health",1,nil,129,155,"Manual drops from Syndicate Mercenary",{1244434,{3372,1},{2692,3},{3357,1}},"Shared potion cooldown: 2 min."),
+  buff("Superior Healing Potion",3928,35,"Potions","Restores 875-1,125 health",1,nil,129,215,"Manual drops from Gordunni Shaman",{1244435,{8925,1},{3713,1},{8838,1}},"Shared potion cooldown: 2 min."),
+  buff("Major Healing Potion",13446,45,"Potions","Restores 1,313-2,188 health",1,nil,129,275,"A Rest Without Pain (Elderwild, level 54) or Mount Hyjal vendor",{1244436,{8925,1},{3713,3},{13464,1}},"Shared potion cooldown: 2 min."),
+  buff("Minor Mana Potion",2455,5,"Potions","Restores 140-180 mana",1,nil,171,25,"Alchemy trainer",{2331,{785,1},{2447,1},{3371,1}},"Shared potion cooldown: 2 min."),
+  buff("Lesser Mana Potion",3385,14,"Potions","Restores 280-360 mana",1,nil,171,120,"Alchemy trainer",{3173,{785,1},{3820,1},{3371,1}},"Shared potion cooldown: 2 min."),
   buff("Mana Potion",3827,22,"Potions","Restores 455-585 mana",1,nil,171,160,"Alchemy trainer",{3452,{3820,1},{3356,1},{3372,1}},"Shared potion cooldown: 2 min."),
   buff("Greater Mana Potion",6149,31,"Potions","Restores 700-900 mana",1,nil,171,205,"Alchemy trainer",{11448,{3358,1},{3821,1},{3372,1}},"Shared potion cooldown: 2 min."),
-  buff("Major Mana Potion",13444,49,"Potions","Restores 1,350-2,250 mana",1,nil,171,295,"Recipe drops from Darkmaster Gandling in Scholomance",{17580,{13463,2},{13467,1},{8925,1}},"Shared potion cooldown: 2 min."),
+  buff("Superior Mana Potion",13443,41,"Potions","Restores 900-1,500 mana",1,nil,171,260,"Recipe from Algernon in Undercity or Ulthir in Darnassus",{17553,{8838,1},{8839,1},{8925,1}},"Shared potion cooldown: 2 min."),
+  buff("Major Mana Potion",13444,49,"Potions","Restores 1,350-2,250 mana",1,nil,171,295,"Darkmaster Gandling in Scholomance or Western Plaguelands vendor",{17580,{13463,2},{13467,1},{8925,1}},"Shared potion cooldown: 2 min."),
   buff("Lesser Mana Oil",20747,40,"Weapon Buffs","+10 mana per 5 sec, +20 Healing Power for 30 min",5,1800,333,250,"Formula sold by Kania in Silithus",{25127,{11176,1},{8831,1},{8925,1}},"Replaces a temporary weapon coating."),
   buff("Brilliant Mana Oil",20748,45,"Weapon Buffs","+15 mana per 5 sec, +30 Healing Power for 30 min",5,1800,333,300,"Rin'wosho the Trader, Zandalar Tribe Friendly",{25130,{14344,2},{8831,3},{18256,1}},"Replaces a temporary weapon coating."),
   buff("Wizard Oil",20750,40,"Weapon Buffs","+24 spell damage and healing for 30 min",5,1800,333,275,"Formula sold by Kania in Silithus",{25128,{16204,3},{4625,2},{8925,1}},"Replaces a temporary weapon coating."),
@@ -191,8 +197,8 @@ function ns.guideBuff(entry,class,spec)
 end
 
 local potionGroups={
-  [929]="Healing",[1710]="Healing",[13446]="Healing",
-  [3827]="Mana",[6149]="Mana",[13444]="Mana",
+  [118]="Healing",[858]="Healing",[3928]="Healing",[929]="Healing",[1710]="Healing",[13446]="Healing",
+  [2455]="Mana",[3385]="Mana",[13443]="Mana",[3827]="Mana",[6149]="Mana",[13444]="Mana",
   [250937]="Offense",[250943]="Offense",[13442]="Offense",[13455]="Defense",
 }
 
