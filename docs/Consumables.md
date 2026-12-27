@@ -2,6 +2,8 @@
 
 The Consumables tab starts on options usable at the selected character level. Any eligibility includes future and unresolved entries. Recipe skill is separate. Buy and craft sorts value one use. A five-charge oil divides a full item quote by five. Craft requires an ingredient quote for every reagent and a verified output count. Bag quantities never reduce the market estimate. Hourly cost assumes continuous uptime and applies only to timed effects.
 
+For the beta 11 expansion see [the full evidence index](ForeverConsumables.md). The tables below document the initial selection.
+
 ## Experience food
 
 The item records below show a 15-minute Well Fed effect with 5% more kill XP. They require staying seated for 10 seconds. Cooking skill controls recipe access. Item level is separate from the character's minimum use level. See the [Forever stacking guide](https://www.wowhead.com/forever/guide/consumables-elixirs-stacking-overview-guide) for overlaps.

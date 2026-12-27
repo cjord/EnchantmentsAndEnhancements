@@ -259,11 +259,11 @@ find("Filters|r   Leatherworking",true)
 click("Reset filters")
 find("Inferior Stamina")
 click("Consumables")
-find("Brilliant Smallfish")
+find("Barbecued Buzzard Wing")
 click("XP Food")
 click("Bonus / type")
 assert(find("Bonus / type").sorted=="up")
-find("+1 Agility")
+find("+15 Agility")
 click("Bonus / type")
 assert(find("Bonus / type").sorted=="down")
 click("Level")
@@ -285,7 +285,11 @@ search:SetText("")
 search:OnTextChanged()
 for group,sample in pairs({Healing="Healing Potion",Mana="Mana Potion",Offense="Major Frenzy Potion",Defense="Greater Stoneshield Potion"}) do
   click(group)
+  search:SetText(sample)
+  search:OnTextChanged()
   find(sample)
+  search:SetText("")
+  search:OnTextChanged()
   for _,frame in ipairs(frames) do
     if frame.data and frame:visible() then assert(frame.bonus:GetText()==group) end
   end
@@ -295,7 +299,7 @@ for group,sample in pairs({Melee="Dense Weightstone",Casters="Wizard Oil",Healer
   find(sample)
 end
 click("All Potions")
-find("16 items",true)
+find("73 items",true)
 click("All")
 search:SetText("Sage's Tea")
 search:OnTextChanged()
@@ -347,7 +351,19 @@ assert(teaReagentHovered,"Expanded consumable reagent icon was not visible")
 for _,frame in ipairs(frames) do
   if frame.data and frame.data.entry.item==249870 and frame:visible() then frame.iconHit:OnClick("RightButton") end
 end
+find("Added to Shopping",true)
+local selectedTea
+for _,row in ipairs(frames) do
+  if row.data and row:visible() and row.data.entry.item==249870 then selectedTea=row end
+end
+selectedTea.list:OnClick()
+find("Removed from Shopping",true)
+selectedTea.list:OnClick()
+find("Added to Shopping",true)
 click("Shopping")
+for _,row in ipairs(frames) do
+  if row.qty and row:visible() then assert(row.key,"Unused Shopping row shown") end
+end
 click("Saved recipes")
 click("Bags / needed")
 click("Bags / needed")

@@ -1,6 +1,8 @@
 # Enchants & Enhancements
 
-**Beta 10** adds an equipped checkmark, gear advice on hover, a missing-only switch, and one scrolling recipe at a time in Full Details. Click an enchant title to return to the list. Options controls the theme, scale, browser width and gear panel width. See the [Forever catalog audit](docs/ForeverCatalog.md) for supported recipes and limitations.
+**Beta 11** covers 108 XP foods and 73 potions. Options lets you set the height for 2, 3 or 4 full entries and 6, 9 or 12 compact rows. Weapon Buffs has Melee, Casters, Healers and Other sections. Use Any eligibility to see class or level restricted choices. See the [consumable evidence](docs/ForeverConsumables.md) and [enchant audit](docs/ForeverCatalog.md).
+
+Open your own Cooking, Alchemy or First Aid window and run /ee audit to compare available recipe data with the catalog. Reports stay in per-character saved variables. Unlisted crafts can include items outside the scope of this addon.
 
 
 A WoW Forever reference for comparing equipped enchants, permanent enhancements, recipe costs and consumables. The beta includes provisional level 60 PvE recommendations for 28 profiles across all nine classes.
@@ -17,7 +19,7 @@ The installer defaults to `D:\World of Warcraft\_forever_`. Use `-GameRoot` for 
 
 - **Enchantments** includes **BiS by slot**, equipped gear, recipe sources, profession skill, material costs, and finished-item quotes when recorded. Hover enhancement and reagent icons for tooltips, or click an enhancement to expand its materials. Use **Filters** for tier, eligibility, profession, recipe knowledge, skill and cost. The footer lists active filters. **Options** switches between Classic and Modern. **Show My Gear** and **Hide My Gear** control the left panel.
 - **Consumables** starts at items usable at your selected level. Browse XP food, potions, weapon buffs and other buffs. Click a header to sort and click again to reverse. **Bonus / type** groups XP food by stat and strength. **Prices** switches between buy and craft cost per use. **Match spec** prioritizes preferred stats. Potion groups include healing, mana, offense and defense. Use **Guide buffs** to see only the recommendations for that profile.
-- **Shopping** saves recipes for this character. Right-click an enchantment or craftable buff to add or remove it. Change the number of crafts and check combined reagent needs against carried bags. Select **Copy missing** for plain text or **Auctionator export** for exact searches with quantities, then press Ctrl+C. Pasting into Auctionator Shopping's import updates the `EE Missing Reagents` list.
+- **Shopping** saves recipes for this character. Use the List checkbox or right-click an enchantment or craftable buff to add or remove it. Change the number of crafts and check combined reagent needs against carried bags. Select **Copy missing** for plain text or **Auctionator export** for exact searches with quantities, then press Ctrl+C. Pasting into Auctionator Shopping's import updates the `EE Missing Reagents` list.
 - Enter a level in the lower-left field and press Enter to preview. Click **Preview** to return to your actual level. Equipped gear always shows the real character.
 - Open your own profession window to populate recipe knowledge. The addon scans recognized self-owned windows and displays recorded data for that character.
 - Auctionator is optional. Prices are cached estimates. Use `/ee status` for client and market diagnostics and `/ee gear` for recognized and unresolved equipped enchant IDs. `/ee restoration gloves` still searches the enchant catalog in chat.

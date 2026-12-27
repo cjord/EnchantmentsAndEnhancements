@@ -3,6 +3,19 @@ SLASH_ENCHANTSANDENHANCEMENTS1 = "/enchantsande"
 if not SLASH_ENCHANTSANDENHANCEMENTS2 then SLASH_ENCHANTSANDENHANCEMENTS2 = "/ee" end
 SlashCmdList.ENCHANTSANDENHANCEMENTS = function(query)
   query = query:lower():match("^%s*(.-)%s*$")
+  if query == "audit" then
+    local report=ns.auditRecipes(C_TradeSkillUI)
+    if not report then
+      print("EE - Open your own Cooking, Alchemy or First Aid window with recipe data available.")
+      return
+    end
+    print(("EE - %d checked, %d outside catalog, %d differences, %d incomplete."):format(
+      report.checked,report.unlisted,report.changed,report.incomplete))
+    for id,recipe in pairs(report.recipes) do
+      if recipe.status=="changed" then print("EE - Check "..(recipe.name or id).." (#"..id..")") end
+    end
+    return
+  end
   if query == "status" then ns.status() return end
   if query == "gear" then ns.gearDiagnostics() return end
   if query == "" then

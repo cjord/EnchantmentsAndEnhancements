@@ -215,7 +215,11 @@ local function build()
     value:SetJustifyH("CENTER")
     local function update(delta)
       db[field]=math.min(high,math.max(low,db[field]+delta))
-      value:SetText(title..db[field]..(field=="uiPercent" and "%" or ""))
+      if field=="detailRows" then
+        value:SetText("Height  "..db[field].." / "..(db[field]*3).." rows")
+      else
+        value:SetText(title..db[field]..(field=="uiPercent" and "%" or ""))
+      end
       if resizeGear then resizeGear() layout() restorePosition() refresh() end
     end
     button(settings,14,y,32,"-",function() update(-step) end)
@@ -225,7 +229,7 @@ local function build()
   stepper("uiPercent","Scale ",103,5,75,125)
   stepper("panelWidth","Gear width ",135,10,300,400)
   stepper("browserWidth","Width ",167,20,790,990)
-  stepper("detailRows","Height  x",199,1,2,4)
+  stepper("detailRows","Detail rows  ",199,1,2,4)
   label(enchantFilters,14,10,200,20,"Enchant filters","title")
   local filters={}
   local filterButtons={}
@@ -823,7 +827,7 @@ local function build()
     local catalog=slot=="All enchants" or bisOnly
     local guideLevel=bisOnly and 60 or level
     note:SetText(bisOnly and "Level 60 PvE picks. Eligibility still checks your selected level and equipped gear."
-      or "Click an enhancement for materials. Hover its icon for effect and recipe details.")
+      or "Click for details. Check List or right-click to save a recipe to Shopping.")
     for s,b in pairs(rail) do
       b:select(s==slot)
     end

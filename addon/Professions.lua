@@ -98,3 +98,70 @@ function ns.watchProfessionRecipes()
     if ns.refreshOpenWindow then ns.refreshOpenWindow() end
   end)
 end
+
+-- On demand only. Keep observations separate from the catalog and auction quotes.
+local function ingredientKey(items)
+  local keys={}
+  for _,pair in ipairs(items) do keys[#keys+1]=pair[1].."x"..pair[2] end
+  table.sort(keys)
+  return table.concat(keys,",")
+end
+
+function ns.auditRecipes(api)
+  if not api or call(api.IsTradeSkillReady)~=true or call(api.IsTradeSkillLinked)~=false
+    or call(api.IsTradeSkillGuild)~=false then return end
+  local info=call(api.GetBaseProfessionInfo)
+  local profession=info and info.professionID
+  if profession~=185 and profession~=171 and profession~=129 then return end
+  local ids=call(api.GetAllRecipeIDs)
+  if type(ids)~="table" or not next(ids) or type(api.GetRecipeSchematic)~="function" then return end
+  local known={}
+  for _,entry in ipairs(ns.consumables) do
+    if entry.profession==profession and entry.recipe then known[entry.recipe[1]]=entry end
+  end
+  local result={checked=0,unlisted=0,changed=0,incomplete=0,recipes={}}
+  for _,id in ipairs(ids) do
+    local sch=call(api.GetRecipeSchematic,id,false)
+    local slots=sch and sch.reagentSlotSchematics
+    local valid=sch and type(sch.outputItemID)=="number" and sch.outputItemID>0
+      and type(slots)=="table" and #slots>0
+    local inputs={}
+    if valid then
+      for _,slot in ipairs(slots) do
+        local options=slot.reagents
+        if not options or #options~=1 or type(options[1].itemID)~="number" or options[1].itemID<=0
+          or type(slot.quantityRequired)~="number" or slot.quantityRequired<1 then
+          valid=false
+          break
+        end
+        inputs[#inputs+1]={options[1].itemID,slot.quantityRequired}
+      end
+    end
+    if not valid then
+      result.incomplete=result.incomplete+1
+    else
+      local entry=known[id]
+      local observed=ingredientKey(inputs)
+      local status="matched"
+      if not entry then
+        status="unlisted"
+      elseif entry.item~=sch.outputItemID or ingredientKey({unpack(entry.recipe,2)})~=observed
+        or (sch.quantityMin and entry.yield and sch.quantityMin~=entry.yield) then
+        status="changed"
+      end
+      result.checked=result.checked+1
+      if status~="matched" then
+        local recipe=call(api.GetRecipeInfo,id)
+        result[status]=result[status]+1
+        result.recipes[id]={name=recipe and recipe.name,item=sch.outputItemID,
+          inputs=inputs,min=sch.quantityMin,max=sch.quantityMax,status=status}
+      end
+    end
+  end
+  if result.checked>0 then
+    local cache=recipeCache(true)
+    cache[profession]=cache[profession] or {learned={}}
+    cache[profession].audit=result
+  end
+  return result
+end

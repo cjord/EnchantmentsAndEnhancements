@@ -114,7 +114,7 @@ function ns.createShoppingWindow(parent,ui,db,refresh)
     recipePage=math.min(lastRecipe,math.max(1,recipePage))
     materialPage=math.min(lastMaterial,math.max(1,materialPage))
     for i,row in ipairs(recipes) do
-      local entry=i<=recipeSize and saved[recipePage-1+i]
+      local entry=i<=recipeSize and saved[recipePage-1+i] or nil
       row:SetShown(entry~=nil)
       if entry then
         row.key=entry.key
@@ -123,7 +123,7 @@ function ns.createShoppingWindow(parent,ui,db,refresh)
       end
     end
     for i,row in ipairs(materials) do
-      local material=i<=materialSize and combined[materialPage-1+i]
+      local material=i<=materialSize and combined[materialPage-1+i] or nil
       row:SetShown(material~=nil)
       if material then
         row.hit.material=material

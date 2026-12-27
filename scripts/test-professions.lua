@@ -48,4 +48,20 @@ rank=80
 assert(ns.recipeOwnership(333,20012)=="Recipe knowledge unknown")
 EEPreferences={}
 assert(ns.recipeOwnership(333,20013)=="Recipe knowledge unknown")
+id=185
+recipes={[1]=true,[2]=true,[3]=false,[4]=true}
+ns.consumables={{profession=185,item=101,recipe={1,{30,2},{20,1}},yield=1},
+  {profession=185,item=102,recipe={2,{20,1}},yield=1}}
+api.GetRecipeSchematic=function(spell)
+  if spell==4 then error("uncached") end
+  return {outputItemID=100+spell,quantityMin=1,reagentSlotSchematics={
+    {reagents={{itemID=20}},quantityRequired=1},{reagents={{itemID=30}},quantityRequired=2}}}
+end
+local report=assert(ns.auditRecipes(api))
+assert(report.checked==3 and report.changed==1 and report.unlisted==1 and report.incomplete==1)
+assert(report.recipes[2].status=="changed" and report.recipes[3].item==103)
+assert(EEPreferences.recipeKnowledge.professions[185].audit==report)
+assert(#ns.consumables[2].recipe==2)
+linked=true
+assert(not ns.auditRecipes(api))
 print("Profession knowledge checks passed")

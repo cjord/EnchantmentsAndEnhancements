@@ -82,7 +82,14 @@ for _,entry in ipairs(ns.consumables) do
   end
   if entry.xp then foodRows[#foodRows+1]={entry=entry,quote={}} end
 end
-assert(potions==16 and #foodRows==16)
+assert(potions==73 and #foodRows==108)
+assert(catalog["Goldthorn Tea"].yield==4)
+assert(catalog["Seasoned Wolf Kabob"].yield==3)
+assert(ns.foodBonus(catalog["Grilled Squid"])=="+1% Critical Strike")
+assert(ns.consumableEligibility(catalog["Rage Potion"],60,nil,"Mage")=="Locked")
+assert(ns.consumableGroup(catalog["Frenzy Potion"])=="Offense")
+assert(ns.consumableGroup(catalog["Swiftness Potion"])=="Utility")
+assert(ns.consumableGroup(catalog["Major Mender's Potion"])=="Healing")
 for _,reverse in ipairs({false,true}) do
   for _,key in ipairs({"name","bonus","level"}) do
     ns.sortConsumables(foodRows,key,"Protection","Paladin",reverse)
