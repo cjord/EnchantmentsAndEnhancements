@@ -406,6 +406,7 @@ local special={
   ["SAF-T Ultra Precision Scope"]="A",["Sniper Scope"]="A",["Standard Scope"]="B",["Crude Scope"]="C",
 }
 local situational={
+  Absorption={tank="B",melee="C"},
   Crusader={melee="A",tank="B"},["Fiery Weapon"]={melee="B",tank="C"},
   Recovery={tank="A",melee="C"},Revelation={caster="A",healer="B"},
   Insight={healer="A",caster="B"},Dodge={tank="A",melee="C"},

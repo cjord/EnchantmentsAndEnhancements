@@ -66,6 +66,23 @@ assert(blocked=="Requires level 60")
 assert(ns.alternativeRank("Head","Constitution","Paladin","Protection")=="A")
 assert(ns.alternativeRank("Ranged","Sniper Scope","Mage","Frost")=="D")
 assert(ns.alternativeRank("Ranged","Sniper Scope","Hunter","Survival")=="A")
+local vendors,hyjal,seenSpells=0,0,{}
+for _,entry in pairs(known) do
+  local source=ns.recipeSource(entry)
+  if source:find("Beneris") then
+    local _,spell=ns.recipeProfession(entry)
+    if not seenSpells[spell] then vendors=vendors+1 end
+    seenSpells[spell]=true
+    assert(source:find("Merchant's Favor") and source:find("Alynsia"))
+  elseif source:find("Dust to Dust") then
+    hyjal=hyjal+1
+    assert(source:find("Aisarra Nightmeadow") and source:find("Choose one"))
+  end
+end
+assert(vendors==22 and hyjal==4,vendors.." vendor entries, "..hyjal.." Hyjal entries")
+assert(ns.effectName("Chest",8220)=="Absorption")
+assert(ns.recipeSource(known["Feet / Speed"]):find("180 Merchant's Favor"))
+assert(ns.recipeSearchText(known["Wrists / Greater Spellpower"]):find("240 Merchant's Favor, Honored"))
 local reviewed=0
 for _,guide in ipairs(ns.classGuides) do
   local key=guide.class..":"..guide.spec
@@ -92,6 +109,7 @@ _,blocked=ns.applicationRequirements(crude,5,nil,nil)
 assert(not blocked)
 assert(ns.effectName("Ranged",30)=="Crude Scope" and ns.effectName("Ranged",32)=="Standard Scope")
 -- Same permanent effect and item ID as the level-57 Paladin sample.
+function UnitLevel() return 57 end
 worn[17]="|Hitem:279831:463:::::::57:1486::11:::::::|h[Fatebound Buckler]|h"
 local shield=ns.gearSnapshot("Paladin","Protection").Shield
 assert(shield.name=="Mithril Shield Spike" and shield.tier=="C")

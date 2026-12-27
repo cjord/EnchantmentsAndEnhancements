@@ -1,15 +1,20 @@
 local addon, ns = ...
+-- Source evidence and thresholds are recorded in docs/RecipeResearch.md.
+local function supply(price,standing)
+  return "Beneris (Barrens) / Alynsia (Redridge), "..price.." Merchant's Favor"..(standing and ", "..standing or "")
+end
+local hyjal="Dust to Dust (60), Aisarra Nightmeadow in Mount Hyjal. Choose one of four."
 -- Provisional glove spell IDs and consumed item quantities. Tools excluded.
 local recipes = {
-  ["Superior Strength"]={1248640,{20725,4},{16203,8},{7076,2},effect=2563,output=273623,skill=300,stats={Strength=15},source="Formula from supply faction vendors"},
+  ["Superior Strength"]={1248640,{20725,4},{16203,8},{7076,2},effect=2563,output=273623,skill=300,stats={Strength=15},source=supply(240,"Honored")},
   ["Superior Agility"]={25080,{20725,3},{14344,8},{7082,4},effect=2564,output=273583,skill=300,stats={Agility=15},source="Ahn'Qiraj raid formula. Check phase availability."},
   ["Greater Strength"]={20013,{16203,4},{16204,4},effect=8207,output=273550,skill=295,stats={Strength=10},source="Formula drops from Spirestone Mystics in Blackrock Spire"},
   ["Greater Agility"]={20012,{16202,2},{16204,2},effect=8206,output=273549,skill=270,stats={Agility=10},source="Formula drops in Azshara"},
   Agility={13815,{11137,1},effect=1887,skill=210,stats={Agility=7},source="Enchanting trainer"},
   Strength={13887,{11174,1},{11137,2},effect=927,skill=225,stats={Strength=7},source="Enchanting trainer"},
   ["Healing Power"]={25079,{20725,3},{14344,8},{12811,1},effect=2617,output=273582,skill=300,stats={Healing=35,["Spell Damage"]=12},source="Ahn'Qiraj raid formula (Classic source, Forever drops unconfirmed)"},
-  ["Arcane Power"]={1213626,{20725,2},{14344,5},{12753,1,"Gather in Scholomance"},effect=7647,skill=300,stats={["Arcane Damage"]=20},source="Formula from a supply faction vendor"},
-  ["Natural Power"]={1248645,{20725,2},{14344,5},{248822,4},effect=8213,skill=300,stats={["Nature Damage"]=20},source="Supply faction vendor at Honored (240 Merchant's Favor)"},
+  ["Arcane Power"]={1213626,{20725,2},{14344,5},{12753,1,"Gather in Scholomance"},effect=7647,skill=300,stats={["Arcane Damage"]=20},source=supply(240,"Honored")},
+  ["Natural Power"]={1248645,{20725,2},{14344,5},{248822,4},effect=8213,skill=300,stats={["Nature Damage"]=20},source=supply(240,"Honored")},
   ["Advanced Skinning"]={1248528,{11176,2},{15407,1},effect=8210,skill=250,stats={Skinning=10},source="Formula from Spitelash Myrmidons in Azshara"},
   ["Advanced Mining"]={13841,{11137,2},{6037,1},effect=906,skill=215,stats={Mining=5},source="Formula: Enchant Gloves - Advanced Mining"},
   ["Advanced Herbalism"]={13868,{11137,2},{8838,1},effect=909,skill=225,stats={Herbalism=5},source="Formula drops in Swamp of Sorrows"},
@@ -42,7 +47,7 @@ end
 local catalog={
   Gloves=recipes,
   Back={
-    Agility={1219587,{16203,3},{16204,9},{7078,1},effect=7667,skill=300,stats={Agility=5},source="Formula from supply faction vendors"},
+    Agility={1219587,{16203,3},{16204,9},{7078,1},effect=7667,skill=300,stats={Agility=5},source=supply(240,"Honored")},
     ["Lesser Agility"]={13882,{11174,1},effect=849,skill=225,stats={Agility=3},source="Formula: Enchant Cloak - Lesser Agility"},
     ["Minor Protection"]={7771,{10940,2},effect=783,skill=70,stats={Armor=10},source="Enchanting trainer"},
   },
@@ -68,20 +73,20 @@ local catalog={
 }
 -- Additional Forever formulas, organized by the equipment slot they affect.
 catalog["Neck"]=catalog["Neck"] or {}
-catalog["Neck"]["Agility"]={1249059,{11175,2},{11178,2},{11176,6},{249410,4},{249430,2},effect=904,skill=210,stats={["Agility"]=5},source="Supply faction vendor (120 Merchant's Favor)"}
-catalog["Neck"]["Strength"]={1249019,{11175,4},{11178,2},{11176,10},{249410,4},{249425,4},effect=856,skill=210,stats={["Strength"]=5},source="Supply faction vendor (120 Merchant's Favor)"}
-catalog["Neck"]["Healing Power"]={1249058,{11175,3},{11178,2},{11176,4},{249391,4},{249424,4},effect=8219,skill=210,stats={["Healing"]=11,["Spell Damage"]=4},source="Supply faction vendor (120 Merchant's Favor)"}
-catalog["Neck"]["Spell Power"]={1249057,{11175,5},{11178,2},{11176,8},{249409,2},{249430,2},effect=8218,skill=210,stats={["Healing"]=6,["Spell Damage"]=6},source="Supply faction vendor (120 Merchant's Favor)"}
-catalog["Neck"]["Deflection"]={1249060,{11175,8},{11178,2},{11176,2},{249409,2},{249430,2},effect=925,skill=210,output=273634,stats={["Defense"]=5},source="Supply faction vendor (120 Merchant's Favor)"}
+catalog["Neck"]["Agility"]={1249059,{11175,2},{11178,2},{11176,6},{249410,4},{249430,2},effect=904,skill=210,stats={["Agility"]=5},source=supply(120,"Friendly")}
+catalog["Neck"]["Strength"]={1249019,{11175,4},{11178,2},{11176,10},{249410,4},{249425,4},effect=856,skill=210,stats={["Strength"]=5},source=supply(120,"Friendly")}
+catalog["Neck"]["Healing Power"]={1249058,{11175,3},{11178,2},{11176,4},{249391,4},{249424,4},effect=8219,skill=210,stats={["Healing"]=11,["Spell Damage"]=4},source=supply(120,"Friendly")}
+catalog["Neck"]["Spell Power"]={1249057,{11175,5},{11178,2},{11176,8},{249409,2},{249430,2},effect=8218,skill=210,stats={["Healing"]=6,["Spell Damage"]=6},source=supply(120,"Friendly")}
+catalog["Neck"]["Deflection"]={1249060,{11175,8},{11178,2},{11176,2},{249409,2},{249430,2},effect=925,skill=210,output=273634,stats={["Defense"]=5},source=supply(120,"Friendly")}
 
 catalog["Wrists"]=catalog["Wrists"] or {}
 catalog["Wrists"]["Superior Agility"]={1248599,{16204,3},{16203,3},{14344,1},effect=7656,skill=295,stats={["Agility"]=9},source="Formula drops from Thuzadin Acolytes in Stratholme"}
 catalog["Wrists"]["Greater Agility"]={1248500,{11176,3},{11174,1},effect=1887,skill=240,output=273616,stats={["Agility"]=7},source="Formula: Enchant Bracer - Greater Agility"}
 catalog["Wrists"]["Superior Stamina"]={20011,{16204,15},effect=1886,skill=300,output=273548,stats={["Stamina"]=9},source="High-level world drop formula"}
-catalog["Wrists"]["Superior Intellect"]={1248661,{16203,10},effect=1901,skill=300,stats={["Intellect"]=9},source="Formula: Enchant Bracer - Superior Intellect"}
+catalog["Wrists"]["Superior Intellect"]={1248661,{16203,10},effect=1901,skill=300,stats={["Intellect"]=9},source=supply(240,"Honored")}
 catalog["Wrists"]["Healing Power"]={23802,{14344,2},{16204,20},{16203,4},{12803,6},effect=2566,skill=300,output=273575,stats={["Healing"]=24,["Spell Damage"]=8},source="Argent Dawn quartermasters at Revered"}
 catalog["Wrists"]["Lesser Healing Power"]={1248498,{11134,2},effect=8209,skill=205,output=273615,stats={["Healing"]=16,["Spell Damage"]=6},source="Formula: Enchant Bracer - Lesser Healing Power"}
-catalog["Wrists"]["Greater Spellpower"]={1220624,{16203,3},{16204,9},{12808,12},{8831,2},effect=7665,skill=300,stats={["Healing"]=16,["Spell Damage"]=16},source="Formula from supply faction vendors"}
+catalog["Wrists"]["Greater Spellpower"]={1220624,{16203,3},{16204,9},{12808,12},{8831,2},effect=7665,skill=300,stats={["Healing"]=16,["Spell Damage"]=16},source=supply(240,"Honored")}
 
 catalog["Back"]=catalog["Back"] or {}
 catalog["Back"]["Superior Defense"]={20015,{16204,8},effect=1889,skill=285,stats={["Armor"]=70},source="Lorelae Wintersong in Moonglade"}
@@ -95,34 +100,34 @@ catalog["Chest"]["Major Intellect"]={20028,{16203,3},{14343,1},effect=1893,skill
 
 catalog["Feet"]=catalog["Feet"] or {}
 catalog["Feet"]["Greater Stamina"]={20020,{11176,6},effect=929,skill=260,stats={["Stamina"]=7},source="High-level world drop formula"}
-catalog["Feet"]["Speed"]={1328948,{11178,2},{11176,8},{11175,2},{12361,1},effect=8737,skill=280,bonus="+8% Movement Speed",source="Formula from supply faction vendors"}
-catalog["Feet"]["Spirit"]={20024,{16203,2},{16202,1},effect=851,skill=275,stats={["Spirit"]=5},source="Formula: Enchant Boots - Spirit (drop location unconfirmed)"}
+catalog["Feet"]["Speed"]={1328948,{11178,2},{11176,8},{11175,2},{12361,1},effect=8737,skill=280,bonus="+8% Movement Speed",source=supply(180,"Honored")}
+catalog["Feet"]["Spirit"]={20024,{16203,2},{16202,1},effect=851,skill=275,stats={["Spirit"]=5},source="World drop or fishing in Deadwind Pass (Classic data, verify on Forever)"}
 
 catalog["Off hand"]=catalog["Off hand"] or {}
-catalog["Off hand"]["Wisdom"]={1219579,{14344,6},{16204,18},{7082,1},{7080,1},effect=7661,skill=300,stats={["Intellect"]=6,["Spirit"]=5},source="Supply faction vendor at Honored (240 Merchant's Favor)"}
-catalog["Off hand"]["Excellent Spirit"]={1219578,{20725,2},{16204,18},{7080,2},effect=7660,skill=300,stats={["Spirit"]=12},source="Formula: Enchant Off-Hand - Excellent Spirit (location unconfirmed)"}
+catalog["Off hand"]["Wisdom"]={1219579,{14344,6},{16204,18},{7082,1},{7080,1},effect=7661,skill=300,stats={["Intellect"]=6,["Spirit"]=5},source=supply(240,"Honored")}
+catalog["Off hand"]["Excellent Spirit"]={1219578,{20725,2},{16204,18},{7080,2},effect=7660,skill=300,stats={["Spirit"]=12},source=hyjal}
 
 catalog["Main hand"]=catalog["Main hand"] or {}
 catalog["Main hand"]["Healing Power"]={22750,{14344,4},{16203,8},{12803,6},{7080,6},{12811,1},effect=2505,skill=300,stats={["Healing"]=55,["Spell Damage"]=19},source="Formula drops in Molten Core"}
 catalog["Main hand"]["Spell Power"]={22749,{14344,4},{16203,12},{7078,4},{7080,4},{7082,4},{13926,2},effect=2504,skill=300,stats={["Spell Damage"]=30},source="Formula drops in Molten Core"}
-catalog["Main hand"]["Insight"]={1248757,{10940,10},{11084,4},{11082,4},{249391,4},{249399,4},effect=8216,skill=140,bonus="Spellcast proc: +100% Spirit for 10 sec",source="Supply faction vendor (45 Merchant's Favor)"}
-catalog["Main hand"]["Revelation"]={1248805,{11083,8},{11084,6},{11082,2},{249409,2},{249410,4},effect=8217,skill=140,bonus="Non-periodic spells that fail to crit can grant a critical strike bonus to the next spell",source="Supply faction vendor (45 Merchant's Favor)"}
+catalog["Main hand"]["Insight"]={1248757,{10940,10},{11084,4},{11082,4},{249391,4},{249399,4},effect=8216,skill=140,bonus="Spellcast proc: +100% Spirit for 10 sec",source=supply(45)}
+catalog["Main hand"]["Revelation"]={1248805,{11083,8},{11084,6},{11082,2},{249409,2},{249410,4},effect=8217,skill=140,bonus="Non-periodic spells that fail to crit can grant a critical strike bonus to the next spell",source=supply(45)}
 
 catalog["Two-hand"]=catalog["Two-hand"] or {}
 catalog["Two-hand"]["Agility"]={27837,{14344,10},{16203,6},{16204,14},{7082,4},effect=2646,skill=290,stats={["Agility"]=25},source="Meilosh at Timbermaw Hold"}
-catalog["Two-hand"]["Mighty Healing Power"]={1248636,{248819,4},{16203,6},{249726,4},{249274,4},{20725,4},{248820,4},effect=8212,skill=300,stats={["Healing"]=100,["Spell Damage"]=34},source="Formula from supply faction vendors"}
-catalog["Two-hand"]["Mighty Spell Power"]={1248607,{248819,2},{16203,6},{7076,4},{12808,4},{20725,2},{248820,2},effect=8211,skill=300,stats={["Healing"]=55,["Spell Damage"]=55},source="Formula from supply faction vendors"}
+catalog["Two-hand"]["Mighty Healing Power"]={1248636,{248819,4},{16203,6},{249726,4},{249274,4},{20725,4},{248820,4},effect=8212,skill=300,stats={["Healing"]=100,["Spell Damage"]=34},source=supply(240,"Honored")}
+catalog["Two-hand"]["Mighty Spell Power"]={1248607,{248819,2},{16203,6},{7076,4},{12808,4},{20725,2},{248820,2},effect=8211,skill=300,stats={["Healing"]=55,["Spell Damage"]=55},source=supply(240,"Honored")}
 
 catalog.Wrists["Superior Deflection"]={1248665,{14344,3},effect=8214,skill=300,
-  stats={Defense=9},source="Formula from supply faction vendors"}
+  stats={Defense=9},source=supply(240,"Honored")}
 catalog["Main hand"].Recovery={1248760,{11083,6},{11084,4},{11082,6},{249391,4},{2775,4},effect=8721,skill=140,
-  output=273628,bonus="Parried or dodged attacks can restore 5% maximum health, 10 sec cooldown",source="Supply faction vendor (45 Merchant's Favor)"}
+  output=273628,bonus="Parried or dodged attacks can restore 5% maximum health, 10 sec cooldown",source=supply(45)}
 catalog["Main hand"].Crusader={20034,{14344,4},{12811,2},effect=1900,skill=300,output=273566,
   bonus="Melee proc: heals for 75-125 and grants +100 Strength for 15 sec",source="Formula drops from Scarlet Spellbinders in Western Plaguelands"}
 catalog["Main hand"]["Fiery Weapon"]={13898,{11177,2},{7078,1},effect=803,skill=265,
   bonus="Melee proc: 40 Fire damage",source="Formula drops from Pyromancer Loregrain in Blackrock Depths"}
 catalog["Two-hand"].Spellblasting={1219580,{20725,3},{16204,24},{12938,1,"Gather in the Plaguelands"},{8831,6},
-  effect=7662,skill=300,stats={["Spell Damage"]=65,Healing=65},source="Formula from supply faction vendors"}
+  effect=7662,skill=300,stats={["Spell Damage"]=65,Healing=65},source=supply(240,"Honored")}
 
 -- Libram turn-ins have their own fee and nonmarket components.
 local function arcanum(spell,effect,item,name,stats,bonus,source,reagents,fee)
@@ -181,13 +186,15 @@ local kits={
 recipes["Minor Haste"]={13948,{11178,1},{8153,1},effect=931,skill=250,bonus="+1% attack and casting speed",
   source="Artisan Enchanting trainer"}
 recipes["Holy Power"]={1213622,{20725,2},{14344,5},{13180,2,"Gather in Stratholme"},{12735,1},effect=7646,skill=300,
-  stats={["Holy Damage"]=20},source="Alynsia (Redridge) or Beneris (The Barrens), 240 Merchant's Favor"}
+  stats={["Holy Damage"]=20},source=supply(240,"Honored")}
 catalog["Off hand"]["Superior Intellect"]={1219577,{20725,2},{16204,18},{7082,2},effect=7659,output=273598,skill=300,
-  stats={Intellect=9},source="Formula: Enchant Off-Hand - Superior Intellect (location unconfirmed)"}
+  stats={Intellect=9},source=hyjal}
+catalog.Chest.Absorption={1249071,{11176,10},{11175,4},{11178,2},effect=8220,skill=220,
+  bonus="25% chance on hit to absorb 50 damage, 5 sec cooldown",source=supply(120,"Friendly")}
 catalog.Shield={
-  ["Excellent Stamina"]={1219581,{14344,6},{16204,18},{7076,2},effect=7663,output=273602,skill=300,stats={Stamina=12},source="Formula: Enchant Shield - Excellent Stamina (location unconfirmed)"},
+  ["Excellent Stamina"]={1219581,{14344,6},{16204,18},{7076,2},effect=7663,output=273602,skill=300,stats={Stamina=12},source=hyjal},
   ["Greater Stamina"]={20017,{11176,6},effect=1886,output=273554,skill=265,stats={Stamina=9},source="Mythrin'dir (Darnassus) or Daniel Bartlett (Undercity), limited stock"},
-  ["Critical Strike"]={1220623,{14344,5},{16204,15},{12938,1,"Gather in the Plaguelands"},effect=7664,output=273605,skill=300,bonus="+1% critical strike chance",source="Formula: Enchant Shield - Critical Strike (location unconfirmed)"},
+  ["Critical Strike"]={1220623,{14344,5},{16204,15},{12938,1,"Gather in the Plaguelands"},effect=7664,output=273605,skill=300,bonus="+1% critical strike chance",source=hyjal},
   ["Minor Stamina"]={13378,{10998,1},{10940,1},effect=66,skill=105,stats={Stamina=3},source="Enchanting trainer"},
   ["Lesser Protection"]={13464,{10940,1},{10978,1},effect=848,skill=115,stats={Armor=30},source="World-drop formula"},
   ["Lesser Spirit"]={13485,{10998,1},{10940,2},effect=255,skill=130,stats={Spirit=3},source="Enchanting trainer"},
