@@ -66,6 +66,23 @@ assert(blocked=="Requires level 60")
 assert(ns.alternativeRank("Head","Constitution","Paladin","Protection")=="A")
 assert(ns.alternativeRank("Ranged","Sniper Scope","Mage","Frost")=="D")
 assert(ns.alternativeRank("Ranged","Sniper Scope","Hunter","Survival")=="A")
+local reviewed=0
+for _,guide in ipairs(ns.classGuides) do
+  local key=guide.class..":"..guide.spec
+  local options=assert(ns.reviewedOptions[key],key)
+  for entry in pairs(options) do
+    local slot,name=entry:match("^([^/]+)/(.+)$")
+    assert(known[slot.." / "..name],entry)
+    local rank,source=ns.alternativeRank(slot,name,guide.class,guide.spec)
+    assert(rank=="A" and source=="Method PvE option",key.." "..entry)
+    reviewed=reviewed+1
+  end
+end
+print(reviewed.." reviewed profile options checked")
+assert(ns.equipped("Shield","item:123:863:0","Paladin","Protection",57)=="A")
+assert(ns.equipped("Shield","item:123:7664:0","Paladin","Holy",57)=="A")
+assert(ns.equipped("Shield","item:123:7664:0","Paladin","Protection",57)=="B")
+assert(ns.equipped("Off-hand weapon","item:123:2564:0","Rogue","Combat",57)=="A")
 local crude=assert(known["Ranged / Crude Scope"])
 local _,crudeSpell,crudeSkill=ns.recipeProfession(crude)
 assert(crudeSpell==3977 and crudeSkill==90 and ns.enhancementLink(crude)=="item:4405")

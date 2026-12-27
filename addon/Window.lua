@@ -612,10 +612,12 @@ local function build()
     end
     for _,row in ipairs(rows) do
       if row[4]=="-" then
-        row[4]=ns.alternativeRank(row[3],row[5],db.class,db.spec)
+        local rank,evidence=ns.alternativeRank(row[3],row[5],db.class,db.spec)
+        row[4]=rank
         row[1],row[2],row[9]=db.spec,"Any",db.class
-        row[6]="Provisional alternative based on role, effect and rank."
-        row[7],row[8]="Role estimate","docs/ClassGuides.md"
+        row[6]=evidence and "Level 60 PvE guide option. A is an estimated tier. Check eligibility."
+          or "Provisional alternative based on role, effect and rank."
+        row[7],row[8]=evidence or "Role estimate",evidence and "docs/Alternatives.md" or "docs/ClassGuides.md"
       end
     end
     local costs,tips,reagentLists,ages={},{},{},{}

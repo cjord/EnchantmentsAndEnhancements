@@ -418,9 +418,106 @@ local weakRanks={Inferior=3,Minor=2,Lesser=1,Light=3,Medium=2,Heavy=1,Thick=1}
 local grades={"A","B","C","D"}
 local gradeIndex={A=1,B=2,C=3,D=4}
 
+-- Reviewed PvE options from docs/Alternatives.md. Explicit tier rows still win.
+ns.reviewedOptions={}
+local function options(class,specs,entries)
+  local indexed={}
+  for _,entry in ipairs(entries) do indexed[entry]=true end
+  for _,spec in ipairs(specs) do ns.reviewedOptions[class..":"..spec]=indexed end
+end
+options("Warrior",{"Arms","Fury"},{
+  "Neck/Agility","Feet/Minor Speed","Head/Voracity (Strength)",
+})
+options("Warrior",{"Protection"},{
+  "Head/Constitution","Legs/Constitution","Main hand/Crusader",
+  "Gloves/Superior Agility","Neck/Agility","Feet/Speed",
+})
+options("Paladin",{"Protection"},{
+  "Head/Constitution","Head/Rapidity","Neck/Spell Power",
+  "Chest/Wild Leather","Chest/Greater Stats","Wrists/Superior Deflection",
+  "Wrists/Greater Spellpower","Wrists/Superior Stamina","Gloves/Wild Leather",
+  "Gloves/Holy Power","Legs/Wild Leather","Legs/Rapidity",
+  "Feet/Wild Leather","Feet/Greater Agility","Main hand/Crusader",
+  "Main hand/Fiery Weapon","Shield/Lesser Block","Shield/Excellent Stamina",
+})
+options("Paladin",{"Holy"},{
+  "Shield/Critical Strike","Feet/Mystic Rugged","Chest/Major Intellect",
+  "Main hand/Healing Power",
+})
+options("Paladin",{"Retribution"},{
+  "Two-hand/Spellblasting","Two-hand/Crusader","Feet/Greater Agility",
+})
+options("Hunter",{"Beast Mastery","Marksmanship"},{
+  "Back/Subtlety","Wrists/Greater Agility","Gloves/Agility",
+  "Feet/Minor Speed","Feet/Greater Agility","Off-hand weapon/Agility",
+})
+options("Hunter",{"Survival"},{
+  "Head/Rapidity","Main hand/Crusader","Off-hand weapon/Agility",
+})
+options("Rogue",{"Assassination","Combat","Subtlety"},{
+  "Off-hand weapon/Agility","Main hand/Crusader","Feet/Minor Speed",
+  "Neck/Agility",
+})
+options("Priest",{"Holy"},{
+  "Feet/Speed","Feet/Spirit","Feet/Mystic Rugged",
+  "Legs/Arcanum of Focus",
+})
+options("Priest",{"Discipline"},{
+  "Main hand/Insight","Off hand/Excellent Spirit","Off hand/Superior Intellect",
+  "Neck/Spell Power",
+})
+options("Priest",{"Shadow"},{
+  "Back/Subtlety","Back/Greater Resistance","Chest/Greater Stats",
+  "Gloves/Mystic Rugged","Legs/Mystic Rugged",
+})
+options("Shaman",{"Elemental"},{
+  "Main hand/Revelation","Gloves/Natural Power","Back/Subtlety",
+  "Chest/Mystic Rugged",
+})
+options("Shaman",{"Enhancement"},{
+  "Gloves/Minor Haste","Gloves/Superior Strength","Back/Subtlety",
+  "Head/Arcanum of Focus","Legs/Forceful Rugged","Feet/Forceful Rugged",
+})
+options("Shaman",{"Restoration"},{
+  "Back/Subtlety","Chest/Mystic Rugged","Feet/Mystic Rugged",
+  "Two-hand/Mighty Healing Power",
+})
+options("Mage",{"Arcane","Fire","Frost"},{
+  "Back/Superior Defense","Main hand/Revelation","Off hand/Wisdom",
+  "Two-hand/Spellblasting",
+})
+options("Warlock",{"Affliction","Destruction"},{
+  "Back/Greater Resistance","Chest/Greater Stats","Wrists/Superior Intellect",
+  "Legs/Mystic Thick","Feet/Greater Stamina","Feet/Minor Speed",
+  "Main hand/Spell Power",
+})
+options("Warlock",{"Demonology"},{
+  "Legs/Mystic Thick","Feet/Greater Stamina","Feet/Minor Speed",
+})
+options("Druid",{"Cat"},{
+  "Wrists/Greater Agility","Chest/Forceful Rugged","Two-hand/Crusader",
+  "Back/Lesser Agility",
+})
+options("Druid",{"Bear"},{
+  "Back/Dodge","Back/Agility","Chest/Wild Leather",
+  "Gloves/Wild Leather","Legs/Wild Leather","Feet/Wild Leather",
+  "Feet/Speed",
+})
+options("Druid",{"Restoration"},{
+  "Back/Subtlety","Chest/Major Intellect","Wrists/Superior Intellect",
+  "Gloves/Minor Haste","Feet/Spirit","Feet/Greater Stamina",
+  "Two-hand/Mighty Healing Power",
+})
+options("Druid",{"Balance"},{
+  "Back/Greater Resistance","Back/Subtlety","Chest/Greater Stats",
+  "Legs/Mystic Rugged","Feet/Speed",
+})
+
 function ns.alternativeRank(slot,name,class,spec)
   local role=ns.profileRole and ns.profileRole(class,spec)
   if not role then return "-" end
+  local reviewed=ns.reviewedOptions[class..":"..spec]
+  if reviewed and reviewed[slot.."/"..name] then return "A","Method PvE option" end
   local stats=ns.enhancementStats(slot,name)
   if stats and (stats.Mining or stats.Herbalism or stats.Skinning or stats.Fishing) then return "Utility" end
   if slot=="Ranged" and class~="Hunter" then

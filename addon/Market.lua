@@ -227,7 +227,7 @@ local weaponRecipes=catalog["Main hand"]
 weaponRecipes["Minor Striking"]={7788,{10940,1},{10938,1},{10978,1},effect=250,skill=90,stats={["Weapon Damage"]=1},source="Enchanting trainer"}
 weaponRecipes.Striking={13693,{11135,1},{11139,1},effect=943,skill=195,stats={["Weapon Damage"]=3},source="Enchanting trainer"}
 weaponRecipes["Greater Striking"]={13943,{11178,1},{11175,1},effect=805,skill=245,stats={["Weapon Damage"]=4},source="Enchanting trainer"}
-catalog["Off-hand weapon"]={}
+catalog["Off-hand weapon"]={Agility=weaponRecipes.Agility}
 for _,name in ipairs({"Minor Striking","Striking","Greater Striking"}) do
   catalog["Off-hand weapon"][name]=weaponRecipes[name]
   catalog["Two-hand"][name]=weaponRecipes[name]
