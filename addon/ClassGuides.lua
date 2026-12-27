@@ -411,7 +411,8 @@ local situational={
   Insight={healer="A",caster="B"},Dodge={tank="A",melee="C"},
   Subtlety={caster="B",healer="B",melee="B",hunter="B"},
   ["Critical Strike"]={tank="B",caster="A",healer="B"},
-  ["Thorium Shield Spike"]={tank="B"},
+  ["Lesser Block"]={tank="A"},
+  ["Iron Shield Spike"]={tank="D"},["Mithril Shield Spike"]={tank="C"},["Thorium Shield Spike"]={tank="B"},
 }
 local weakRanks={Inferior=3,Minor=2,Lesser=1,Light=3,Medium=2,Heavy=1,Thick=1}
 local grades={"A","B","C","D"}

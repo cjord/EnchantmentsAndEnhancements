@@ -188,7 +188,16 @@ catalog.Shield={
   ["Excellent Stamina"]={1219581,{14344,6},{16204,18},{7076,2},effect=7663,output=273602,skill=300,stats={Stamina=12},source="Formula: Enchant Shield - Excellent Stamina (location unconfirmed)"},
   ["Greater Stamina"]={20017,{11176,6},effect=1886,output=273554,skill=265,stats={Stamina=9},source="Mythrin'dir (Darnassus) or Daniel Bartlett (Undercity), limited stock"},
   ["Critical Strike"]={1220623,{14344,5},{16204,15},{12938,1,"Gather in the Plaguelands"},effect=7664,output=273605,skill=300,bonus="+1% critical strike chance",source="Formula: Enchant Shield - Critical Strike (location unconfirmed)"},
-    ["Thorium Shield Spike"]={16651,{12359,4},{12644,4},{7076,2},item=12645,effect=1704,profession=164,skill=275,display="Thorium Shield Spike",bonus="Deals 20-30 damage on block",source="World-drop plans, including Blackrock Spire trash. Applying the spike requires Blacksmithing 250."},
+  ["Minor Stamina"]={13378,{10998,1},{10940,1},effect=66,skill=105,stats={Stamina=3},source="Enchanting trainer"},
+  ["Lesser Protection"]={13464,{10940,1},{10978,1},effect=848,skill=115,stats={Armor=30},source="World-drop formula"},
+  ["Lesser Spirit"]={13485,{10998,1},{10940,2},effect=255,skill=130,stats={Spirit=3},source="Enchanting trainer"},
+  Spirit={13659,{11134,1},{11137,1},effect=851,skill=180,stats={Spirit=5},source="Enchanting trainer"},
+  ["Lesser Block"]={13689,{11135,1},{11137,1},{11139,1},effect=863,skill=195,bonus="+2% Block Chance",source="World-drop formula"},
+  ["Greater Spirit"]={13905,{11174,2},{11176,1},effect=907,skill=230,stats={Spirit=7},source="Enchanting trainer"},
+  ["Superior Spirit"]={20016,{16203,2},{16204,4},effect=1890,skill=280,stats={Spirit=9},source="Scarlet Warder in Eastern Plaguelands"},
+  ["Iron Shield Spike"]={7221,{3575,6},{3478,4},item=6042,effect=43,profession=164,skill=125,applySkill=150,texture=1,display="Iron Shield Spike",bonus="Deals 8-12 damage on block",source="Plans from drops or fishing"},
+  ["Mithril Shield Spike"]={9939,{3860,4},{6037,2},{7966,4},item=7967,effect=463,profession=164,skill=215,applySkill=215,texture=2,display="Mithril Shield Spike",bonus="Deals 16-20 damage on block",source="World-drop plans (learn at Blacksmithing 190)"},
+  ["Thorium Shield Spike"]={16651,{12359,4},{12644,4},{7076,2},item=12645,effect=1704,profession=164,skill=275,applySkill=250,display="Thorium Shield Spike",bonus="Deals 20-30 damage on block",source="World-drop plans, including Blackrock Spire trash (learn at 250)"},
 }
 catalog["Main hand"].Agility={23800,{14344,6},{16203,6},{16204,4},{7082,2},effect=2564,output=273573,skill=290,
   stats={Agility=15},source="Meilosh at Timbermaw Hold"}
@@ -253,7 +262,10 @@ function ns.applicationRequirements(row,level,targetLevel,target)
   local recipe=lookup(row)
   if not recipe then return end
   local requirements={}
-  if recipe.useLevel then requirements[1]="Use at level "..recipe.useLevel end
+  if recipe.applySkill then
+    requirements[#requirements+1]="Apply: "..ns.professionNames[recipe.profession].." "..recipe.applySkill
+  end
+  if recipe.useLevel then requirements[#requirements+1]="Use at level "..recipe.useLevel end
   if recipe.targetLevel and recipe.targetLevel>1 then
     requirements[#requirements+1]="Target item level "..recipe.targetLevel.."+"
   end

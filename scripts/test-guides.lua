@@ -74,6 +74,25 @@ assert(blocked=="Requires level 5")
 _,blocked=ns.applicationRequirements(crude,5,nil,nil)
 assert(not blocked)
 assert(ns.effectName("Ranged",30)=="Crude Scope" and ns.effectName("Ranged",32)=="Standard Scope")
+-- Same permanent effect and item ID as the level-57 Paladin sample.
+worn[17]="|Hitem:279831:463:::::::57:1486::11:::::::|h[Fatebound Buckler]|h"
+local shield=ns.gearSnapshot("Paladin","Protection").Shield
+assert(shield.name=="Mithril Shield Spike" and shield.tier=="C")
+assert(ns.equipped("Off hand",worn[17],"Paladin","Protection",57)=="Unknown")
+for id,name in pairs({[43]="Iron Shield Spike",[463]="Mithril Shield Spike",[66]="Minor Stamina",
+  [848]="Lesser Protection",[255]="Lesser Spirit",[851]="Spirit",[863]="Lesser Block",
+  [907]="Greater Spirit",[1890]="Superior Spirit"}) do
+  assert(ns.effectName("Shield",id)==name,name)
+  local row=assert(known["Shield / "..name])
+  local _,_,materials=ns.quote(row)
+  assert(#materials>0 and ns.enhancementLink(row))
+end
+local mithril=known["Shield / Mithril Shield Spike"]
+local _,_,mats=ns.quote(mithril)
+assert(mats[1].id==3860 and mats[1].qty==4 and mats[2].id==6037 and mats[2].qty==2 and mats[3].id==7966 and mats[3].qty==4)
+assert(ns.enhancementLink(mithril)=="item:7967")
+assert(ns.applicationRequirements(mithril,57)=="Apply: Blacksmithing 215")
+assert(ns.applicationRequirements(known["Shield / Iron Shield Spike"],57)=="Apply: Blacksmithing 150")
 local spike=assert(known["Shield / Thorium Shield Spike"])
 assert(ns.effectName("Shield",1704)==spike[5] and ns.effectText(spike)=="Deals 20-30 damage on block")
 
