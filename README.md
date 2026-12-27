@@ -1,8 +1,10 @@
 # Enchants & Enhancements
 
-**Beta 11** covers 108 XP foods and 73 potions. Options lets you set the height for 2, 3 or 4 full entries and 6, 9 or 12 compact rows. Weapon Buffs has Melee, Casters, Healers and Other sections. Use Any eligibility to see class or level restricted choices. See the [consumable evidence](docs/ForeverConsumables.md) and [enchant audit](docs/ForeverCatalog.md).
+**Beta 12** covers 292 permanent slot choices and 313 consumables. Choose XP Food and use the arrow by Bonus to filter by stat. Click Best now to jump to the top usable food for the selected spec and level. Green Value rows cost less, keep at least 60% of its benefit and return at least 25% more benefit per gold. Buy and Craft compare different costs. See [the scoring rules and source index](docs/Beta12.md).
 
-Open your own Cooking, Alchemy or First Aid window and run /ee audit to compare available recipe data with the catalog. Reports stay in per-character saved variables. Unlisted crafts can include items outside the scope of this addon.
+Under Enchantments, open Filters and check Cheapest per tier for one fully priced choice per slot and tier. Forever Leveling BiS is optional and supplies weights through its API. Auctionator provides cached prices.
+
+Open your own crafting profession window and run /ee audit or enable Auto audit in Options to compare available recipe data with the catalog. Reports stay in per-character saved variables. Unlisted crafts can include items outside the scope of this addon.
 
 
 A WoW Forever reference for comparing equipped enchants, permanent enhancements, recipe costs and consumables. The beta includes provisional level 60 PvE recommendations for 28 profiles across all nine classes.

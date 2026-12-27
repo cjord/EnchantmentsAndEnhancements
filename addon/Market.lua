@@ -89,7 +89,7 @@ catalog["Neck"]["Deflection"]={1249060,{11175,8},{11178,2},{11176,2},{249409,2},
 
 catalog["Wrists"]=catalog["Wrists"] or {}
 catalog["Wrists"]["Superior Agility"]={1248599,{16204,3},{16203,3},{14344,1},effect=7656,skill=295,stats={["Agility"]=9},source="Formula drops from Thuzadin Acolytes in Stratholme"}
-catalog["Wrists"]["Greater Agility"]={1248500,{11176,3},{11174,1},effect=1887,skill=240,output=273616,stats={["Agility"]=7},source="Formula: Enchant Bracer - Greater Agility"}
+catalog["Wrists"]["Greater Agility"]={1248500,{11176,3},{11174,1},effect=1887,skill=240,output=273616,stats={["Agility"]=7},source="Formula drops from Deadwood Gardener"}
 catalog["Wrists"]["Superior Stamina"]={20011,{16204,15},effect=1886,skill=300,output=273548,stats={["Stamina"]=9},source="High-level world drop formula"}
 catalog["Wrists"]["Superior Intellect"]={1248661,{16203,10},effect=1901,skill=300,stats={["Intellect"]=9},source=supply(240,"Honored")}
 catalog["Wrists"]["Healing Power"]={23802,{14344,2},{16204,20},{16203,4},{12803,6},effect=2566,skill=300,output=273575,stats={["Healing"]=24,["Spell Damage"]=8},source="Argent Dawn quartermasters at Revered"}
@@ -114,8 +114,8 @@ catalog["Off hand"]["Wisdom"]={1219579,{14344,6},{16204,18},{7082,1},{7080,1},ef
 catalog["Off hand"]["Excellent Spirit"]={1219578,{20725,2},{16204,18},{7080,2},effect=7660,skill=300,stats={["Spirit"]=12},source=hyjal}
 
 catalog["Main hand"]=catalog["Main hand"] or {}
-catalog["Main hand"]["Healing Power"]={22750,{14344,4},{16203,8},{12803,6},{7080,6},{12811,1},effect=2505,skill=300,stats={["Healing"]=55,["Spell Damage"]=19},source="Formula drops in Molten Core"}
-catalog["Main hand"]["Spell Power"]={22749,{14344,4},{16203,12},{7078,4},{7080,4},{7082,4},{13926,2},effect=2504,skill=300,stats={["Spell Damage"]=30},source="Formula drops in Molten Core"}
+catalog["Main hand"]["Healing Power"]={22750,{14344,4},{16203,8},{12803,6},{7080,6},{12811,1},effect=2505,skill=300,stats={["Healing"]=55,["Spell Damage"]=19},source="Formula listed from Druid of the Claw or Frost Elemental"}
+catalog["Main hand"]["Spell Power"]={22749,{14344,4},{16203,12},{7078,4},{7080,4},{7082,4},{13926,2},effect=2504,skill=300,stats={["Spell Damage"]=30},source="Formula listed from Druid of the Claw or Deepscar Wendigo"}
 catalog["Main hand"]["Insight"]={1248757,{10940,10},{11084,4},{11082,4},{249391,4},{249399,4},effect=8216,skill=140,bonus="Spellcast proc: +100% Spirit for 10 sec",source=supply(45)}
 catalog["Main hand"]["Revelation"]={1248805,{11083,8},{11084,6},{11082,2},{249409,2},{249410,4},effect=8217,skill=140,bonus="Non-periodic spells that fail to crit can grant a critical strike bonus to the next spell",source=supply(45)}
 
@@ -344,10 +344,15 @@ catalog.Ranged["Accurate Scope"]={3979,{4371,1},{1529,1},{3864,1},item=4407,effe
 catalog.Ranged["Deadly Scope"]={12597,{10559,1},{7909,2},{4304,2},item=10546,effect=663,profession=202,
   skill=210,useLevel=30,bonus="+5 ranged weapon damage",source="Engineering schematic vendors"}
 catalog.Ranged["Biznicks 247x128 Accurascope"]={22793,{17011,2},{7076,2},{16006,4},{11371,6},{16000,1},
-  item=18283,effect=2523,profession=202,skill=300,useLevel=50,bonus="+3% ranged hit",source="Schematic drops in Molten Core"}
+  item=18283,effect=2523,profession=202,skill=300,useLevel=50,bonus="+3% ranged hit",source="Molten Core schematic, Forever access unconfirmed"}
 kits.Core={22727,{17012,3},{14341,2},item=18251,effect=2503,skill=300,useLevel=50,targetLevel=45,
-  stats={Defense=3},source="Pattern from Golemagg the Incinerator in Molten Core"}
+  stats={Defense=3},source="Golemagg pattern, Forever access unconfirmed"}
 
+catalog.Wrists.Agility={1248497,{11137,1},effect=904,skill=190,stats={Agility=5},source="Formula drops from Mage Hunter"}
+catalog.Back["Greater Fire Resistance"]={25081,{20725,3},{14344,8},{7078,4},effect=2619,skill=300,
+  bonus="+15 Fire Resistance",source="Kania in Silithus at Cenarion Circle Friendly"}
+catalog.Back["Greater Nature Resistance"]={25082,{20725,2},{14344,8},{12803,4},effect=2620,skill=300,
+  bonus="+15 Nature Resistance",source="Kania in Silithus at Cenarion Circle Honored"}
 local kitSlots={Chest=true,Gloves=true,Legs=true,Feet=true}
 local function lookup(row)
   local slot,name=row[3],row[5]
@@ -594,6 +599,18 @@ local function itemName(id)
   local name=safe(C_Item and C_Item.GetItemInfo or GetItemInfo,id) or ("Item #"..id)
   if infoCache then infoCache[id]=name end
   return name
+end
+
+function ns.gearRecipes(profession)
+  local result={}
+  for _,row in ipairs(ns.rows or {}) do
+    local skillLine,spell=ns.recipeProfession(row)
+    if skillLine==profession and spell and not result[spell] then
+      local recipe=lookup(row)
+      result[spell]={recipe=recipe,item=recipe.item or recipe.output}
+    end
+  end
+  return result
 end
 
 function ns.recipeSearchText(row)

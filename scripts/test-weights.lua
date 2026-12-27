@@ -36,3 +36,32 @@ ns.bestConsumable(foods,"XP Food","craft")
 assert(not foods[3].valueGain)
 assert(not ns.bestConsumable(foods,"XP Food","buy","Strength"))
 assert(not ns.bestConsumable(foods,"Defense","buy"))
+
+ForeverLevelingBiS_API=nil
+local profiles={
+  Druid={"Cat","Bear","Balance","Restoration"},Paladin={"Holy","Protection","Retribution"},
+  Warrior={"Arms","Fury","Protection"},Rogue={"Subtlety","Assassination","Combat"},
+  Hunter={"Beast Mastery","Marksmanship","Survival"},Mage={"Fire","Frost","Arcane"},
+  Warlock={"Affliction","Demonology","Destruction"},Priest={"Holy","Discipline","Shadow"},
+  Shaman={"Restoration","Enhancement","Elemental"},
+}
+for class,specs in pairs(profiles) do
+  for _,spec in ipairs(specs) do
+    for _,level in ipairs({1,14,34,57,60}) do
+      local profile=ns.weightProfile(class,spec,level)
+      local foods={}
+      for _,entry in ipairs(ns.consumables) do
+        if entry.xp then
+          foods[#foods+1]={state=ns.consumableEligibility(entry,level),entry=entry,quote={},
+            score=ns.statScore({[entry.stat]=entry.value},profile)}
+        end
+      end
+      local best=assert(ns.bestConsumable(foods,"XP Food","buy"))
+      assert(best.entry.level<=level and best.score>0)
+      for _,r in ipairs(foods) do
+        if r.entry.level<=level then assert(best.score>=(r.score or 0)) end
+      end
+    end
+  end
+end
+print("Level-aware recommendations passed across 28 specs and five levels")

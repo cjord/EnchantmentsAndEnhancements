@@ -12,7 +12,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
   local full=db.foodFullDetails==true
   local categories={"All","XP Food","All Potions","Healing","Mana","Offense","Defense","Utility","Weapon Buffs","Melee","Casters","Healers","Other","Other Buffs"}
   local categoryButtons={}
-  local stat,statButton
+  local stat,statButton,otherType
   local statMenu=place(CreateFrame("Frame",nil,frame,"BackdropTemplate"),frame,450,142,188,400)
   statMenu:SetFrameLevel(parent:GetFrameLevel()+27)
   statMenu:EnableMouse(true)
@@ -29,9 +29,11 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
   table.insert(stats,1,"All stats")
   statMenu:SetSize(188,12+#stats*25)
   ui.shift(statMenu,frame,429,142)
+  local statOptions={}
   for i,value in ipairs(stats) do
-    button(statMenu,7,6+(i-1)*25,174,value,function()
-      stat=i~=1 and value or nil
+    statOptions[i]=button(statMenu,7,6+(i-1)*25,174,value,function()
+      if category=="XP Food" then stat=i~=1 and value or nil
+      else otherType=i~=1 and statOptions[i].caption:GetText() or nil end
       page,selected=1,nil
       statMenu:Hide()
       refresh()
@@ -85,7 +87,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
     GameTooltip:AddLine("Show the selected specialization's preferred food stats first.",1,1,1,true)
   end)
   button(filters,10,98,154,"Reset filters",function()
-    stat=nil
+    stat,otherType=nil,nil
     eligible,recommended,sortKey,descending,page,selected=false,false,"cost",false,1,nil
     eligibility.caption:SetText("Any eligibility")
     guideButton.caption:SetText("Guide buffs: All")
@@ -122,7 +124,9 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
     filters:Hide()
     statMenu:SetShown(not statMenu:IsShown())
   end)
-  hover(statButton,function() GameTooltip:AddLine("Filter XP food by bonus stat. Choose All stats to clear.") end)
+  hover(statButton,function()
+    GameTooltip:AddLine(category=="XP Food" and "Filter XP food by bonus stat. Choose All stats to clear." or "Choose a type of buff.")
+  end)
   header("cost",594,121,"Cost per use")
   headers.cost.caption:SetJustifyH("RIGHT")
   hover(headers.bonus,function()
@@ -283,16 +287,27 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
     local results={}
     local weights,weightSource=ns.weightProfile(class,spec,level)
     local foodOnly=category=="XP Food"
-    statButton:SetShown(foodOnly)
+    local other=category=="Other Buffs"
+    local dropdown=foodOnly or other
+    local options=other and {"All types","Elixirs","Flasks","Scrolls"} or stats
+    statButton:SetShown(dropdown)
+    if dropdown then
+      statMenu:SetSize(188,12+#options*25)
+      for i,control in ipairs(statOptions) do
+        control:SetShown(options[i]~=nil)
+        control.caption:SetText(options[i] or "")
+      end
+    end
     headers.bonus.arrow:ClearAllPoints()
-    headers.bonus.arrow:SetPoint("TOPLEFT",headers.bonus,"TOPLEFT",foodOnly and 84 or 108,-6)
-    headers.bonus:SetSize(foodOnly and 99 or 123,26)
-    headers.bonus.caption:SetSize(foodOnly and 85 or 123,26)
-    headers.bonus.caption:SetText(foodOnly and stat and "Stat *" or "Bonus / type")
+    headers.bonus.arrow:SetPoint("TOPLEFT",headers.bonus,"TOPLEFT",dropdown and 84 or 108,-6)
+    headers.bonus:SetSize(dropdown and 99 or 123,26)
+    headers.bonus.caption:SetSize(dropdown and 85 or 123,26)
+    headers.bonus.caption:SetText(other and (otherType or "Type") or foodOnly and stat and "Stat *" or "Bonus / type")
     for _,entry in ipairs(ns.consumables) do
       local state,reason=ns.consumableEligibility(entry,level,weapon,class)
       local guide=ns.guideBuff(entry,class,spec)
-      if (not foodOnly or not stat or entry.stat==stat) and (category=="All" or entry.category==category or ns.consumableGroup(entry)==category
+      if (not other or not otherType or ns.consumableGroup(entry)==otherType)
+        and (not foodOnly or not stat or entry.stat==stat) and (category=="All" or entry.category==category or ns.consumableGroup(entry)==category
         or (category=="All Potions" and entry.category=="Potions")) and (not eligible or state=="Usable") and (not recommended or guide)
         and ns.matchesQuery(query,entry.name.." "..entry.category.." "..ns.consumableEffect(entry).." "..(entry.source or "")) then
         local description=entry.xp and ("+"..entry.xp.."% kill XP for "..(entry.duration/60).." min") or entry.effect
@@ -304,6 +319,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
     jump.pick=pick
     jump:SetShown(pick~=nil)
     local applied={}
+    if other and otherType then applied[#applied+1]=otherType end
     if foodOnly and stat then applied[#applied+1]=stat end
     if eligible then applied[#applied+1]="Usable at level" end
     if recommended then applied[#applied+1]="Guide buffs only" end

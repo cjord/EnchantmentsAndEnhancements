@@ -85,6 +85,7 @@ function ns.watchProfessionRecipes()
   local frame=CreateFrame("Frame")
   local events={"TRADE_SKILL_SHOW","TRADE_SKILL_LIST_UPDATE","NEW_RECIPE_LEARNED","SKILL_LINES_CHANGED"}
   for _,event in ipairs(events) do pcall(frame.RegisterEvent,frame,event) end
+  local pending=false
   frame:SetScript("OnEvent",function(_,event)
     if event=="SKILL_LINES_CHANGED" then
       local cache=recipeCache(false)
@@ -95,11 +96,19 @@ function ns.watchProfessionRecipes()
       end
     end
     ns.scanRecipes(C_TradeSkillUI)
+    if EEPreferences and EEPreferences.autoAudit and C_Timer and C_Timer.After
+      and not pending and event~="SKILL_LINES_CHANGED" then
+      pending=true
+      C_Timer.After(1,function()
+        pending=false
+        if EEPreferences.autoAudit then ns.auditRecipes(C_TradeSkillUI) end
+      end)
+    end
     if ns.refreshOpenWindow then ns.refreshOpenWindow() end
   end)
 end
 
--- On demand only. Keep observations separate from the catalog and auction quotes.
+-- Keep observations separate from the catalog and auction quotes.
 local function ingredientKey(items)
   local keys={}
   for _,pair in ipairs(items) do keys[#keys+1]=pair[1].."x"..pair[2] end
@@ -112,10 +121,10 @@ function ns.auditRecipes(api)
     or call(api.IsTradeSkillGuild)~=false then return end
   local info=call(api.GetBaseProfessionInfo)
   local profession=info and info.professionID
-  if profession~=185 and profession~=171 and profession~=129 then return end
+  if not professions[profession] then return end
   local ids=call(api.GetAllRecipeIDs)
   if type(ids)~="table" or not next(ids) or type(api.GetRecipeSchematic)~="function" then return end
-  local known={}
+  local known=ns.gearRecipes and ns.gearRecipes(profession) or {}
   for _,entry in ipairs(ns.consumables) do
     if entry.profession==profession and entry.recipe then known[entry.recipe[1]]=entry end
   end
@@ -123,7 +132,9 @@ function ns.auditRecipes(api)
   for _,id in ipairs(ids) do
     local sch=call(api.GetRecipeSchematic,id,false)
     local slots=sch and sch.reagentSlotSchematics
-    local valid=sch and type(sch.outputItemID)=="number" and sch.outputItemID>0
+    -- Direct enchants have a spell and inputs but may have no output item.
+    local output=sch and type(sch.outputItemID)=="number" and sch.outputItemID>0 and sch.outputItemID
+    local valid=sch and (output or profession==333)
       and type(slots)=="table" and #slots>0
     local inputs={}
     if valid then
@@ -145,7 +156,7 @@ function ns.auditRecipes(api)
       local status="matched"
       if not entry then
         status="unlisted"
-      elseif entry.item~=sch.outputItemID or ingredientKey({unpack(entry.recipe,2)})~=observed
+      elseif (entry.item and output and entry.item~=output) or ingredientKey({unpack(entry.recipe,2)})~=observed
         or (sch.quantityMin and entry.yield and sch.quantityMin~=entry.yield) then
         status="changed"
       end

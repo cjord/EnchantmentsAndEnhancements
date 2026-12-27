@@ -85,7 +85,9 @@ local function build()
     local position={point=point,relativePoint=relativePoint,x=x,y=y}
     if (not relative or relative==UIParent) and validPosition(position) then db.windowPosition=position end
   end
-  w:SetFrameStrata("DIALOG")
+  -- Keep the browser and all its row buttons below journal dialogs.
+  -- Raising within HIGH never puts individual children above a DIALOG frame.
+  w:SetFrameStrata("HIGH")
   if w.SetToplevel then w:SetToplevel(true) end
   local function raiseBrowser()
     if w.Raise then w:Raise() end
@@ -226,7 +228,7 @@ local function build()
   local previewLevel
   local slot,page="Gloves",1
   local menu=place(CreateFrame("Frame",nil,w,"BackdropTemplate"),w,24,99,176,275)
-  local settings=place(CreateFrame("Frame",nil,w,"BackdropTemplate"),w,490,49,250,242)
+  local settings=place(CreateFrame("Frame",nil,w,"BackdropTemplate"),w,490,49,250,273)
   local enchantFilters=place(CreateFrame("Frame",nil,w,"BackdropTemplate"),w,326,98,250,275)
   for _,panel in ipairs({menu,settings,enchantFilters}) do
     panel:SetFrameLevel(w:GetFrameLevel()+30)
@@ -267,6 +269,13 @@ local function build()
   stepper("panelWidth","Gear width ",135,10,300,400)
   stepper("browserWidth","Width ",167,20,790,990)
   stepper("detailRows","Detail rows  ",199,1,2,4)
+  local function auditLabel() return db.autoAudit and "Auto audit: On" or "Auto audit: Off" end
+  local auditToggle=button(settings,12,232,226,auditLabel(),function(self)
+    db.autoAudit=not db.autoAudit
+    self.caption:SetText(auditLabel())
+    if db.autoAudit then ns.auditRecipes(C_TradeSkillUI) end
+  end)
+  hintButton(auditToggle,"Compare personal profession recipes after opening a trade window. Differences stay in your character's saved data.")
   label(enchantFilters,14,10,200,20,"Enchant filters","title")
   local filters={}
   local filterButtons={}

@@ -46,6 +46,7 @@ function api:HasFocus() return false end
 function api:GetText() return self.value end
 function api:SetText(t) self.value=t end
 function api:SetScript(k,v) self[k]=v end
+function api:SetFrameStrata(layer) self.layer=layer end
 function api:SetToplevel(flag) self.top=flag end
 function api:Raise() self.raised=true end
 function api:GetFrameLevel() return 1 end
@@ -81,7 +82,7 @@ local function loadAddon()
   EEMinimapButton:OnClick()
 end
 loadAddon()
-assert(EEBrowser.top)
+assert(EEBrowser.top and EEBrowser.layer=="HIGH")
 EEBrowser:OnMouseDown()
 assert(EEBrowser.raised)
 assert(EEBrowser.style.edgeSize==32)
@@ -135,6 +136,10 @@ find("Added to Shopping",true)
 first:OnClick("RightButton")
 find("Removed from Shopping",true)
 click("Options")
+click("Auto audit: Off")
+assert(EEPreferences.autoAudit)
+click("Auto audit: On")
+assert(not EEPreferences.autoAudit)
 local function resize(sign)
   for _,f in ipairs(frames) do
     if f.value==sign and f:visible() and f.parent.point[5]==-199 then f.parent:OnClick() return end
@@ -283,6 +288,15 @@ local function statDropdown()
   end
   error("No stat dropdown")
 end
+click("Other Buffs")
+statDropdown()
+click("Elixirs")
+for _,f in ipairs(frames) do
+  if f.data and f:visible() then assert(f.data.entry.name:find("Elixir")) end
+end
+statDropdown()
+click("All types")
+click("XP Food")
 statDropdown()
 click("Agility")
 find("Best match",true)
@@ -335,7 +349,7 @@ for group,sample in pairs({Melee="Dense Weightstone",Casters="Wizard Oil",Healer
   search:OnTextChanged()
 end
 click("All Potions")
-find("73 items",true)
+find("74 items",true)
 click("All")
 search:SetText("Sage's Tea")
 search:OnTextChanged()

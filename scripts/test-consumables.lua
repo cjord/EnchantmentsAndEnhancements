@@ -82,7 +82,7 @@ for _,entry in ipairs(ns.consumables) do
   end
   if entry.xp then foodRows[#foodRows+1]={entry=entry,quote={}} end
 end
-assert(potions==73 and #foodRows==108)
+assert(potions==74 and #foodRows==108)
 assert(catalog["Goldthorn Tea"].yield==4)
 assert(catalog["Seasoned Wolf Kabob"].yield==3)
 assert(ns.foodBonus(catalog["Grilled Squid"])=="+1% Critical Strike")
@@ -116,6 +116,10 @@ for _,entry in ipairs(ns.consumables) do
   end
 end
 assert(weaponCount==66,weaponCount)
+assert(ns.consumableGroup(catalog["Flask of Natural Accuracy"])=="Flasks")
+assert(catalog["Flask of Natural Accuracy"].recipe[3][2]==12)
+assert(ns.consumableGroup(catalog["Elixir of the Owl"])=="Elixirs")
+assert(not catalog["Major Troll's Blood Elixir"])
 assert(catalog["Shadow Oil"].yield==2)
 assert(ns.consumableEligibility(catalog["Coarse Weightstone"],10,melee,"Rogue")=="Locked")
 assert(ns.consumableEligibility(catalog["Coarse Sharpening Stone"],10,melee,"Rogue")=="Usable")

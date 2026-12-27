@@ -6,7 +6,7 @@ SlashCmdList.ENCHANTSANDENHANCEMENTS = function(query)
   if query == "audit" then
     local report=ns.auditRecipes(C_TradeSkillUI)
     if not report then
-      print("EE - Open your own Cooking, Alchemy or First Aid window with recipe data available.")
+      print("EE - Open your own crafting profession window and wait for the recipes to load.")
       return
     end
     print(("EE - %d checked, %d outside catalog, %d differences, %d incomplete."):format(

@@ -1,5 +1,7 @@
 # Beta gap audit
 
+**Beta 12 update**. Start with [current evidence and limitations](Beta12.md). Priority checks are live UI overlap with Forever Dungeon Journal, stale price handling, remaining unverified sources, cap-sensitive scoring and scroll coverage. Earlier counts below describe historical builds.
+
 The addon provides permanent enhancements and temporary gear buffs for WoW Forever. The baseline audit covered the 153 unique slot and enhancement combinations exposed in beta 2, 45 buffs and 28 level-60 PvE profiles. Each browsable permanent entry had an effect and material list. Thirteen entries showed an explicitly unconfirmed source or skill, and four complete recipes were absent from the browser. Exact acquisition details are still incomplete where the source is only a trainer type, formula name, vendor faction or estimated loot pool.
 
 Beta 10 includes 179 permanent slot entries, 52 consumables, 298 guide rows and 133 reviewed profile options. See the [Forever catalog review](ForeverCatalog.md) for removed recommendations, evidence and remaining uncertainties.

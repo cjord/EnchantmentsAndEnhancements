@@ -64,4 +64,19 @@ assert(EEPreferences.recipeKnowledge.professions[185].audit==report)
 assert(#ns.consumables[2].recipe==2)
 linked=true
 assert(not ns.auditRecipes(api))
+linked=false
+id=333
+recipes={[1]=true}
+ns.gearRecipes=function(prof)
+  assert(prof==333)
+  return {[1]={recipe={1,{20,1},{30,2}}}}
+end
+local old=api.GetRecipeSchematic
+api.GetRecipeSchematic=function(id)
+  local result=old(id)
+  result.outputItemID=nil
+  return result
+end
+report=assert(ns.auditRecipes(api))
+assert(report.checked==1 and report.changed==0 and report.unlisted==0)
 print("Profession knowledge checks passed")

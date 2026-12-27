@@ -1,19 +1,26 @@
 # CurseForge beta draft
 
-**Enchants & Enhancements 0.1.0-beta.11**
+**Enchants & Enhancements 0.1.0-beta.12**
 
 Compare WoW Forever enchants, armor kits, arcanums, and consumables without leaving the game. Browse level 60 PvE recommendations for all nine classes, check equipped effects, compare equipment and recipe requirements, and price ingredients with Auctionator. The separate Consumables tab lists food, potions, weapon coatings and other buffs with level checks and cost per use.
 
 - Release channel: Beta.
 - Target: World of Warcraft Forever, interface 16001. Local executable reports 1.60.1.71542. Confirm the client build and exact game version selector while staging the upload.
-- Main file: `EnchantsAndEnhancements-0.1.0-beta.11.zip`. It contains one matching addon folder and its runtime manifest files.
+- Main file: `EnchantsAndEnhancements-0.1.0-beta.12.zip`. It contains one matching addon folder and its runtime manifest files.
 - Suggested listing categories: professions, equipment and auction economy, subject to the available CurseForge categories.
 - Default publication license proposal: All Rights Reserved. The project owner can confirm or select an open-source license during upload. The package bundles original addon code and links out to data evidence in the repository.
-- Dependencies: Auctionator is optional. List it as an optional dependency if the project form offers that relationship.
+- Dependencies: Auctionator and Forever Leveling BiS are optional. List both as optional dependencies if the project form offers that relationship.
 - Screenshots to capture from the live build: equipped gloves and two alternatives, recipe and price details, Consumables with level preview, and the draggable minimap launcher.
 - Limitations: tiers are provisional, unrecognized enchants display their IDs, some recipes have unknown sources or inputs, and cached prices depend on local Auctionator data.
 
 ## Changelog
+
+### Beta 12
+
+- Click the Best now line in XP Food, Healing or Mana to locate the top usable choice. Look for the green Value marker on cheaper alternatives.
+- Added stat and type dropdowns, hover help, per-tier pricing and optional Forever Leveling BiS weights. The journal browser sits below dialog windows.
+- Added 75 enchants, new scopes, blacksmithing upgrades, Core Armor Kit, 52 weapon buffs, 58 elixirs and flasks, and Major Rejuvenation Potion.
+- Added optional local recipe auditing for all seven supported professions. See [source notes and open checks](Beta12.md).
 
 ### Beta 11
 
