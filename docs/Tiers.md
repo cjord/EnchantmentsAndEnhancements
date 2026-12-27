@@ -316,7 +316,7 @@ Standalone scroll prices exclude scroll crafting materials. The material route v
 |---|---|
 | Neck | [Agility](https://www.wowhead.com/forever/spell=1249059), [Strength](https://www.wowhead.com/forever/spell=1249019), [Healing Power](https://www.wowhead.com/forever/spell=1249058), [Spell Power](https://www.wowhead.com/forever/spell=1249057), [Deflection](https://www.wowhead.com/forever/spell=1249060) |
 | Wrists | [Superior Agility](https://www.wowhead.com/forever/spell=1248599), [Greater Agility](https://www.wowhead.com/forever/spell=1248500), [Superior Stamina](https://www.wowhead.com/forever/spell=20011), [Superior Intellect](https://www.wowhead.com/forever/spell=1248661), [Healing Power](https://www.wowhead.com/forever/spell=23802), [Lesser Healing Power](https://www.wowhead.com/forever/spell=1248498), [Greater Spellpower](https://www.wowhead.com/forever/spell=1220624) |
-| Back | [Superior Defense](https://www.wowhead.com/forever/spell=20015), [Dodge](https://www.wowhead.com/forever/spell=25086), [Greater Resistance](https://www.wowhead.com/forever/spell=20014), [Subtlety](https://www.wowhead.com/forever/spell=25084) |
+| Back | [Superior Defense](https://www.wowhead.com/forever/spell=20015), [Greater Resistance](https://www.wowhead.com/forever/spell=20014) |
 | Chest | [Major Stamina](https://www.wowhead.com/forever/spell=20026), [Major Intellect](https://www.wowhead.com/forever/spell=20028) |
 | Feet | [Greater Stamina](https://www.wowhead.com/forever/spell=20020), [Speed](https://www.wowhead.com/forever/spell=1328948), [Spirit](https://www.wowhead.com/forever/spell=20024) |
 | Off hand | [Wisdom](https://www.wowhead.com/forever/spell=1219579), [Excellent Spirit](https://www.wowhead.com/forever/spell=1219578) |

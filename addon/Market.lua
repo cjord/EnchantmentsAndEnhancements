@@ -37,6 +37,14 @@ function ns.money(n)
   if n<10000 then return string.format("|cffc7d3e0%ds|r |cffec955c%02dc|r",math.floor(n/100),n%100) end
   return string.format("|cffffd34e%dg|r |cffc7d3e0%02ds|r |cffec955c%02dc|r",math.floor(n/10000),math.floor(n/100)%100,n%100)
 end
+-- Keep text-only amounts in exports and native tooltips.
+function ns.coins(n)
+  local text=ns.money(n)
+  local icons={g="Gold",s="Silver",c="Copper"}
+  return (text:gsub("(%d)([gsc])|r",function(digit,unit)
+    return digit.."|r|TInterface\\MoneyFrame\\UI-"..icons[unit].."Icon:11:11:1:0|t"
+  end))
+end
 function ns.quoteAge(n)
   if not n then return "age unknown" end
   if n==0 then return "today" end
@@ -444,6 +452,11 @@ function ns.itemCount(id)
   local count=safe(C_Item and C_Item.GetItemCount or GetItemCount,id,false)
   if countCache then countCache[id]=count or false end
   return count
+end
+
+function ns.turnInFee(row)
+  local recipe=lookup(row)
+  return recipe and recipe.fee
 end
 
 function ns.outputQuote(row)

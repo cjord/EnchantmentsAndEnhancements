@@ -5,7 +5,7 @@ function UIParent:GetWidth() return screenWidth end
 function UIParent:GetHeight() return 560 end
 local equipped="|Hitem:123:8206:0|h[Test gloves]|h"
 function GetInventoryItemLink(_,id) if id==10 then return equipped end end
-GameTooltip={SetHyperlink=function(self,link) self.link=link end, Hide=function() end, SetOwner=function() end, AddLine=function() end, Show=function() end}
+GameTooltip={SetInventoryItem=function(self,_,id) self.inventory=id end,SetHyperlink=function(self,link) self.link=link end, Hide=function() end, SetOwner=function() end, AddLine=function() end, Show=function() end}
 local cursorX,cursorY=0,0
 local minimapShape="ROUND"
 Minimap={
@@ -33,6 +33,7 @@ function CreateFrame(kind,name,parent)
   if name then _G[name]=f end
   return f
 end
+function api:SetSize(width,height) self.width,self.height=width,height end
 function api:CreateFontString() return CreateFrame("text",nil,self) end
 api.CreateTexture=api.CreateFontString
 function api:SetValue(v) self.sliderValue=v if self.OnValueChanged then self:OnValueChanged(v) end end
@@ -79,9 +80,9 @@ local function loadAddon()
 end
 loadAddon()
 assert(EEBrowser.style.edgeSize==32)
-assert(EEBrowser.clampLeft==-290 and EEBrowser.scale==1000/1100)
+assert(EEBrowser.clampLeft==-334 and EEBrowser.scale==1000/1144)
 click("Hide My Gear")
-assert(EEBrowser.clampLeft==0 and EEBrowser.scale>1000/1100)
+assert(EEBrowser.clampLeft==0 and EEBrowser.scale>1000/1144)
 click("Show My Gear")
 EEBrowser:OnDragStart()
 EEBrowser:SetPoint("TOPLEFT",UIParent,"TOPLEFT",345,-128)
@@ -89,7 +90,7 @@ EEBrowser:OnDragStop()
 assert(EEPreferences.windowPosition.x==345)
 screenWidth=950
 EEBrowser:OnEvent("DISPLAY_SIZE_CHANGED")
-assert(EEBrowser.scale==950/1100 and EEBrowser.point[5]==-128)
+assert(EEBrowser.scale==950/1144 and EEBrowser.point[5]==-128)
 local launcher=EEMinimapButton
 cursorX,cursorY=600,200
 launcher:OnDragStart()
@@ -103,13 +104,25 @@ minimapShape="SQUARE"
 Minimap:OnSizeChanged()
 assert(math.abs(launcher.point[4]-80)<1e-8 and math.abs(launcher.point[5]-80)<1e-8)
 minimapShape="ROUND"
+click("Missing only")
+find("No missing enhancements")
+click("Show all gear")
+local current=find("Greater Agility")
+assert(current.isEquipped and current.check:visible() and current.equippedBand:visible())
 local first=find("Superior Strength")
+assert(not first.check:visible())
 first:OnEnter()
 first.iconHit:OnEnter()
 assert(GameTooltip.link=="item:273623")
 assert(find("|cffd39affTest gloves|r").description:find("Greater Agility"))
 first.iconHit:OnClick()
 find("Bags / needed",true)
+find("Missing materials",true)
+find("Each")
+find("Subtotal")
+find("Replaces Greater Agility",true)
+local materialTitle=find("Material")
+assert(materialTitle.width==594)
 local reagentHovered
 for _,frame in ipairs(frames) do
   if frame.material and frame.material.id==20725 and frame:visible() then
@@ -128,9 +141,14 @@ equipped="|Hitem:123:0:0|h[Test gloves]|h"
 EEBrowser:OnEvent("PLAYER_EQUIPMENT_CHANGED")
 find("|cffffbd70Missing|r")
 find("0/1 enhanced",true)
-click("Next")
+click("Missing only")
+local missing=find("|cffffbd70Missing|r")
+missing:OnEnter()
+assert(GameTooltip.inventory==10)
+click("Show all gear")
+EEBrowser:OnMouseWheel(-1)
 assert(not first.row or first.row[5]~="Superior Strength")
-click("Previous")
+EEBrowser:OnMouseWheel(1)
 click("Feral (Cat)")
 click("Feral (Bear)")
 find("Wild Leather Armor Kit")
@@ -141,16 +159,26 @@ click("Balance")
 click("Restoration")
 find("Mystic Rugged Armor Kit")
 click("Options")
+click("+")
+assert(EEPreferences.uiPercent==105)
 click("Modern")
 assert(EEBrowser.style.edgeSize==1 and EEPreferences.spec=="Restoration")
 SlashCmdList.ENCHANTSANDENHANCEMENTS("")
 assert(not EEBrowser:IsShown())
 loadAddon()
 assert(math.abs(EEMinimapButton.point[4]-80/math.sqrt(2))<1e-8)
-assert(EEBrowser.style.edgeSize==1)
+assert(EEBrowser.style.edgeSize==1 and EEPreferences.uiPercent==105)
 assert(EEBrowser.point[4]==345 and EEBrowser.point[5]==-128)
 find("Restoration")
 click("Options")
+for _,widget in ipairs(frames) do
+  if widget.value=="+" and widget:visible() then
+    local y=widget.parent.point[5]
+    if y==-135 or y==-167 then widget.parent:OnClick() end
+  end
+end
+assert(EEPreferences.browserWidth==810 and EEPreferences.panelWidth==340)
+assert(EEBrowser.width==810 and EEBrowser.clampLeft==-344)
 click("Classic")
 assert(EEBrowser.style.edgeSize==32)
 click("Druid")
@@ -198,7 +226,7 @@ end
 click("Material cost")
 local ascending=visibleRowNames()
 assert(ascending[1]=="Inferior Stamina" and ascending[2]=="Lesser Stamina")
-click("Material cost ^")
+click("Material cost")
 local descending=visibleRowNames()
 assert(descending[1]=="Lesser Stamina" and descending[2]=="Inferior Stamina")
 click("Tier")
@@ -214,14 +242,14 @@ click("Consumables")
 find("Brilliant Smallfish")
 click("XP Food")
 click("Bonus / type")
-find("Bonus / type ^")
+assert(find("Bonus / type").sorted=="up")
 find("+1 Agility")
-click("Bonus / type ^")
-find("Bonus / type v")
+click("Bonus / type")
+assert(find("Bonus / type").sorted=="down")
 click("Level")
-find("Level ^")
-click("Level ^")
-find("Level v")
+assert(find("Level").sorted=="up")
+click("Level")
+assert(find("Level").sorted=="down")
 click("Prices: Buy")
 find("Prices: Craft")
 click("Prices: Craft")
@@ -230,7 +258,9 @@ click("All")
 search:SetText("Sage's Tea")
 search:OnTextChanged()
 find("No matching consumables.")
+click("Filters (1)")
 click("Usable at level")
+click("Filters")
 search:SetText("")
 search:OnTextChanged()
 for group,sample in pairs({Healing="Healing Potion",Mana="Mana Potion",Offense="Major Frenzy Potion",Defense="Greater Stoneshield Potion"}) do
@@ -294,13 +324,13 @@ for _,frame in ipairs(frames) do
   if frame.data and frame.data.entry.item==249870 and frame:visible() then frame.iconHit:OnClick("RightButton") end
 end
 click("Shopping")
-click("Saved recipes ^")
+click("Saved recipes")
 click("Bags / needed")
-click("Bags / needed ^")
-find("Bags / needed v")
+click("Bags / needed")
+assert(find("Bags / needed").sorted=="down")
 click("Combined materials")
 assert(not search:IsShown() and not levelInput:IsShown())
-find("Combined materials ^")
+assert(find("Combined materials").sorted=="up")
 find("Sage's Tea")
 click("+")
 assert(EEPreferences.shopping["b:249870"]==2)

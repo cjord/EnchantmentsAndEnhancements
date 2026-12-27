@@ -1,14 +1,5 @@
 local _,ns=...
 -- Permanent item-link enchant IDs, distinct from recipe spells.
--- Provisional Classic matches. Unknown Forever IDs stay visible for verification.
-local effects={
-  Gloves={[865]="Skinning",[906]="Mining",[909]="Herbalism",[846]="Fishing"},
-  Chest={[1891]="Greater Stats"},
-  Feet={[911]="Minor Speed",[1887]="Greater Agility",[929]="Greater Stamina"},
-  Wrists={[1885]="Superior Strength",[1886]="Superior Stamina",[2566]="Healing Power"},
-  ["Two-hand"]={[1900]="Crusader",[803]="Fiery Weapon",[2646]="Agility"},
-  ["Main hand"]={[2505]="Healing Power",[2504]="Spell Power"}
-}
 ns.gearSlots={{1,"Head"},{2,"Neck"},{3,"Shoulders"},{15,"Back"},{5,"Chest"},
   {9,"Wrists"},{10,"Gloves"},{6,"Waist"},{7,"Legs"},{8,"Feet"},{11,"Ring 1"},
   {12,"Ring 2"},{13,"Trinket 1"},{14,"Trinket 2"},{16,"Main hand"},{17,"Off hand"},{18,"Ranged"}}
@@ -21,7 +12,6 @@ function ns.equipped(slot,link,class,spec,level)
   if raw~="" and not id then return "Pending" end
   if not id or id==0 then return "None" end
   local name,recipeSlot=ns.effectName(slot,id)
-  name=name or (effects[slot] and effects[slot][id])
   if not name then return "Unknown",id end
   if recipeSlot then
     -- Rate the generic weapon effect without borrowing a same-name two-hand BiS pick.
@@ -84,6 +74,35 @@ function ns.gearCoverage(snapshot)
     end
   end
   return applied,total,unknown
+end
+
+-- Only compare researched choices. Run on hover so routine updates do not
+-- query Auctionator for every equipped slot.
+function ns.gearAdvice(gear,class,spec,level)
+  if not gear or not gear.link or not level or not ns.trackedSlot(gear.slot,gear) then return end
+  local order=ns.order
+  local current=gear.tier=="None" and 6 or order[gear.tier]
+  if not current or current<=1 or gear.tier=="Utility" then return end
+  local best,bestTier,bestPrice
+  for _,r in ipairs(ns.rows) do
+    if r[3]==gear.slot and r[5]~=gear.name then
+      local tier=ns.profileRank(r,class,spec,level)
+      if tier=="-" and ns.reviewedOptions[class..":"..spec]
+          and ns.reviewedOptions[class..":"..spec][gear.slot.."/"..r[5]] then tier="A" end
+      local rank=order[tier]
+      if rank and rank<=2 and rank<current and (not bestTier or rank<=order[bestTier]) then
+        local req,blocked=ns.applicationRequirements(r,level,gear.itemLevel,gear)
+        if not blocked and not (req and req:find("Target item level") and not gear.itemLevel) then
+          local price=ns.quote(r)
+          if not best or rank<order[bestTier] or (price and (not bestPrice or price<bestPrice))
+              or (price==bestPrice and r[5]<best[5]) then
+            best,bestTier,bestPrice=r,tier,price
+          end
+        end
+      end
+    end
+  end
+  return best,bestTier,bestPrice
 end
 
 function ns.compareGear(row,equipped)

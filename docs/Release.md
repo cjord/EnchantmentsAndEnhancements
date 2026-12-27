@@ -1,12 +1,12 @@
 # CurseForge beta draft
 
-**Enchants & Enhancements 0.1.0-beta.9**
+**Enchants & Enhancements 0.1.0-beta.10**
 
 Compare WoW Forever enchants, armor kits, arcanums, and consumables without leaving the game. Browse level 60 PvE recommendations for all nine classes, check equipped effects, compare equipment and recipe requirements, and price ingredients with Auctionator. The separate Consumables tab lists food, potions, weapon coatings and other buffs with level checks and cost per use.
 
 - Release channel: Beta.
 - Target: World of Warcraft Forever, interface 16001. Local executable reports 1.60.1.71542. Confirm the client build and exact game version selector while staging the upload.
-- Main file: `EnchantsAndEnhancements-0.1.0-beta.9.zip`. It contains one matching addon folder and its runtime manifest files.
+- Main file: `EnchantsAndEnhancements-0.1.0-beta.10.zip`. It contains one matching addon folder and its runtime manifest files.
 - Suggested listing categories: professions, equipment and auction economy, subject to the available CurseForge categories.
 - Default publication license proposal: All Rights Reserved. The project owner can confirm or select an open-source license during upload. The package bundles original addon code and links out to data evidence in the repository.
 - Dependencies: Auctionator is optional. List it as an optional dependency if the project form offers that relationship.
@@ -14,6 +14,13 @@ Compare WoW Forever enchants, armor kits, arcanums, and consumables without leav
 - Limitations: tiers are provisional, unrecognized enchants display their IDs, some recipes have unknown sources or inputs, and cached prices depend on local Auctionator data.
 
 ## Changelog
+
+### Beta 10
+
+- Added highlighted equipped rows, a hover-only gear advisor, missing-only view and segmented enhancement count. Removed enchant stat deltas.
+- Redesigned navigation, filters, search and details. Scroll by row, inspect ingredient costs and adjust scale and both widths under Options.
+- Removed unsupported raid recommendations and two oils without a confirmed reputation path. Added three leveling oils. Corrected Medium Armor Kit, Mystery Stew and Sniper Scope.
+- See [Forever catalog review](ForeverCatalog.md) for the checks and open live-client questions.
 
 ### Beta 9
 

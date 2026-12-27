@@ -76,3 +76,11 @@ Use `/ee gear` after swapping items to capture unresolved enchant IDs. Live stat
 - Combine profession, eligibility and budget filters. Compare the summary and count, reset and switch tabs. Options should contain appearance settings only.
 - With Any eligibility, check all four potion groups and All Potions. Compare XP Food by level and bonus, then switch the cost column between Buy and Craft. Check a red restriction against its tooltip.
 - In Compact and Full Details, inspect one long recipe source and six ingredients. Check icon hovers, counts, gold, silver and copper in both themes and look for clipping or duplicate effect text.
+
+## Beta 10 acceptance
+
+1. Check both themes at 75%, 100% and 125% requested scale. Change browser and gear widths and reopen the addon. Automatic fit may cap the scale.
+2. Equip an enchanted piece. Check its green strip and checkmark in both list and detail views. Click the title to collapse. Compare the item's live tooltip against the current enchant label. No numeric change line should appear.
+3. Try Missing only with an empty slot, an unenchanted equipped piece and a relic. Hover to check the suggestion. Unknown effects, utility picks and BiS should not prompt replacement.
+4. Scroll long lists and both shopping columns. Check both sorting directions, search clearing, filters and shopping export.
+5. Inspect a six-material recipe, a quest with a fee, zero bag stock, missing prices and a fully stocked recipe. Compare the missing cost with the actual shopping total. Verify tooltip and currency icon rendering with the client fonts.

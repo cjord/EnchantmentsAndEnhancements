@@ -3,6 +3,7 @@ local _,ns=...
 function ns.createShoppingWindow(parent,ui,db,refresh)
   local place,label,button=ui.place,ui.label,ui.button
   local frame=place(CreateFrame("Frame",nil,parent),parent,0,103,785,444)
+  ui.stretch(frame,785,444)
   frame:Hide()
   local recipePage,materialPage=1,1
   local recipeSize,materialSize=8,12
@@ -39,14 +40,24 @@ function ns.createShoppingWindow(parent,ui,db,refresh)
     row.icon,row.hit=texture,hit
     row.name=label(row,357,0,255,25,"")
     row.count=label(row,640,0,105,25,"")
+    ui.shift(row.count,row,640,0)
+    ui.stretch(row.name,255,25)
+    ui.stretch(row,760,26)
     materials[i]=row
   end
-  local recipePrev=button(frame,32,268,98,"Previous",function() recipePage=recipePage-1 refresh() end)
-  local recipeNext=button(frame,182,268,102,"Next",function() recipePage=recipePage+1 refresh() end)
-  local materialPrev=button(frame,329,338,96,"Previous",function() materialPage=materialPage-1 refresh() end)
-  local materialNext=button(frame,642,338,103,"Next",function() materialPage=materialPage+1 refresh() end)
-  local recipeCount=label(frame,138,268,42,26,"")
-  local materialCount=label(frame,452,338,164,26,"")
+  local _,recipeBounds=ui.scrollBar(frame,function(index) recipePage=index refresh() end,293,37,219)
+  local _,materialBounds=ui.scrollBar(frame,function(index) materialPage=index refresh() end,758,36,296)
+  local recipeCount=label(frame,32,268,234,26,"")
+  local materialCount=label(frame,329,338,320,26,"")
+  local function wheel(delta)
+    local focus=GetMouseFocus and GetMouseFocus()
+    local left=recipeHeader.IsMouseOver and recipeHeader:IsMouseOver()
+    for _,row in ipairs(recipes) do
+      if row:IsShown() and (row==focus or (row.IsMouseOver and row:IsMouseOver())) then left=true break end
+    end
+    if left then recipePage=recipePage+delta else materialPage=materialPage+delta end
+    refresh()
+  end
   local costs=label(frame,32,306,280,46,"")
   local export=place(CreateFrame("EditBox",nil,frame,"InputBoxTemplate"),frame,336,397,410,25)
   export:SetAutoFocus(false)
@@ -66,7 +77,7 @@ function ns.createShoppingWindow(parent,ui,db,refresh)
     GameTooltip:AddLine("Import updates the EE Missing Reagents list. Only missing tradable ingredients with a known bag count are included.",1,1,1,true)
     if skipped>0 then GameTooltip:AddLine(skipped.." market reagent types skipped",1,.7,.4,true) end
   end)
-  return {frame=frame,render=function()
+  return {frame=frame,scroll=wheel,render=function()
     local saved,combined=ns.shoppingDetails(db)
     recipeHeader:mark(true,recipesReverse)
     materialHeader:mark(materialKey=="name",materialsReverse)
@@ -88,12 +99,12 @@ function ns.createShoppingWindow(parent,ui,db,refresh)
       if a.name==b.name then return a.id<b.id end
       return a.name<b.name
     end)
-    local lastRecipe=math.max(1,math.ceil(#saved/recipeSize))
-    local lastMaterial=math.max(1,math.ceil(#combined/materialSize))
+    local lastRecipe=math.max(1,#saved-recipeSize+1)
+    local lastMaterial=math.max(1,#combined-materialSize+1)
     recipePage=math.min(lastRecipe,math.max(1,recipePage))
     materialPage=math.min(lastMaterial,math.max(1,materialPage))
     for i,row in ipairs(recipes) do
-      local entry=saved[(recipePage-1)*recipeSize+i]
+      local entry=saved[recipePage-1+i]
       row:SetShown(entry~=nil)
       if entry then
         row.key=entry.key
@@ -102,7 +113,7 @@ function ns.createShoppingWindow(parent,ui,db,refresh)
       end
     end
     for i,row in ipairs(materials) do
-      local material=combined[(materialPage-1)*materialSize+i]
+      local material=combined[materialPage-1+i]
       row:SetShown(material~=nil)
       if material then
         row.hit.material=material
@@ -112,12 +123,14 @@ function ns.createShoppingWindow(parent,ui,db,refresh)
         row.count:SetText("|cff"..color..(material.held or "?").."/"..material.qty.."|r")
       end
     end
-    recipePrev:SetEnabled(recipePage>1)
-    recipeNext:SetEnabled(recipePage<lastRecipe)
-    materialPrev:SetEnabled(materialPage>1)
-    materialNext:SetEnabled(materialPage<lastMaterial)
-    recipeCount:SetText(recipePage.."/"..lastRecipe)
-    materialCount:SetText(materialPage.."/"..lastMaterial)
+    recipeBounds(recipePage,lastRecipe,true)
+    materialBounds(materialPage,lastMaterial,true)
+    local function count(first,size,total)
+      if total==0 then return "" end
+      return first.."-"..math.min(total,first+size-1).." of "..total
+    end
+    recipeCount:SetText(count(recipePage,recipeSize,#saved))
+    materialCount:SetText(count(materialPage,materialSize,#combined))
     exportText=ns.shoppingText(combined)
     copy:SetEnabled(exportText~="")
     auctionatorText,skipped=ns.auctionatorShoppingExport(combined)

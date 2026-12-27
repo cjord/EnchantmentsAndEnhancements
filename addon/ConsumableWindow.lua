@@ -3,6 +3,7 @@ local _,ns=...
 function ns.createConsumableWindow(parent,ui,db,refresh)
   local place,label,button,icon,hover,move=ui.place,ui.label,ui.button,ui.icon,ui.hover,ui.move
   local frame=place(CreateFrame("Frame",nil,parent),parent,0,0,785,548)
+  ui.stretch(frame,785,548)
   frame:Hide()
   local view={frame=frame}
   local category,eligible,page,selected="All",true,1,nil
@@ -11,14 +12,24 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
   local full=db.foodFullDetails==true
   local categories={"All","XP Food","All Potions","Healing","Mana","Offense","Defense","Weapon Buffs","Other Buffs"}
   local categoryButtons={}
+  local icons={"INV_Misc_Bag_10","INV_Misc_Food_15","INV_Potion_54","INV_Potion_51","INV_Potion_76",
+    "Ability_Warrior_BattleShout","INV_Shield_04","INV_Stone_SharpeningStone_05","Spell_Holy_MagicalSentry"}
+  local filters=place(CreateFrame("Frame",nil,frame,"BackdropTemplate"),frame,22,211,174,132)
+  filters:SetFrameLevel(parent:GetFrameLevel()+24)
+  filters:EnableMouse(true)
+  filters:Hide()
+  view.filters=filters
+  local toggle=button(frame,23,382,134,"Filters",function() filters:SetShown(not filters:IsShown()) end)
+  local active=label(frame,28,414,128,76,"")
   for i,name in ipairs(categories) do
     local child=i>=4 and i<=7
-    categoryButtons[name]=button(frame,child and 36 or 24,112+(i-1)*30,child and 119 or 131,name,function()
+    categoryButtons[name]=ui.navigation(frame,child and 34 or 22,112+(i-1)*29,child and 124 or 136,29,name,icons[i],function()
+      filters:Hide()
       category,page,selected=name,1,nil
       refresh()
     end)
   end
-  local eligibility=button(frame,24,390,131,"Usable at level",function(self)
+  local eligibility=button(filters,10,8,154,"Usable at level",function(self)
     eligible=not eligible
     self.caption:SetText(eligible and "Usable at level" or "Any eligibility")
     page,selected=1,nil
@@ -28,18 +39,25 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
     GameTooltip:AddLine("Usable at level filters out locked and unverified requirements.",1,1,1,true)
     GameTooltip:AddLine("Select Any eligibility to browse all entries.",1,1,1,true)
   end)
-  button(frame,24,420,131,"Guide buffs: All",function(self)
+  local guideButton=button(filters,10,38,154,"Guide buffs: All",function(self)
     recommended=not recommended
     self.caption:SetText(recommended and "Guide buffs: Only" or "Guide buffs: All")
     page,selected=1,nil
     refresh()
   end)
-  local profileSort=button(frame,24,450,131,"Match spec",function()
-    sortKey,descending,page="stat",false,1
+  local profileSort=button(filters,10,68,154,"Match spec",function()
+    sortKey,descending,page=sortKey=="stat" and "cost" or "stat",false,1
     refresh()
   end)
   hover(profileSort,function()
     GameTooltip:AddLine("Show the selected specialization's preferred food stats first.",1,1,1,true)
+  end)
+  button(filters,10,98,154,"Reset filters",function()
+    eligible,recommended,sortKey,descending,page,selected=false,false,"cost",false,1,nil
+    eligibility.caption:SetText("Any eligibility")
+    guideButton.caption:SetText("Guide buffs: All")
+    filters:Hide()
+    refresh()
   end)
   local price=button(frame,426,69,150,"Prices: Buy",function(self)
     priceMode=priceMode=="buy" and "craft" or "buy"
@@ -47,6 +65,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
     page=1
     refresh()
   end)
+  ui.shift(price,frame,426,69)
   hover(price,function()
     GameTooltip:AddLine("Switch the cost column between finished items and ingredients per use.",1,1,1,true)
   end)
@@ -78,7 +97,12 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
     row.bonus:SetWordWrap(false)
     row.cost=label(row,450,0,135,30,"")
     row.cost:SetJustifyH("RIGHT")
+    ui.shift(row.cost,row,450,0)
+    ui.shift(row.level,row,243,0)
+    ui.shift(row.bonus,row,302,0)
+    ui.stretch(row.nameText,192,30)
     row.effect=label(row,47,25,536,22,"")
+    ui.stretch(row.effect,536,22)
     row:RegisterForClicks("LeftButtonUp","RightButtonUp")
     row:SetScript("OnClick",function(self,mouseButton)
       if mouseButton=="RightButton" then
@@ -124,6 +148,10 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
     local materials=label(section,9,65,576,17,"")
     local restrictions=label(section,9,111,576,18,"")
     for _,line in ipairs({effect,costs,materials,restrictions}) do line:SetWordWrap(false) end
+    ui.stretch(section,594,131)
+    ui.stretch(source,576,30)
+    ui.stretch(effect,576,17)
+    ui.stretch(costs,576,26)
     local reagentIcons={}
     for i=1,6 do
       local texture,hit=ui.iconButton(section,9+(i-1)*96,83,26,function(self) ns.materialTooltip(self.material) end)
@@ -138,8 +166,8 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
       local craftRequirement=entry.skill and (ns.professionNames[entry.profession].." "..entry.skill.."   /   ") or ""
       source:SetText(craftRequirement..(entry.source or "Source under review"))
       local hourly=ns.hourlyCost(quote.buy,entry)
-      local buy="Buy  "..ns.money(quote.buy)
-      local craft="Craft  "..ns.money(quote.craft)
+      local buy="Buy  "..ns.coins(quote.buy)
+      local craft="Craft  "..ns.coins(quote.craft)
       if not quote.craft and quote.craftTotal then craft="Batch  "..ns.money(quote.craftTotal).." (yield unknown)" end
       local upkeep=hourly and "      Buy per hour  "..ns.money(hourly) or ""
       costs:SetText(entry.spell and "Class spell" or (buy.."      "..craft..upkeep))
@@ -165,7 +193,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
   local sections={makeDetail(),makeDetail()}
   local note=label(frame,178,479,570,18,"")
   local status=label(frame,178,505,223,24,"")
-  button(frame,407,498,125,full and "Full Details" or "Compact",function(self)
+  local detailButton=button(frame,625,498,128,full and "Full Details" or "Compact",function(self)
     local anchor=selected or (rows[1].data and rows[1].data.entry)
     full=not full
     db.foodFullDetails=full
@@ -173,6 +201,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
     view.anchor=anchor
     refresh()
   end)
+  ui.shift(detailButton,frame,625,498)
   function view:changePage(delta)
     page=page+delta
     refresh()
@@ -180,8 +209,6 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
   function view:resetPage()
     page,selected=1,nil
   end
-  local prev=button(frame,540,498,100,"Previous",function() view:changePage(full and -2 or -1) end)
-  local nextPage=button(frame,649,498,104,"Next",function() view:changePage(full and 2 or 1) end)
   local _,scrollBounds=ui.scrollBar(frame,function(position) page=position refresh() end)
   function view:populate(query,level,spec,weapon,class)
     local results={}
@@ -195,24 +222,27 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
         results[#results+1]={description=description,entry=entry,quote=ns.consumableQuote(entry),reason=reason,state=state,guide=guide}
       end
     end
+    local applied={}
+    if eligible then applied[#applied+1]="Usable at level" end
+    if recommended then applied[#applied+1]="Guide buffs only" end
+    if sortKey=="stat" then applied[#applied+1]="Match spec" end
+    active:SetText(table.concat(applied,"\n"))
+    toggle.caption:SetText(#applied>0 and "Filters ("..#applied..")" or "Filters")
     profileSort.caption:SetText(sortKey=="stat" and "[ Match spec ]" or "Match spec")
     for key,control in pairs(headers) do control:mark(key==sortKey,descending) end
     ns.sortConsumables(results,sortKey=="cost" and priceMode or sortKey,spec,class,descending)
     local count=full and 2 or #rows
-    local lastPosition=math.max(1,full and (#results-count+1) or math.ceil(#results/count))
+    local lastPosition=math.max(1,#results-count+1)
     if view.anchor then
       for i,result in ipairs(results) do
-        if result.entry==view.anchor then page=full and i or math.ceil(i/count) break end
+        if result.entry==view.anchor then page=i break end
       end
       view.anchor=nil
     end
     page=math.max(1,math.min(page,lastPosition))
-    local first=full and page or ((page-1)*count+1)
-    scrollBounds(page,lastPosition,full)
-    for name,control in pairs(categoryButtons) do
-      control:SetBackdropBorderColor(name==category and 1 or .48,name==category and .81 or .4,name==category and .24 or .31)
-      control.caption:SetText(name==category and ("[ "..name.." ]") or name)
-    end
+    local first=page
+    scrollBounds(page,lastPosition,true)
+    for name,control in pairs(categoryButtons) do control:select(name==category) end
     local open=false
     for i,row in ipairs(rows) do
       row.data=i<=count and results[first+i-1] or nil
@@ -227,18 +257,25 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
       if data then
         local entry=data.entry
         local height=(open or full) and 33 or 53
-        row.band:SetSize(594,height-1)
-        row:SetSize(594,height)
+        row.band:SetSize(db.browserWidth-196,height-1)
+        row:SetSize(db.browserWidth-196,height)
         move(row,frame,168,y)
         local texture=entry.item and ns.itemIcon(entry.item)
         local spellTexture=C_Spell and C_Spell.GetSpellTexture or GetSpellTexture
         if entry.spell and spellTexture then texture=spellTexture(entry.spell) end
         row.picture:SetTexture(texture or "Interface\\Icons\\INV_Misc_Food_15")
         row.nameText:SetText(entry.name)
+        local info=C_Item and C_Item.GetItemInfo or GetItemInfo
+        local quality
+        if entry.item and info then quality=select(3,info(entry.item)) end
+        local color=ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[quality]
+        if color then row.nameText:SetTextColor(color.r,color.g,color.b)
+        else row.nameText:SetTextColor(1,.86,.49) end
+        row.effect:SetTextColor(.77,.76,.71)
         local required=tostring(entry.level or "?")
         row.level:SetText(data.state=="Usable" and required or "|cffff9999"..required.." !|r")
         row.bonus:SetText(entry.stat and ("+"..entry.value.." "..entry.stat) or ns.consumableGroup(entry))
-        row.cost:SetText(entry.spell and "Trainer spell" or ns.money(data.quote[priceMode]))
+        row.cost:SetText(entry.spell and "Trainer spell" or ns.coins(data.quote[priceMode]))
         row.effect:SetShown(height>33)
         row.effect:SetText(data.description..(data.reason and "   |cffff9999"..data.reason.."|r" or ""))
         y=y+height
@@ -252,16 +289,13 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
         end
       end
     end
-    local position=full and (first.."-"..math.min(first+count-1,#results).." of "..#results)
-      or (#results.." items   "..page.." / "..lastPosition)
+    local position=first.."-"..math.min(first+count-1,#results).." of "..#results.." items"
     status:SetText(#results==0 and "No matching consumables." or position)
     if ns.marketAvailable() then
       note:SetText("Hover for quote age and materials. Right-click a recipe to add it to Shopping.")
     else
       note:SetText("Auctionator unavailable. Sources and effects are still available.")
     end
-    prev:SetEnabled(page>1)
-    nextPage:SetEnabled(page<lastPosition)
   end
   return view
 end

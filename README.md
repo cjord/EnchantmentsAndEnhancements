@@ -1,5 +1,8 @@
 # Enchants & Enhancements
 
+**Beta 10** adds an equipped checkmark, gear advice on hover, a missing-only switch, and one scrolling recipe at a time in Full Details. Click an enchant title to return to the list. Options controls the theme, scale, browser width and gear panel width. See the [Forever catalog audit](docs/ForeverCatalog.md) for supported recipes and limitations.
+
+
 A WoW Forever reference for comparing equipped enchants, permanent enhancements, recipe costs and consumables. The beta includes provisional level 60 PvE recommendations for 28 profiles across all nine classes.
 
 ## Install and open

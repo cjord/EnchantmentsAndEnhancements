@@ -96,6 +96,14 @@ local applied,total,unknown=ns.gearCoverage({
   Waist={link="belt",tier="None"},Wrists={tier="Pending"},Feet={tier="Empty"},
 })
 assert(applied==2 and total==3 and unknown==1)
+ns.order={BiS=1,A=2,B=3,C=4,D=5,Utility=6}
+local candidate={link="gloves",slot="Gloves",tier="None",itemLevel=55}
+local advice,grade=ns.gearAdvice(candidate,"Druid","Cat",60)
+assert(advice and grade=="BiS" and advice[5]=="Superior Strength")
+for _,tier in ipairs({"BiS","Utility","Unknown","Empty","Pending"}) do
+  candidate.tier=tier
+  assert(not ns.gearAdvice(candidate,"Druid","Cat",60))
+end
 local reviewed=0
 for _,guide in ipairs(ns.classGuides) do
   local key=guide.class..":"..guide.spec

@@ -30,7 +30,12 @@ ns.sortConsumables(rows,"buy","Restoration")
 assert(rows[1].entry==tea)
 ns.sortConsumables(rows,"stat","Restoration")
 assert(rows[1].entry==tea)
-local oil=catalog["Brilliant Mana Oil"]
+assert(not catalog["Brilliant Mana Oil"] and not catalog["Brilliant Wizard Oil"])
+assert(catalog["Mystery Stew"].recipe[3][1]==2596)
+assert(catalog["Minor Mana Oil"].level==20 and catalog["Minor Mana Oil"].skill==150)
+assert(catalog["Minor Wizard Oil"].level==5 and catalog["Minor Wizard Oil"].skill==5)
+assert(catalog["Lesser Wizard Oil"].level==30 and catalog["Lesser Wizard Oil"].skill==200)
+local oil=catalog["Wizard Oil"]
 local stone=catalog["Dense Weightstone"]
 assert(ns.consumableEligibility(oil,45)=="Unknown")
 assert(ns.consumableEligibility(oil,45,{level=50,subclass=10})=="Usable")
