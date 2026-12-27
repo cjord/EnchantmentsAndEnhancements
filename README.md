@@ -1,0 +1,44 @@
+# Enchants & Enhancements
+
+A WoW Forever reference for comparing equipped enchants, permanent enhancements, recipe costs and consumables. The beta includes provisional level 60 PvE recommendations for 28 profiles across all nine classes.
+
+## Install and open
+
+1. Double-click **Install.cmd** from this checkout, or use `powershell -ExecutionPolicy Bypass -File .\scripts\deploy-local.ps1`.
+2. Restart WoW when installing for the first time or updating the manifest. A Lua-only update can use `/reload`.
+3. Open `/ee` or click the minimap launcher. Left-drag the launcher to move it around the rim.
+
+The installer defaults to `D:\World of Warcraft\_forever_`. Use `-GameRoot` for a different installation. It copies the manifest files, verifies the copy, and keeps the prior version outside AddOns. SavedVariables stay in the game profile. Roll back by closing WoW, moving the new version aside, and restoring the printed backup at `Interface\AddOns\EnchantsAndEnhancements`.
+
+## Browse and compare
+
+- **Enchantments** includes **BiS by slot**, equipped gear, recipe sources, profession skill, material costs, and finished-item quotes when recorded. Hover enhancement and reagent icons for tooltips, or click an enhancement to expand its materials. Use **Filters** for tier, eligibility, profession, recipe knowledge, skill and cost. The footer lists active filters. **Options** switches between Classic and Modern. **Show My Gear** and **Hide My Gear** control the left panel.
+- **Consumables** starts at items usable at your selected level. Browse XP food, potions, weapon buffs and other buffs. Click a header to sort and click again to reverse. **Bonus / type** groups XP food by stat and strength. **Prices** switches between buy and craft cost per use. **Match spec** prioritizes preferred stats. Potion groups include healing, mana, offense and defense. Use **Guide buffs** to see only the recommendations for that profile.
+- **Shopping** saves recipes for this character. Right-click an enchantment or craftable buff to add or remove it. Change the number of crafts and check combined reagent needs against carried bags. Select **Copy missing** for plain text or **Auctionator export** for exact searches with quantities, then press Ctrl+C. Pasting into Auctionator Shopping's import updates the `EE Missing Reagents` list.
+- Enter a level in the lower-left field and press Enter to preview. Click **Preview** to return to your actual level. Equipped gear always shows the real character.
+- Open your own profession window to populate recipe knowledge. The addon scans recognized self-owned windows and displays recorded data for that character.
+- Auctionator is optional. Prices are cached estimates. Use `/ee status` for client and market diagnostics and `/ee gear` for recognized and unresolved equipped enchant IDs. `/ee restoration gloves` still searches the enchant catalog in chat.
+
+## Test and package
+
+Run from the checkout root with Lua 5.1 and PowerShell.
+
+```powershell
+lua scripts/test-market.lua
+lua scripts/test-guides.lua
+lua scripts/test-shopping.lua
+lua scripts/test-professions.lua
+lua scripts/test-consumables.lua
+lua scripts/test-window.lua
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-beta.ps1
+```
+
+For an optional integration test, run `lua scripts/test-auctionator.lua "D:/World of Warcraft/_forever_/Interface/AddOns/Auctionator/Source"`. It uses the installed price and age functions with a controlled cache and checks the import of an exported shopping list. Live auction prices still need an in-game comparison.
+
+The package script builds a runtime-only ZIP in `dist`, then validates that exact archive against a temporary clean installation and an upgrade with a SavedVariables fixture. See the [live test matrix](docs/Local-Test.md) and [release draft](docs/Release.md).
+
+[Development plan](docs/Plan.md) ? [Tier evidence](docs/Tiers.md) ? [Consumable evidence](docs/Consumables.md) ? [Design](docs/Design.md)
+[All-class guide sources](docs/ClassGuides.md)
+
+[Current gaps and verification status](docs/Gaps.md)
