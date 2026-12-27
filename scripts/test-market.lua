@@ -12,7 +12,7 @@ assert(ns.quote(row)==700)
 held=12
 local total,lines=ns.quote(row)
 assert(total==700 and lines[2]:find("12/2") and lines[#lines]:find("3 days ago"))
-assert(ns.money(12345)=="1g 23s 45c")
+assert(ns.money(12345)=="|cffffd34e1g|r |cffc7d3e023s|r |cffec955c45c|r")
 api.GetAuctionPriceByItemID=function(_,id) if id==11176 then return 100 end end
 assert(ns.quote(row)==nil)
 api.GetAuctionPriceByItemID=function() error("not ready") end
@@ -66,5 +66,5 @@ assert(ns.itemQuote(1)==110 and ns.itemQuote(1)==110 and reads==1)
 assert(ns.itemQuote(2)==110 and reads==2)
 ns.endMarketRead()
 assert(ns.itemQuote(1)==110 and reads==3)
-assert(ns.money(99.7)=="0g 01s 00c")
+assert(ns.money(99.7)=="|cffffd34e0g|r |cffc7d3e001s|r |cffec955c00c|r")
 print("Market, equipped enchant and eligibility checks passed")

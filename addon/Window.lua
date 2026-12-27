@@ -105,12 +105,12 @@ local function build()
   local tabQueries={enchants="",consumables="",shopping=""}
   local changingTab=false
   local foodView,switchTab
-  local enchantsTab=button(w,240,20,100,"Enchantments",function() switchTab("enchants") end)
-  local foodTab=button(w,344,20,99,"Consumables",function() switchTab("consumables") end)
-  local shoppingTab=button(w,447,20,81,"Shopping",function() switchTab("shopping") end)
-  local search=place(CreateFrame("EditBox",nil,w,"InputBoxTemplate"),w,34,20,192,24)
+  local enchantsTab=button(w,322,20,104,"Enchantments",function() switchTab("enchants") end)
+  local foodTab=button(w,431,20,103,"Consumables",function() switchTab("consumables") end)
+  local shoppingTab=button(w,539,20,90,"Shopping",function() switchTab("shopping") end)
+  local search=place(CreateFrame("EditBox",nil,w,"InputBoxTemplate"),w,150,20,159,24)
   search:SetAutoFocus(false)
-  local hint=label(w,37,20,180,24,"Search enchantments...")
+  local hint=label(w,153,20,155,24,"Search enchantments...")
   search:SetScript("OnEscapePressed",function(self) self:SetText("") self:ClearFocus() end)
   search:SetScript("OnEnterPressed",function(self) self:ClearFocus() end)
   local close=CreateFrame("Button",nil,w,"UIPanelCloseButton")
@@ -119,44 +119,44 @@ local function build()
   local previewLevel
   local slot,page="Gloves",1
   local menu=place(CreateFrame("Frame",nil,w,"BackdropTemplate"),w,24,99,176,275)
-  local settings=place(CreateFrame("Frame",nil,w,"BackdropTemplate"),w,501,49,250,352)
-  for _,panel in ipairs({menu,settings}) do
+  local settings=place(CreateFrame("Frame",nil,w,"BackdropTemplate"),w,490,49,250,108)
+  local enchantFilters=place(CreateFrame("Frame",nil,w,"BackdropTemplate"),w,326,98,250,245)
+  for _,panel in ipairs({menu,settings,enchantFilters}) do
     panel:SetFrameLevel(w:GetFrameLevel()+30)
     panel:EnableMouse(true)
     panel:Hide()
   end
-  w:SetScript("OnHide",function() finishDrag() menu:Hide() settings:Hide() end)
-  button(w,629,20,98,"Options",function() menu:Hide() settings:SetShown(not settings:IsShown()) end)
+  w:SetScript("OnHide",function() finishDrag() menu:Hide() settings:Hide() enchantFilters:Hide() end)
+  button(w,634,20,100,"Options",function() menu:Hide() enchantFilters:Hide() settings:SetShown(not settings:IsShown()) end)
   label(settings,14,10,200,22,"Appearance","title")
   local themes={}
   for i,theme in ipairs({"Classic","Modern"}) do
     themes[theme]=button(settings,12,37+(i-1)*30,216,theme,function()
       db.theme=theme
-      settings:Hide()
+      settings:Hide() enchantFilters:Hide()
       skin()
       refresh()
     end)
   end
-  local enchantFilters=place(CreateFrame("Frame",nil,settings),settings,0,0,250,350)
-  label(enchantFilters,14,106,200,20,"Enchant filters","title")
+  label(enchantFilters,14,10,200,20,"Enchant filters","title")
   local filters={}
   local filterButtons={}
   local function cycleFilter(field,y,values)
-    local control=button(enchantFilters,12,y,226,values[1],function(self)
+    local control=button(enchantFilters,12,y-96,226,values[1],function(self)
       filters[field]=(filters[field] or 1)%#values+1
       self.caption:SetText(values[filters[field]])
       page=1
       refresh()
     end)
-    filterButtons[#filterButtons+1]={control=control,default=values[1]}
+    filterButtons[#filterButtons+1]={control=control,default=values[1],field=field,values=values}
   end
   cycleFilter("eligible",130,{"Eligibility: All","Eligibility: No known blocker"})
-  cycleFilter("tier",158,{"Tier: All","Tier: BiS","Tier: A","Tier: B","Tier: C","Tier: D","Tier: Utility","Tier: Unranked"})
+  cycleFilter("tier",158,{"Tier: All","Tier: BiS","Tier: A","Tier: B","Tier: C","Tier: D","Tier: Utility"})
   cycleFilter("profession",186,{"Profession: All","Profession: Enchanting","Profession: Leatherworking","Profession: Engineering","Profession: Blacksmithing"})
   cycleFilter("ownership",214,{"Recipes: All","Recipes: Learned","Recipes: Unlearned","Recipes: Unknown"})
   local function numericFilter(field,y,title,digits)
-    label(enchantFilters,15,y,153,24,title)
-    local entry=place(CreateFrame("EditBox",nil,enchantFilters,"InputBoxTemplate"),enchantFilters,170,y,62,24)
+    label(enchantFilters,15,y-96,153,24,title)
+    local entry=place(CreateFrame("EditBox",nil,enchantFilters,"InputBoxTemplate"),enchantFilters,170,y-96,62,24)
     entry:SetAutoFocus(false)
     entry:SetNumeric(true)
     entry:SetMaxLetters(digits)
@@ -171,7 +171,8 @@ local function build()
   end
   local goldLimit=numericFilter("gold",243,"Max material cost (g)",7)
   local skillLimit=numericFilter("skill",269,"Max crafting skill",4)
-  button(enchantFilters,12,303,226,"Reset filters",function()
+  button(enchantFilters,12,207,226,"Reset filters",function()
+    enchantFilters:Hide()
     filters={}
     for _,entry in ipairs(filterButtons) do entry.control.caption:SetText(entry.default) end
     goldLimit:SetText("")
@@ -181,7 +182,7 @@ local function build()
   end)
   local choices={}
   local function dropdown(kind)
-    settings:Hide()
+    settings:Hide() enchantFilters:Hide()
     if menu:IsShown() and menu.kind==kind then menu:Hide() return end
     menu.kind=kind
     local list=kind=="class" and classes or profiles[db.class]
@@ -230,27 +231,46 @@ local function build()
       slot=s
       page=1
       menu:Hide()
-      settings:Hide()
+      settings:Hide() enchantFilters:Hide()
       refresh()
     end)
     rail[s]:SetSize(131,22)
     rail[s].caption:SetSize(121,22)
     enchantOnly[#enchantOnly+1]=rail[s]
   end
-  enchantOnly[#enchantOnly+1]=label(w,178,119,80,22,"Tier","heading")
-  enchantOnly[#enchantOnly+1]=label(w,262,119,330,22,"Enhancement","heading")
-  local sortModes={"Sort: Tier","Cost: Low to high","Cost: High to low"}
-  local sortMode=1
-  local sort=button(w,426,69,150,"Sort: Tier",function(self)
-    sortMode=sortMode%#sortModes+1
-    self.caption:SetText(sortModes[sortMode])
-    page=1
-    refresh()
+  local function column(parent,x,width,title,action)
+    local b=place(CreateFrame("Button",nil,parent),parent,x,115,width,26)
+    b.caption=label(b,0,0,width,26,title,"heading")
+    b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
+    b:SetScript("OnClick",action)
+    function b:mark(active,descending)
+      self.caption:SetText(title..(active and (descending and " v" or " ^") or ""))
+    end
+    return b
+  end
+  local sortKey,descending="tier",false
+  local headers={}
+  local function headerButton(key,x,width,title)
+    local control=column(w,x,width,title,function()
+      descending=sortKey==key and not descending
+      sortKey,page=key,1
+      refresh()
+    end)
+    headers[key]=control
+    enchantOnly[#enchantOnly+1]=control
+    return control
+  end
+  headerButton("tier",178,80,"Tier")
+  headerButton("name",262,220,"Enhancement")
+  local slotTitle=headerButton("slot",486,115,"Slot")
+  headerButton("cost",610,143,"Material cost")
+  local filterToggle=button(w,426,69,150,"Filters",function()
+    menu:Hide()
+    settings:Hide()
+    enchantFilters:SetShown(not enchantFilters:IsShown())
   end)
-  enchantOnly[#enchantOnly+1]=sort
+  enchantOnly[#enchantOnly+1]=filterToggle
   button(w,590,69,163,"Refresh prices",function() refresh() end)
-  local slotTitle=label(w,486,119,115,22,"Slot","heading")
-  enchantOnly[#enchantOnly+1]=label(w,610,119,143,22,"Material cost","heading")
   local function move(f,parent,x,y)
     f:ClearAllPoints()
     f:SetPoint("TOPLEFT",parent,"TOPLEFT",x,-y)
@@ -333,13 +353,15 @@ local function build()
     gearRows[i]=b
   end
   label(gear,16,521,255,17,"Provisional tiers for the selected spec")
-  button(w,535,20,86,"My Gear",function()
+  local gearToggle=button(w,24,20,110,db.hideGear and "Show My Gear" or "Hide My Gear",function(self)
     db.hideGear=gear:IsShown()
+    self.caption:SetText(db.hideGear and "Show My Gear" or "Hide My Gear")
     gear:SetShown(not db.hideGear)
     layout()
     restorePosition()
   end)
   gear:SetShown(not db.hideGear)
+  hover(gearToggle,function() GameTooltip:AddLine("Toggle the equipped gear panel on the left.") end)
   local function updateGear(snapshot)
     profile:SetText(db.class.."  /  "..(names[db.spec] or db.spec))
     for i,pair in ipairs(ns.gearSlots) do
@@ -354,7 +376,7 @@ local function build()
       local hex=colors[tier] or "646464"
       b.bar:SetColorTexture(tonumber(hex:sub(1,2),16)/255,tonumber(hex:sub(3,4),16)/255,tonumber(hex:sub(5,6),16)/255,1)
       b.icon:SetTexture(texture or "Interface\\PaperDoll\\UI-Backpack-EmptySlot")
-      b.slotLabel:SetText(b.slot)
+      b.slotLabel:SetText(({Shoulders="Shoulder",["Main hand"]="Main",["Off-hand weapon"]="Off wpn",["Two-hand"]="2-Hand",["Off hand"]="Off"})[b.slot] or b.slot)
       local item=link and link:match("%[(.-)%]") or (texture and "Loading" or "-")
       b.item:SetText("|cff"..(colors[tier] or "bbbbbb")..item.."|r")
       b.rank:SetText(tierText(tier))
@@ -366,26 +388,33 @@ local function build()
   local size=6
   local full=db.fullDetails==true
   local function createDetail()
-    local detail=place(CreateFrame("Frame",nil,w),w,168,0,594,137)
-    local summary=label(detail,9,0,575,43,"")
-    local breakdown=label(detail,9,119,575,18,"")
+    local detail=place(CreateFrame("Frame",nil,w),w,168,0,594,131)
+    local sourceLine=label(detail,9,0,575,15,"","heading")
+    local effectLine=label(detail,9,15,575,15,"")
+    local summary=label(detail,9,30,575,15,"")
+    local breakdown=label(detail,9,114,575,16,"")
+    for _,line in ipairs({sourceLine,effectLine,summary,breakdown}) do line:SetWordWrap(false) end
     local reagents={}
     for i=1,6 do
-      local b=place(CreateFrame("Button",nil,detail),detail,10,42+(i-1)*13,570,13)
-      b.icon=icon(b,0,0,12)
-      b.text=label(b,20,0,550,13,"")
+      local b=place(CreateFrame("Button",nil,detail),detail,9+((i-1)%2)*291,45+math.floor((i-1)/2)*23,287,23)
+      b.icon=icon(b,0,0,22)
+      b.text=label(b,27,0,170,23,"")
+      b.text:SetWordWrap(false)
+      b.price=label(b,198,0,86,23,"")
+      b.price:SetJustifyH("RIGHT")
+      b.price:SetWordWrap(false)
       hover(b,function(self) ns.materialTooltip(self.material) end)
       reagents[i]=b
     end
     local function expand(r,materials,tip,requirement,comparison,finishedPrice,finishedAge,hasOutput,ownership)
-      local application=requirement and (requirement.."  /  ") or ""
       local readiness=ns.materialReadiness(materials)
       local materialLabel=readiness and ("Bags / needed. "..readiness) or "Materials not recorded."
-      local effect=full and (ns.effectText(r).."  /  ") or ""
       local source=ns.recipeSource(r)
       if ownership=="Learned" then source=source.."  |cffffd85cLearned|r"
       elseif ownership then source=source.."  |cffaaaaaa"..ownership.."|r" end
-      summary:SetText(source.."\n"..effect..application..materialLabel.."\n"..comparison)
+      sourceLine:SetText(source)
+      effectLine:SetText(ns.effectText(r)..(requirement and ("    "..requirement) or ""))
+      summary:SetText(materialLabel.."    "..comparison)
       local priceText=materials and tip[#materials+2] or "Material cost N/A"
       if hasOutput then priceText=priceText.."    |    Finished item "..ns.money(finishedPrice) end
       if finishedPrice then priceText=priceText.." ("..ns.quoteAge(finishedAge)..")" end
@@ -398,8 +427,8 @@ local function build()
           b.icon:SetTexture(m.icon or "Interface\\Icons\\INV_Misc_QuestionMark")
           local count=(m.held or "?").."/"..m.qty
           local color=not m.held and "aaaaaa" or m.held>=m.qty and "80df88" or "ff8888"
-          local pricing=m.nonmarket or (ns.money(m.price).." each   "..ns.money(m.price and m.price*m.qty).."   "..m.age)
-          b.text:SetText("|cff"..color..count.."|r   "..m.name.."    "..pricing)
+          b.text:SetText("|cff"..color..count.."|r  "..m.name)
+          b.price:SetText(m.nonmarket and "Nonmarket" or ns.money(m.price and m.price*m.qty))
         end
       end
     end
@@ -447,7 +476,7 @@ local function build()
       GameTooltip:AddLine(ns.shoppingSelected(db,"enchant",r) and "Right-click to remove from Shopping" or "Right-click to save to Shopping")
     end
     hover(b,enhancementTooltip)
-    b.icon,b.iconHit=iconButton(b,59,2,24,function() enhancementTooltip(b,true) end,
+    b.icon,b.iconHit=iconButton(b,55,1,30,function() enhancementTooltip(b,true) end,
       function(_,mouseButton) b:GetScript("OnClick")(b,mouseButton) end)
     lines[i]=b
   end
@@ -501,7 +530,7 @@ local function build()
     enchantOnly[#enchantOnly+1]=control
   end
   foodView=ns.createConsumableWindow(w,{
-    place=place,label=label,button=button,icon=icon,iconButton=iconButton,hover=hover,move=move,scrollBar=scrollBar,
+    column=column,place=place,label=label,button=button,icon=icon,iconButton=iconButton,hover=hover,move=move,scrollBar=scrollBar,
   },db,function() refresh() end)
   local shoppingView=ns.createShoppingWindow(w,{place=place,label=label,button=button,iconButton=iconButton,hover=hover},db,function() refresh() end)
   switchTab=function(target)
@@ -511,10 +540,8 @@ local function build()
     local isFood=tab=="consumables"
     local isShopping=tab=="shopping"
     local isEnchant=tab=="enchants"
-    settings:Hide()
+    settings:Hide() enchantFilters:Hide()
     menu:Hide()
-    enchantFilters:SetShown(isEnchant)
-    settings:SetSize(250,isEnchant and 352 or 108)
     for _,control in ipairs(enchantOnly) do control:SetShown(isEnchant) end
     foodView.frame:SetShown(isFood)
     shoppingView.frame:SetShown(isShopping)
@@ -618,21 +645,22 @@ local function build()
       end
     end
     rows=included
+    if not catalog and sortKey=="slot" then sortKey,descending="tier",false end
+    for key,control in pairs(headers) do control:mark(key==sortKey,descending) end
+    local function sortValue(row)
+      if sortKey=="cost" then return costs[row] end
+      if sortKey=="name" then return ns.displayName(row) end
+      if sortKey=="slot" then return row[3] end
+      return ns.order[row[4]] or 7
+    end
     table.sort(rows,function(a,b)
-      if bisOnly and sortMode==1 and a[3]~=b[3] then
-        for _,equipmentSlot in ipairs(slots) do
-          if equipmentSlot==a[3] then return true end
-          if equipmentSlot==b[3] then return false end
-        end
+      local x,y=sortValue(a),sortValue(b)
+      if x~=y then
+        if x==nil then return false end
+        if y==nil then return true end
+        if descending then return x>y end
+        return x<y
       end
-      if sortMode~=1 and costs[a]~=costs[b] then
-        if not costs[a] then return false end
-        if not costs[b] then return true end
-        if sortMode==2 then return costs[a]<costs[b] end
-        return costs[a]>costs[b]
-      end
-      local x,y=ns.order[a[4]] or 7,ns.order[b[4]] or 7
-      if x~=y then return x<y end
       if a[5]==b[5] then return a[3]<b[3] end
       return a[5]<b[5]
     end)
@@ -662,7 +690,7 @@ local function build()
     for _,detail in ipairs(details) do detail.frame:Hide() end
     local detailIndex=0
     local y=146
-    local height=(full or open) and 30 or 53
+    local height=(full or open) and 33 or 53
     for i,b in ipairs(lines) do
       local r=b.row
       b:SetShown(r~=nil)
@@ -676,7 +704,7 @@ local function build()
         b.comparison,b.isEquipped=ns.compareGear(r,gear)
         b.ownership=ns.recipeOwnership(ns.recipeProfession(r))
         b.finishedPrice,b.finishedAge,b.outputID=ns.outputQuote(r)
-        b.rank:SetText(b.blocked and "|cffff8888Locked|r" or tierText(r[4]))
+        b.rank:SetText(tierText(r[4])..(b.blocked and " |cffff8888!|r" or ""))
         b.icon:SetTexture(ns.icon(r))
         b.nameText:SetText(ns.displayName(r))
         b.slotText:SetShown(catalog)
@@ -694,7 +722,7 @@ local function build()
           detail.frame:SetShown(true)
           detail.render(r,reagentLists[r],tips[r],b.blocked or b.requirement,b.comparison,
             b.finishedPrice,b.finishedAge,b.outputID,b.ownership)
-          y=y+137
+          y=y+131
         end
       end
     end
@@ -705,6 +733,20 @@ local function build()
         if row.key==selected then note:SetText("Oldest known material quote: "..ns.quoteAge(ages[row.row])) end
       end
     end
+    local active={}
+    for _,item in ipairs(filterButtons) do
+      local index=filters[item.field] or 1
+      local fixed=bisOnly and item.field=="tier"
+      item.control:SetEnabled(not fixed)
+      item.control.caption:SetText(fixed and "Tier: BiS (fixed)" or item.values[index])
+      if not fixed and index>1 then
+        active[#active+1]=item.field=="eligible" and "Eligible" or item.values[index]:gsub("^Profession: ",""):gsub("^Recipes: ","")
+      end
+    end
+    if filters.gold then active[#active+1]="Max "..filters.gold.."g" end
+    if filters.skill then active[#active+1]="Skill <= "..filters.skill end
+    filterToggle.caption:SetText(#active>0 and "Filters ("..#active..")" or "Filters")
+    if #active>0 then note:SetText("|cffffd85cFilters|r   "..table.concat(active,"  /  ")) end
     local position=full and (first.."-"..math.min(first+pageSize-1,#rows).." of "..#rows)
       or (#rows.." entries   "..page.." / "..lastPosition)
     status:SetText(#rows==0 and "No matching entries." or position)
@@ -743,7 +785,7 @@ local function build()
       if modern then t:SetColorTexture(.09,.12,.17,1)
       else t:SetColorTexture(.105+shade,.083+shade,.055+shade,1) end
     end
-    for _,panel in ipairs({w,gear,menu,settings}) do
+    for _,panel in ipairs({w,gear,menu,settings,enchantFilters}) do
       panel:SetBackdrop(modern and flat or ((panel==w or panel==gear) and stone or brass))
       if modern then
         panel:SetBackdropColor(.055,.07,.10,1)

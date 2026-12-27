@@ -30,7 +30,7 @@ end
 function ns.money(n)
   if n==nil then return "N/A" end
   n=math.floor(n+.5)
-  return string.format("%dg %02ds %02dc",math.floor(n/10000),math.floor(n/100)%100,n%100)
+  return string.format("|cffffd34e%dg|r |cffc7d3e0%02ds|r |cffec955c%02dc|r",math.floor(n/10000),math.floor(n/100)%100,n%100)
 end
 function ns.quoteAge(n)
   if not n then return "age unknown" end
