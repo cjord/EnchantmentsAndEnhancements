@@ -395,7 +395,7 @@ end
 local priorities={
   melee={Strength="A",Agility="A",["Attack Power"]="A",["Weapon Damage"]="B",Stamina="C"},
   hunter={Agility="A",["Attack Power"]="A",Intellect="B",Stamina="C",Strength="D"},
-  tank={Stamina="A",Defense="A",Armor="B",Agility="B",Strength="B",["Attack Power"]="C",["Weapon Damage"]="C"},
+  tank={Stamina="A",Health="A",Defense="A",Armor="B",Agility="B",Strength="B",["Attack Power"]="C",["Weapon Damage"]="C"},
   healer={Healing="A",Spirit="A",Intellect="A",Stamina="C"},
   caster={["Spell Damage"]="A",Intellect="A",Spirit="B",Stamina="C"},
 }
@@ -422,11 +422,17 @@ function ns.alternativeRank(slot,name,class,spec)
   if not role then return "-" end
   local stats=ns.enhancementStats(slot,name)
   if stats and (stats.Mining or stats.Herbalism or stats.Skinning or stats.Fishing) then return "Utility" end
+  if slot=="Ranged" and class~="Hunter" then
+    return (class=="Warrior" or class=="Rogue") and "Utility" or "D"
+  end
   if special[name] then return special[name] end
   if situational[name] then return situational[name][role] or "D" end
   local best=4
   for stat in pairs(stats or {}) do
     local rank=priorities[role][stat]
+    if stat=="Health" and role~="tank" then rank="C" end
+    -- A healing-focused enchant may carry a smaller secondary damage bonus.
+    if stat=="Spell Damage" and role=="caster" and stats.Healing and stats.Healing>stats[stat] then rank="B" end
     if class=="Paladin" and spec=="Protection" and (stat=="Spell Damage" or stat=="Holy Damage") then rank="B" end
     if stat=="Nature Damage" and class=="Shaman" and spec=="Elemental" then rank="A" end
     if stat=="Arcane Damage" and (spec=="Arcane" or spec=="Balance") then rank="A" end

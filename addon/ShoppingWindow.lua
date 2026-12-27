@@ -6,9 +6,19 @@ function ns.createShoppingWindow(parent,ui,db,refresh)
   frame:Hide()
   local recipePage,materialPage=1,1
   local recipeSize,materialSize=8,12
-  label(frame,32,8,262,24,"Saved recipes","heading")
-  label(frame,329,8,290,24,"Combined materials","heading")
-  label(frame,640,8,105,24,"Bags / needed","heading")
+  local recipesReverse,materialKey,materialsReverse=false,"name",false
+  local recipeHeader=ui.column(frame,32,262,"Saved recipes",function()
+    recipesReverse,recipePage=not recipesReverse,1
+    refresh()
+  end,6)
+  local function sortMaterials(key)
+    materialsReverse=materialKey==key and not materialsReverse
+    materialKey,materialPage=key,1
+    refresh()
+  end
+  local materialHeader=ui.column(frame,329,290,"Combined materials",function() sortMaterials("name") end,6)
+  local countHeader=ui.column(frame,630,125,"Bags / needed",function() sortMaterials("short") end,6)
+  ui.hover(countHeader,function() GameTooltip:AddLine("Sort by quantity missing from your bags.") end)
   local instruction=label(frame,32,367,710,25,"Right-click an enchantment or craftable buff to save it.")
   local recipes,materials={},{}
   local function visibleRow(y)
@@ -58,6 +68,26 @@ function ns.createShoppingWindow(parent,ui,db,refresh)
   end)
   return {frame=frame,render=function()
     local saved,combined=ns.shoppingDetails(db)
+    recipeHeader:mark(true,recipesReverse)
+    materialHeader:mark(materialKey=="name",materialsReverse)
+    countHeader:mark(materialKey=="short",materialsReverse)
+    if recipesReverse then
+      table.sort(saved,function(a,b)
+        if a.name==b.name then return a.key>b.key end
+        return a.name>b.name
+      end)
+    end
+    table.sort(combined,function(a,b)
+      local x,y=a[materialKey],b[materialKey]
+      if x~=y then
+        if x==nil then return false end
+        if y==nil then return true end
+        if materialsReverse then return x>y end
+        return x<y
+      end
+      if a.name==b.name then return a.id<b.id end
+      return a.name<b.name
+    end)
     local lastRecipe=math.max(1,math.ceil(#saved/recipeSize))
     local lastMaterial=math.max(1,math.ceil(#combined/materialSize))
     recipePage=math.min(lastRecipe,math.max(1,recipePage))
