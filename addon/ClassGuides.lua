@@ -310,7 +310,7 @@ ns.classGuides={
     ["Back"]="Agility",
     ["Chest"]="Greater Stats",
     ["Wrists"]={"Superior Agility", "Superior Strength"},
-    ["Gloves"]={"Superior Agility", "Superior Strength"},
+    ["Gloves"]="Superior Strength",
     ["Legs"]={"Voracity (Agility)", "Voracity (Strength)"},
     ["Feet"]="Greater Agility",
     ["Two-hand"]="Superior Impact",
@@ -409,8 +409,7 @@ local situational={
   Absorption={tank="B",melee="C"},
   Crusader={melee="A",tank="B"},["Fiery Weapon"]={melee="B",tank="C"},
   Recovery={tank="A",melee="C"},Revelation={caster="A",healer="B"},
-  Insight={healer="A",caster="B"},Dodge={tank="A",melee="C"},
-  Subtlety={caster="B",healer="B",melee="B",hunter="B"},
+  Insight={healer="A",caster="B"},
   ["Critical Strike"]={tank="B",caster="A",healer="B"},
   ["Lesser Block"]={tank="A"},
   ["Iron Shield Spike"]={tank="D"},["Mithril Shield Spike"]={tank="C"},["Thorium Shield Spike"]={tank="B"},
@@ -431,7 +430,7 @@ options("Warrior",{"Arms","Fury"},{
 })
 options("Warrior",{"Protection"},{
   "Head/Constitution","Legs/Constitution","Main hand/Crusader",
-  "Gloves/Superior Agility","Neck/Agility","Feet/Speed",
+  "Neck/Agility","Feet/Speed",
 })
 options("Paladin",{"Protection"},{
   "Head/Constitution","Head/Rapidity","Neck/Spell Power",
@@ -449,7 +448,7 @@ options("Paladin",{"Retribution"},{
   "Two-hand/Spellblasting","Two-hand/Crusader","Feet/Greater Agility",
 })
 options("Hunter",{"Beast Mastery","Marksmanship"},{
-  "Back/Subtlety","Wrists/Greater Agility","Gloves/Agility",
+  "Wrists/Greater Agility","Gloves/Agility",
   "Feet/Minor Speed","Feet/Greater Agility","Off-hand weapon/Agility",
 })
 options("Hunter",{"Survival"},{
@@ -468,19 +467,19 @@ options("Priest",{"Discipline"},{
   "Neck/Spell Power",
 })
 options("Priest",{"Shadow"},{
-  "Back/Subtlety","Back/Greater Resistance","Chest/Greater Stats",
+  "Back/Greater Resistance","Chest/Greater Stats",
   "Gloves/Mystic Rugged","Legs/Mystic Rugged",
 })
 options("Shaman",{"Elemental"},{
-  "Main hand/Revelation","Gloves/Natural Power","Back/Subtlety",
+  "Main hand/Revelation","Gloves/Natural Power",
   "Chest/Mystic Rugged",
 })
 options("Shaman",{"Enhancement"},{
-  "Gloves/Minor Haste","Gloves/Superior Strength","Back/Subtlety",
+  "Gloves/Minor Haste","Gloves/Superior Strength",
   "Head/Arcanum of Focus","Legs/Forceful Rugged","Feet/Forceful Rugged",
 })
 options("Shaman",{"Restoration"},{
-  "Back/Subtlety","Chest/Mystic Rugged","Feet/Mystic Rugged",
+  "Chest/Mystic Rugged","Feet/Mystic Rugged",
   "Two-hand/Mighty Healing Power",
 })
 options("Mage",{"Arcane","Fire","Frost"},{
@@ -500,17 +499,17 @@ options("Druid",{"Cat"},{
   "Back/Lesser Agility",
 })
 options("Druid",{"Bear"},{
-  "Back/Dodge","Back/Agility","Chest/Wild Leather",
+  "Back/Agility","Chest/Wild Leather",
   "Gloves/Wild Leather","Legs/Wild Leather","Feet/Wild Leather",
   "Feet/Speed",
 })
 options("Druid",{"Restoration"},{
-  "Back/Subtlety","Chest/Major Intellect","Wrists/Superior Intellect",
+  "Chest/Major Intellect","Wrists/Superior Intellect",
   "Gloves/Minor Haste","Feet/Spirit","Feet/Greater Stamina",
   "Two-hand/Mighty Healing Power",
 })
 options("Druid",{"Balance"},{
-  "Back/Greater Resistance","Back/Subtlety","Chest/Greater Stats",
+  "Back/Greater Resistance","Chest/Greater Stats",
   "Legs/Mystic Rugged","Feet/Speed",
 })
 

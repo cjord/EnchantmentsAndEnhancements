@@ -33,7 +33,7 @@ ns.consumables={
   food("Crab Cake",2683,5,"Intellect",3,{2544,{2674,1},{2678,1}},75,"Cooking trainer",1),
   food("Royal Tea",249866,5,"Healing Power",7,{1249958,{1179,1},{785,2}},100,"Recipe from Windshear Geomancers in Stonetalon Mountains",1),
   food("Roast Raptor",12210,15,"Intellect",5,{15855,{12184,1},{2692,1}},175,"Recipe from cooking suppliers",1),
-  food("Mystery Stew",12214,15,"Stamina",5,{15865,{12037,1},{2594,1}},175,"Recipe: Mystery Stew",1),
+  food("Mystery Stew",12214,15,"Stamina",5,{15865,{12037,1},{2596,1}},175,"Recipe: Mystery Stew",1),
   food("Runn Tum Tuber Surprise",18254,35,"Intellect",15,{22761,{18255,1},{3713,1}},275,"Recipe from Pusillin in Dire Maul East",1),
   food("Nightfin Soup",13931,35,"Spell Damage",22,{18243,{13759,1},{159,1}},250,"Recipe from Gikkix in Tanaris",1),
   food("Sage's Tea",249870,45,"Healing Power",44,{1249962,{8766,1},{13465,2}},250,"Recipe from Deadwind Ogre Mages in Deadwind Pass",1),

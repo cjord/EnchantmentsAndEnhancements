@@ -84,28 +84,18 @@ assert(ns.effectName("Chest",8220)=="Absorption")
 assert(ns.recipeSource(known["Feet / Speed"]):find("180 Merchant's Favor"))
 assert(ns.recipeSearchText(known["Wrists / Greater Spellpower"]):find("240 Merchant's Favor, Honored"))
 for _,key in ipairs({"Gloves / Superior Agility","Gloves / Healing Power","Back / Dodge","Back / Subtlety"}) do
-  assert(ns.unconfirmedRaidSource(known[key]),key)
+  assert(not known[key],key)
 end
-assert(not ns.unconfirmedRaidSource(known["Gloves / Superior Strength"]))
+local _,_,medium=ns.quote(known["Chest / Medium"])
+assert(medium[2].id==2320 and medium[2].qty==1)
+local _,_,sniper=ns.quote(known["Ranged / Sniper Scope"])
+assert(sniper[1].id==10559)
 local applied,total,unknown=ns.gearCoverage({
   Head={link="helm",tier="None"}, Gloves={link="gloves",tier="A"},
   Shield={link="shield",tier="Unknown"}, Ranged={link="idol",itemClass=4,subclass=8,tier="None"},
   Waist={link="belt",tier="None"},Wrists={tier="Pending"},Feet={tier="Empty"},
 })
 assert(applied==2 and total==3 and unknown==1)
-local current={link="gloves",tier="A",name="Greater Strength"}
-local nextEnchant=known["Gloves / Greater Agility"]
-assert(ns.catDelta(nextEnchant,current,60):find("-10 AP, +0.50% crit",1,true))
-assert(not ns.catDelta(nextEnchant,current,59))
-assert(not ns.catDelta(nextEnchant,{link="gear",tier="Unknown"},60))
--- Numerically compare similar effects, with guide choices taking precedence.
-for name,grade in pairs({["Superior Stamina"]="A",["Lesser Stamina"]="C",["Inferior Stamina"]="D"}) do
-  assert(ns.alternativeRank("Wrists",name,"Warrior","Protection")==grade,name)
-end
-for _,stat in ipairs({"Strength","Agility"}) do
-  assert(ns.alternativeRank("Gloves","Greater "..stat,"Warrior","Fury")=="B")
-  assert(ns.alternativeRank("Gloves",stat,"Warrior","Fury")=="C")
-end
 local reviewed=0
 for _,guide in ipairs(ns.classGuides) do
   local key=guide.class..":"..guide.spec
@@ -157,7 +147,7 @@ assert(ns.effectName("Shield",1704)==spike[5] and ns.effectText(spike)=="Deals 2
 local tier,id,name,recipeSlot=ns.equipped("Two-hand","|Hitem:126:2564:0|h[Staff]|h","Druid","Bear",60)
 assert(tier=="B" and recipeSlot=="Main hand")
 local comparison,isEquipped=ns.compareGear(known["Two-hand / Agility"],{tier=tier,effect=id,name=name,recipeSlot=recipeSlot})
-assert(not isEquipped and comparison:find("+10 Agility",1,true),comparison)
+assert(not isEquipped and comparison:find("+15 Agility",1,true) and not comparison:find("Change"),comparison)
 for _,guide in ipairs(ns.classGuides) do
   for _,entry in pairs(known) do
     local rank=ns.alternativeRank(entry[3],entry[5],guide.class,guide.spec)

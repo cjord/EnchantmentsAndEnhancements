@@ -474,12 +474,8 @@ local function build()
       if link then ns.tooltipLink(ns.enhancementLink(r)) end
       GameTooltip:AddLine(ns.displayName(r).."  /  "..r[3])
       GameTooltip:AddLine(ns.effectText(r),1,1,1,true)
-      if ns.unconfirmedRaidSource(r) then
-        GameTooltip:AddLine("Classic raid source only. Availability in Forever is unconfirmed.",1,.6,.25,true)
-      end
       GameTooltip:AddLine(ns.recipeSource(r),1,.83,.4,true)
       GameTooltip:AddLine(self.comparison,1,.9,.66,true)
-      if self.catDelta then GameTooltip:AddLine(self.catDelta,.65,.88,1,true) end
       if self.ownership then GameTooltip:AddLine(self.ownership,1,.9,.66,true) end
       if self.outputID then
         GameTooltip:AddLine("Finished item: "..ns.money(self.finishedPrice).."  /  "..ns.quoteAge(self.finishedAge),1,.9,.66,true)
@@ -721,11 +717,9 @@ local function build()
         local gear=equipped[r[3]]
         b.requirement,b.blocked=ns.applicationRequirements(r,level,gear and gear.itemLevel,gear)
         b.comparison,b.isEquipped=ns.compareGear(r,gear)
-        b.catDelta=db.class=="Druid" and db.spec=="Cat" and ns.catDelta(r,gear,level)
         b.ownership=ns.recipeOwnership(ns.recipeProfession(r))
         b.finishedPrice,b.finishedAge,b.outputID=ns.outputQuote(r)
-        local uncertain=ns.unconfirmedRaidSource(r) and b.ownership~="Learned"
-        b.rank:SetText(tierText(r[4])..(uncertain and " |cffffac54?|r" or "")..(b.blocked and " |cffff8888!|r" or ""))
+        b.rank:SetText(tierText(r[4])..(b.blocked and " |cffff8888!|r" or ""))
         b.icon:SetTexture(ns.icon(r))
         b.nameText:SetText(ns.displayName(r))
         b.slotText:SetShown(catalog)
@@ -733,7 +727,6 @@ local function build()
         b.cost:SetText((full and "" or selected==b.key and "-   " or "+   ")..ns.money(costs[r]))
         b.reason:SetShown(not open and not full)
         local description=(b.isEquipped and "|cff80df88Equipped|r  " or "")..ns.effectText(r)
-        if uncertain then description=description.."   |cffffac54Source unconfirmed|r" end
         if b.blocked then description=description.."  |cffff8888"..b.blocked.."|r" end
         b.reason:SetText(open and "" or description)
         y=y+height

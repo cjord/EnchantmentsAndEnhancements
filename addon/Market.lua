@@ -7,12 +7,10 @@ local hyjal="Dust to Dust (60), Aisarra Nightmeadow in Mount Hyjal. Choose one o
 -- Provisional glove spell IDs and consumed item quantities. Tools excluded.
 local recipes = {
   ["Superior Strength"]={1248640,{20725,4},{16203,8},{7076,2},effect=2563,output=273623,skill=300,stats={Strength=15},source=supply(240,"Honored")},
-  ["Superior Agility"]={25080,phaseUnconfirmed=true,{20725,3},{14344,8},{7082,4},effect=2564,output=273583,skill=300,stats={Agility=15},source="Classic Ahn'Qiraj loot. Forever source unconfirmed."},
   ["Greater Strength"]={20013,{16203,4},{16204,4},effect=8207,output=273550,skill=295,stats={Strength=10},source="Formula drops from Spirestone Mystics in Blackrock Spire"},
   ["Greater Agility"]={20012,{16202,2},{16204,2},effect=8206,output=273549,skill=270,stats={Agility=10},source="Formula drops in Azshara"},
   Agility={13815,{11137,1},effect=1887,skill=210,stats={Agility=7},source="Enchanting trainer"},
   Strength={13887,{11174,1},{11137,2},effect=927,skill=225,stats={Strength=7},source="Enchanting trainer"},
-  ["Healing Power"]={25079,phaseUnconfirmed=true,{20725,3},{14344,8},{12811,1},effect=2617,output=273582,skill=300,stats={Healing=35,["Spell Damage"]=12},source="Ahn'Qiraj raid formula (Classic source, Forever drops unconfirmed)"},
   ["Arcane Power"]={1213626,{20725,2},{14344,5},{12753,1,"Gather in Scholomance"},effect=7647,skill=300,stats={["Arcane Damage"]=20},source=supply(240,"Honored")},
   ["Natural Power"]={1248645,{20725,2},{14344,5},{248822,4},effect=8213,skill=300,stats={["Nature Damage"]=20},source=supply(240,"Honored")},
   ["Advanced Skinning"]={1248528,{11176,2},{15407,1},effect=8210,skill=250,stats={Skinning=10},source="Formula from Spitelash Myrmidons in Azshara"},
@@ -92,9 +90,7 @@ catalog["Wrists"]["Greater Spellpower"]={1220624,{16203,3},{16204,9},{12808,12},
 
 catalog["Back"]=catalog["Back"] or {}
 catalog["Back"]["Superior Defense"]={20015,{16204,8},effect=1889,skill=285,stats={["Armor"]=70},source="Lorelae Wintersong in Moonglade"}
-catalog["Back"]["Dodge"]={25086,phaseUnconfirmed=true,{20725,3},{14344,8},{12809,8},effect=2622,skill=300,bonus="+1% Dodge",source="Ahn'Qiraj raid formula (Classic source, Forever drops unconfirmed)"}
 catalog["Back"]["Greater Resistance"]={20014,{16202,1},{7077,1},{7075,1},{7079,1},{7081,1},{7972,1},effect=1888,skill=265,stats={["All Resistances"]=5},source="Formula drops from Atal'ai Witch Doctors in the Sunken Temple"}
-catalog["Back"]["Subtlety"]={25084,phaseUnconfirmed=true,{20725,4},{14344,6},{11754,2},effect=2621,skill=300,bonus="-2% Threat",source="Emperor Vek'lor in the Temple of Ahn'Qiraj (Classic source, Forever drops unconfirmed)"}
 
 catalog["Chest"]=catalog["Chest"] or {}
 catalog["Chest"]["Major Stamina"]={20026,{16204,6},{14343,1},effect=1892,skill=275,stats={["Stamina"]=10},source="Qia in Everlook, Winterspring"}
@@ -103,7 +99,7 @@ catalog["Chest"]["Major Intellect"]={20028,{16203,3},{14343,1},effect=1893,skill
 catalog["Feet"]=catalog["Feet"] or {}
 catalog["Feet"]["Greater Stamina"]={20020,{11176,6},effect=929,skill=260,stats={["Stamina"]=7},source="High-level world drop formula"}
 catalog["Feet"]["Speed"]={1328948,{11178,2},{11176,8},{11175,2},{12361,1},effect=8737,skill=280,bonus="+8% Movement Speed",source=supply(180,"Honored")}
-catalog["Feet"]["Spirit"]={20024,{16203,2},{16202,1},effect=851,skill=275,stats={["Spirit"]=5},source="World drop or fishing in Deadwind Pass (Classic data, verify on Forever)"}
+catalog["Feet"]["Spirit"]={20024,{16203,2},{16202,1},effect=851,skill=275,stats={["Spirit"]=5},source="Formula 16220. Forever source not confirmed"}
 
 catalog["Off hand"]=catalog["Off hand"] or {}
 catalog["Off hand"]["Wisdom"]={1219579,{14344,6},{16204,18},{7082,1},{7080,1},effect=7661,skill=300,stats={["Intellect"]=6,["Spirit"]=5},source=supply(240,"Honored")}
@@ -169,7 +165,7 @@ catalog.Shoulders={
 -- Forever crafting data. Item IDs identify kit icons; enchant IDs identify applied effects.
 local kits={
   Light={2152,useLevel=1,targetLevel=1,{2318,1},item=2304,effect=15,bonus="+1 Stamina, +8 Armor",stats={["Stamina"]=1,Armor=8},skill=1,source="Learned with Apprentice Leatherworking",texture=17},
-  Medium={2165,useLevel=5,targetLevel=1,{2319,4},item=2313,effect=8481,bonus="+2 Stamina, +16 Armor",stats={["Stamina"]=2,Armor=16},skill=100,source="Leatherworking trainer (100)",texture=04},
+  Medium={2165,useLevel=5,targetLevel=1,{2319,4},{2320,1},item=2313,effect=8481,bonus="+2 Stamina, +16 Armor",stats={["Stamina"]=2,Armor=16},skill=100,source="Leatherworking trainer (100)",texture=04},
   Heavy={3780,useLevel=20,targetLevel=15,{4234,5},{2321,1},item=4265,effect=8484,bonus="+3 Stamina, +24 Armor",stats={["Stamina"]=3,Armor=24},skill=125,source="Leatherworking trainer (125)",texture=16},
   Thick={10487,useLevel=30,targetLevel=25,{4304,5},{4291,1},item=8173,effect=8487,bonus="+4 Stamina, +32 Armor",stats={["Stamina"]=4,Armor=32},skill=175,source="Leatherworking trainer (175)",texture=07},
   Rugged={19058,useLevel=40,targetLevel=35,{8170,5},item=15564,effect=8490,bonus="+5 Stamina, +40 Armor",stats={["Stamina"]=5,Armor=40},skill=225,source="Leatherworking trainer (225)",texture=09},
@@ -219,7 +215,7 @@ catalog.Ranged={
     display="Standard Scope",bonus="+2 ranged weapon damage",source="Engineering trainer"},
   ["SAF-T Ultra Precision Scope"]={1306546,{251290,1},{251291,12},item=279272,effect=8720,profession=202,skill=300,useLevel=60,
     display="SAF-T Ultra Precision Scope",bonus="+2% ranged critical strike chance",source="Schematic drops in The Barrow Deeps"},
-  ["Sniper Scope"]={12620,{10561,1},{7910,1},{6037,2},item=10548,effect=664,profession=202,skill=240,useLevel=40,
+  ["Sniper Scope"]={12620,{10559,1},{7910,1},{6037,2},item=10548,effect=664,profession=202,skill=240,useLevel=40,
     display="Sniper Scope",bonus="+7 ranged weapon damage",source="Schematic: Sniper Scope (world drop)"},
 }
 catalog.Shoulders["Shadow Mantle of the Dawn"]=arcanum(22596,2487,18173,"Shadow Mantle of the Dawn",
@@ -314,10 +310,6 @@ function ns.effectName(slot,id)
     end
   end
 end
-function ns.unconfirmedRaidSource(row)
-  local recipe=lookup(row)
-  return recipe and recipe.phaseUnconfirmed
-end
 function ns.displayName(row)
   local recipe=lookup(row)
   if not recipe then return row[5] end
@@ -330,20 +322,6 @@ local function statText(stats,format)
   end
   table.sort(fields)
   return table.concat(fields,", ")
-end
-
-function ns.statDifference(current,proposed)
-  local before,after=lookup(current),lookup(proposed)
-  if not before or not after or not before.stats or not after.stats then return end
-  local changes={}
-  for stat,value in pairs(after.stats) do
-    local delta=value-(before.stats[stat] or 0)
-    if delta~=0 then changes[stat]=delta end
-  end
-  for stat,value in pairs(before.stats) do
-    if not after.stats[stat] then changes[stat]=-value end
-  end
-  if next(changes) then return statText(changes,"%+d %s") end
 end
 
 -- Only count slots on worn gear we can evaluate. Relics do not take scopes.

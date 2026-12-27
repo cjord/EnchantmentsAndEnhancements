@@ -51,7 +51,6 @@ Utility is a separate group for profession and convenience effects. Display it a
 |Cat|Endgame|Wrists|BiS|Superior Agility|Compare attack scaling with critical chance.|1,6|
 |Cat|Endgame|Wrists|A|Greater Agility|Compare attack scaling with critical chance.|1,6|
 |Cat|Endgame|Gloves|BiS|Superior Strength|Check superior rank availability before preferring it to the pre-raid pick.|1,6|
-|Cat|Endgame|Gloves|BiS|Superior Agility|Check superior rank availability before preferring it to the pre-raid pick.|1,6|
 |Cat|Endgame|Gloves|A|Greater Agility|Check superior rank availability before preferring it to the pre-raid pick.|1,6|
 |Cat|Endgame|Gloves|B|Forceful Rugged|Check superior rank availability before preferring it to the pre-raid pick.|1,6|
 |Cat|Endgame|Legs|BiS|Voracity (Strength)|Health is situational for damage.|1,6|
@@ -70,7 +69,6 @@ Utility is a separate group for profession and convenience effects. Display it a
 |Bear|Endgame|Shoulders|A|Chromatic Mantle of the Dawn|Resistance utility depends on encounter.|5,7|
 |Bear|Endgame|Back|BiS|Superior Defense|Prioritize physical mitigation.|5,7|
 |Bear|Endgame|Back|A|Agility|Prioritize physical mitigation.|5,7|
-|Bear|Endgame|Back|A|Dodge|Prioritize physical mitigation.|5,7|
 |Bear|Endgame|Chest|A|Rugged|Kit scaling unresolved. Stamina also helps against spells.|5,7|
 |Bear|Endgame|Chest|A|Wild Leather|Kit scaling unresolved. Stamina also helps against spells.|5,7|
 |Bear|Endgame|Chest|A|Major Stamina|Kit scaling unresolved. Stamina also helps against spells.|5,7|
@@ -81,7 +79,6 @@ Utility is a separate group for profession and convenience effects. Display it a
 |Bear|Endgame|Gloves|A|Rugged|Kit scaling unresolved. Offensive options favor threat.|5,7|
 |Bear|Endgame|Gloves|A|Wild Leather|Kit scaling unresolved. Offensive options favor threat.|5,7|
 |Bear|Endgame|Gloves|B|Superior Strength|Kit scaling unresolved. Offensive options favor threat.|5,7|
-|Bear|Endgame|Gloves|B|Superior Agility|Kit scaling unresolved. Offensive options favor threat.|5,7|
 |Bear|Endgame|Legs|A|Rugged|Retest armor contribution after patches.|5,7|
 |Bear|Endgame|Legs|A|Wild Leather|Retest armor contribution after patches.|5,7|
 |Bear|Endgame|Legs|B|Forceful Rugged|Retest armor contribution after patches.|5,7|
@@ -96,14 +93,12 @@ Utility is a separate group for profession and convenience effects. Display it a
 |Restoration|Endgame|Neck|A|Spell Power|General spell alternative.|2,8|
 |Restoration|Endgame|Shoulders|A|Chromatic Mantle of the Dawn|Encounter utility.|2,8|
 |Restoration|Endgame|Back|A|Greater Resistance|Choose resistance or threat management.|2,8|
-|Restoration|Endgame|Back|A|Subtlety|Choose resistance or threat management.|2,8|
 |Restoration|Endgame|Chest|A|Greater Stats|Guide split between mixed stats and mana pool.|2,8|
 |Restoration|Endgame|Chest|A|Major Intellect|Guide split between mixed stats and mana pool.|2,8|
 |Restoration|Endgame|Chest|B|Mystic Rugged|Guide split between mixed stats and mana pool.|2,8|
 |Restoration|Endgame|Wrists|BiS|Healing Power|Throughput versus reserve mana.|2,8|
 |Restoration|Endgame|Wrists|A|Lesser Healing Power|Throughput versus reserve mana.|2,8|
 |Restoration|Endgame|Wrists|A|Superior Intellect|Throughput versus reserve mana.|2,8|
-|Restoration|Endgame|Gloves|A|Healing Power|Endgame and pre-raid lists differ. Verify availability and effect.|2,8|
 |Restoration|Endgame|Gloves|A|Mystic Rugged|Endgame and pre-raid lists differ. Verify availability and effect.|2,8|
 |Restoration|Endgame|Legs|A|Arcanum of Focus|Healing priority.|2,8|
 |Restoration|Endgame|Feet|A|Speed|Mobility versus regeneration depends on encounter.|2,8|
@@ -118,7 +113,6 @@ Utility is a separate group for profession and convenience effects. Display it a
 |Balance|Endgame|Head|BiS|Arcanum of Focus|Damage versus mana reserve.|3,9|
 |Balance|Endgame|Head|A|Voracity (Intellect)|Damage versus mana reserve.|3,9|
 |Balance|Endgame|Neck|BiS|Spell Power|General spell damage.|3,9|
-|Balance|Endgame|Back|A|Subtlety|Threat versus encounter resistance.|3,9|
 |Balance|Endgame|Back|A|Greater Resistance|Threat versus encounter resistance.|3,9|
 |Balance|Endgame|Chest|BiS|Mystic Rugged|Caster kit favored by both guides.|3,9|
 |Balance|Endgame|Chest|A|Greater Stats|Caster kit favored by both guides.|3,9|
@@ -226,9 +220,7 @@ Effect IDs and material inputs reviewed against the following records. Live equi
 | Gloves Strength (+7) | 927 | [Spell 13887](https://www.wowhead.com/forever/spell=13887) |
 | Gloves Greater Agility (+10) | 8206 | [Spell 20012](https://www.wowhead.com/forever/spell=20012), [scroll 273549](https://www.wowhead.com/forever/item=273549) |
 | Gloves Greater Strength (+10) | 8207 | [Spell 20013](https://www.wowhead.com/forever/spell=20013), [scroll 273550](https://www.wowhead.com/forever/item=273550) |
-| Gloves Superior Agility (+15) | 2564 | [Spell 25080](https://www.wowhead.com/forever/spell=25080), [scroll 273583](https://www.wowhead.com/forever/item=273583) |
 | Gloves Superior Strength (+15) | 2563 | [Spell 1248640](https://www.wowhead.com/forever/spell=1248640), [scroll 273623](https://www.wowhead.com/forever/item=273623) |
-| Gloves Healing Power | 2617 | [Spell 25079](https://www.wowhead.com/forever/spell=25079), [scroll 273582](https://www.wowhead.com/forever/item=273582) |
 | Gloves Arcane Power | 7647 | [Spell 1213626](https://www.wowhead.com/forever/spell=1213626) |
 | Gloves Natural Power | 8213 | [Spell 1248645](https://www.wowhead.com/forever/spell=1248645) |
 | Gloves Advanced Skinning | 8210 | [Spell 1248528](https://www.wowhead.com/forever/spell=1248528) |
