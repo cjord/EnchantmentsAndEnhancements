@@ -39,7 +39,7 @@ ns.consumables={
   food("Sage's Tea",249870,45,"Healing Power",44,{1249962,{8766,1},{13465,2}},250,"Recipe from Deadwind Ogre Mages in Deadwind Pass",1),
   food("Swiftstrike Steak",250072,45,"Agility",20,{1250149,{12202,3},{3713,2}},275,"Recipe from Frostsaber Pride Watchers in Winterspring",1),
   buff("Minor Healing Potion",118,1,"Potions","Restores 88-113 health",1,nil,129,1,"First Aid trainer",{1244431,{3371,1},{2678,1},{2447,1}},"Shared potion cooldown: 2 min."),
-  buff("Lesser Healing Potion",858,3,"Potions","Restores 175-225 health",1,nil,129,55,"First Aid trainer. Verify healing on the live tooltip.",{1244432,{3371,1},{2678,2},{2450,1}},"Shared potion cooldown: 2 min."),
+  buff("Lesser Healing Potion",858,3,"Potions","Restores 175-225 health",1,nil,129,55,"First Aid trainer",{1244432,{3371,1},{2678,2},{2450,1}},"Shared potion cooldown: 2 min."),
   buff("Healing Potion",929,12,"Potions","Restores 350-450 health",1,nil,129,110,"First Aid trainer",{1244433,{3372,1},{2692,1},{2453,1}},"Shared potion cooldown: 2 min."),
   buff("Greater Healing Potion",1710,21,"Potions","Restores 569-731 health",1,nil,129,155,"Manual drops from Syndicate Mercenary",{1244434,{3372,1},{2692,3},{3357,1}},"Shared potion cooldown: 2 min."),
   buff("Superior Healing Potion",3928,35,"Potions","Restores 875-1,125 health",1,nil,129,215,"Manual drops from Gordunni Shaman",{1244435,{8925,1},{3713,1},{8838,1}},"Shared potion cooldown: 2 min."),

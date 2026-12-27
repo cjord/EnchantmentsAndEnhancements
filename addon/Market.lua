@@ -35,6 +35,8 @@ end
 function ns.money(n)
   if n==nil then return "N/A" end
   n=math.floor(n+.5)
+  if n<100 then return string.format("|cffec955c%dc|r",n) end
+  if n<10000 then return string.format("|cffc7d3e0%ds|r |cffec955c%02dc|r",math.floor(n/100),n%100) end
   return string.format("|cffffd34e%dg|r |cffc7d3e0%02ds|r |cffec955c%02dc|r",math.floor(n/10000),math.floor(n/100)%100,n%100)
 end
 function ns.quoteAge(n)
@@ -335,11 +337,20 @@ function ns.statDifference(current,proposed)
   if not before or not after or not before.stats or not after.stats then return end
   local changes={}
   for stat,value in pairs(after.stats) do
-    if before.stats[stat] and value~=before.stats[stat] then
-      changes[stat]=value-before.stats[stat]
-    end
+    local delta=value-(before.stats[stat] or 0)
+    if delta~=0 then changes[stat]=delta end
+  end
+  for stat,value in pairs(before.stats) do
+    if not after.stats[stat] then changes[stat]=-value end
   end
   if next(changes) then return statText(changes,"%+d %s") end
+end
+
+-- Only count slots on worn gear we can evaluate. Relics do not take scopes.
+function ns.trackedSlot(slot,item)
+  if not catalog[slot] and not kitSlots[slot] then return false end
+  if slot=="Ranged" then return item.itemClass==2 and scopeTargets[item.subclass]==true end
+  return true
 end
 
 function ns.enhancementStats(slot,name)

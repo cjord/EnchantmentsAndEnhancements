@@ -75,6 +75,31 @@ function ns.weaponInfo(snapshot)
   end
 end
 
+function ns.gearCoverage(snapshot)
+  local applied,total,unknown=0,0,0
+  for slot,item in pairs(snapshot) do
+    if ns.trackedSlot(slot,item) and item.link and item.tier~="Pending" and item.tier~="Empty" then
+      total=total+1
+      if item.tier~="None" then applied=applied+1 end
+      if item.tier=="Unknown" then unknown=unknown+1 end
+    end
+  end
+  return applied,total,unknown
+end
+
+-- Level 60 Cat base conversions. No talent, proc, weapon or raid multipliers.
+function ns.catDelta(row,equipped,level)
+  if level~=60 or not equipped or not equipped.link then return end
+  local before=equipped.tier=="None" and {} or ns.enhancementStats(equipped.recipeSlot or row[3],equipped.name)
+  local after=ns.enhancementStats(row[3],row[5])
+  if not before or not after then return end
+  local function change(stat) return (after[stat] or 0)-(before[stat] or 0) end
+  local agility=change("Agility")
+  local power=change("Attack Power")+2*change("Strength")+agility
+  if power==0 and agility==0 then return end
+  return string.format("Cat base change: %+d AP, %+.2f%% crit before talents and buffs",power,agility/20)
+end
+
 function ns.compareGear(row,equipped)
   if not equipped or equipped.tier=="Empty" then return "No equipped item in this slot." end
   if equipped.tier=="Pending" then return "Equipped item details are loading." end

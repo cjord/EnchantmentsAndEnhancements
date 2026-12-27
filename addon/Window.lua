@@ -1,6 +1,6 @@
 local _, ns = ...
 ns.order = {BiS=1,A=2,B=3,C=4,D=5,Utility=6}
-local colors = {BiS="ffab42",A="d39aff",B="70baff",C="85df88",D="cccccc",Utility="53d6cb"}
+local colors = {Missing="ffbd70",Unknown="ffa85c",BiS="ffab42",A="d39aff",B="70baff",C="85df88",D="cccccc",Utility="53d6cb"}
 local classes={"Druid","Hunter","Mage","Paladin","Priest","Rogue","Shaman","Warlock","Warrior"}
 local profiles={
  Druid={"Cat","Bear","Restoration","Balance"}, Hunter={"Beast Mastery","Marksmanship","Survival"},
@@ -263,7 +263,7 @@ local function build()
   headerButton("tier",178,80,"Tier")
   headerButton("name",262,220,"Enhancement")
   local slotTitle=headerButton("slot",486,115,"Slot")
-  headerButton("cost",610,143,"Material cost")
+  headerButton("cost",610,140,"Material cost").caption:SetJustifyH("RIGHT")
   local filterToggle=button(w,426,69,150,"Filters",function()
     menu:Hide()
     settings:Hide()
@@ -352,7 +352,13 @@ local function build()
     end)
     gearRows[i]=b
   end
-  label(gear,16,521,255,17,"Provisional tiers for the selected spec")
+  local coverage=place(CreateFrame("Button",nil,gear),gear,16,521,255,17)
+  coverage.caption=label(coverage,0,0,255,17,"")
+  hover(coverage,function(self)
+    GameTooltip:AddLine("Permanent enhancements on equipped gear")
+    GameTooltip:AddLine("Counts supported slots only. Empty slots, pending items and relics are excluded.",1,1,1,true)
+    GameTooltip:AddLine(self.unknown.." applied effects have unknown IDs. Tiers are provisional.",1,.83,.4,true)
+  end)
   local gearToggle=button(w,24,20,110,db.hideGear and "Show My Gear" or "Hide My Gear",function(self)
     db.hideGear=gear:IsShown()
     self.caption:SetText(db.hideGear and "Show My Gear" or "Hide My Gear")
@@ -363,6 +369,10 @@ local function build()
   gear:SetShown(not db.hideGear)
   hover(gearToggle,function() GameTooltip:AddLine("Toggle the equipped gear panel on the left.") end)
   local function updateGear(snapshot)
+    local applied,total,unknown=ns.gearCoverage(snapshot)
+    coverage.unknown=unknown
+    coverage.caption:SetText(applied.."/"..total.." enhanced     |cffffbd70"..(total-applied).." missing|r"
+      ..(unknown>0 and "    "..unknown.." unknown" or ""))
     profile:SetText(db.class.."  /  "..(names[db.spec] or db.spec))
     for i,pair in ipairs(ns.gearSlots) do
       local b=gearRows[i]
@@ -372,7 +382,9 @@ local function build()
       local tier,effect,name=gear.tier,gear.effect,gear.name
       local link,texture=gear.link,gear.texture
       b.slot,b.link=gear.slot,link
-      if not rail[b.slot] and tier=="None" then tier="-" end
+      if tier=="None" then
+        tier=ns.trackedSlot(b.slot,gear) and "Missing" or "-"
+      end
       local hex=colors[tier] or "646464"
       b.bar:SetColorTexture(tonumber(hex:sub(1,2),16)/255,tonumber(hex:sub(3,4),16)/255,tonumber(hex:sub(5,6),16)/255,1)
       b.icon:SetTexture(texture or "Interface\\PaperDoll\\UI-Backpack-EmptySlot")
@@ -442,7 +454,8 @@ local function build()
     b.rank=label(b,10,0,47,28,"")
     b.nameText=label(b,94,0,223,28,"","heading")
     b.slotText=label(b,318,0,115,28,"")
-    b.cost=label(b,442,0,146,28,"")
+    b.cost=label(b,442,0,140,28,"")
+    b.cost:SetJustifyH("RIGHT")
     b.reason=label(b,94,24,492,26,"")
     b:RegisterForClicks("LeftButtonUp","RightButtonUp")
     b:SetScript("OnClick",function(self,mouseButton)
@@ -466,6 +479,7 @@ local function build()
       end
       GameTooltip:AddLine(ns.recipeSource(r),1,.83,.4,true)
       GameTooltip:AddLine(self.comparison,1,.9,.66,true)
+      if self.catDelta then GameTooltip:AddLine(self.catDelta,.65,.88,1,true) end
       if self.ownership then GameTooltip:AddLine(self.ownership,1,.9,.66,true) end
       if self.outputID then
         GameTooltip:AddLine("Finished item: "..ns.money(self.finishedPrice).."  /  "..ns.quoteAge(self.finishedAge),1,.9,.66,true)
@@ -707,6 +721,7 @@ local function build()
         local gear=equipped[r[3]]
         b.requirement,b.blocked=ns.applicationRequirements(r,level,gear and gear.itemLevel,gear)
         b.comparison,b.isEquipped=ns.compareGear(r,gear)
+        b.catDelta=db.class=="Druid" and db.spec=="Cat" and ns.catDelta(r,gear,level)
         b.ownership=ns.recipeOwnership(ns.recipeProfession(r))
         b.finishedPrice,b.finishedAge,b.outputID=ns.outputQuote(r)
         local uncertain=ns.unconfirmedRaidSource(r) and b.ownership~="Learned"

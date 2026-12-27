@@ -514,6 +514,34 @@ options("Druid",{"Balance"},{
   "Legs/Mystic Rugged","Feet/Speed",
 })
 
+-- Compare only pure, like-for-like bonuses. Mixed kits and procs keep their
+-- separate logic. Build once after the full catalog is available.
+local maxima
+local function pureBonus(stats)
+  if not stats then return end
+  local key,value=next(stats)
+  if key and not next(stats,key) and value>0 then return key,value end
+end
+local function magnitudePenalty(slot,stats)
+  local key,value=pureBonus(stats)
+  if not key then return end
+  if not maxima then
+    maxima={}
+    for _,entry in ipairs(ns.rows) do
+      local where=entry[3]
+      local stat,amount=pureBonus(ns.enhancementStats(where,entry[5]))
+      if stat then
+        maxima[where]=maxima[where] or {}
+        maxima[where][stat]=math.max(amount,maxima[where][stat] or 0)
+      end
+    end
+  end
+  local peak=maxima[slot] and maxima[slot][key]
+  if not peak then return end
+  local ratio=value/peak
+  return ratio>=.75 and 0 or ratio>=.50 and 1 or ratio>=.25 and 2 or 3
+end
+
 function ns.alternativeRank(slot,name,class,spec)
   local role=ns.profileRole and ns.profileRole(class,spec)
   if not role then return "-" end
@@ -538,7 +566,7 @@ function ns.alternativeRank(slot,name,class,spec)
     if stat=="Holy Damage" and spec=="Retribution" then rank="B" end
     if rank then best=math.min(best,gradeIndex[rank]) end
   end
-  local penalty=weakRanks[name:match("^%S+")] or weakRanks[name:match("%S+$")] or 0
-  if slot=="Gloves" and (name=="Strength" or name=="Agility") then penalty=1 end
+  local penalty=magnitudePenalty(slot,stats)
+  if penalty==nil then penalty=weakRanks[name:match("^%S+")] or weakRanks[name:match("%S+$")] or 0 end
   return grades[math.min(4,best+penalty)]
 end

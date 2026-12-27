@@ -12,7 +12,8 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
   local categories={"All","XP Food","All Potions","Healing","Mana","Offense","Defense","Weapon Buffs","Other Buffs"}
   local categoryButtons={}
   for i,name in ipairs(categories) do
-    categoryButtons[name]=button(frame,24,112+(i-1)*30,131,name,function()
+    local child=i>=4 and i<=7
+    categoryButtons[name]=button(frame,child and 36 or 24,112+(i-1)*30,child and 119 or 131,name,function()
       category,page,selected=name,1,nil
       refresh()
     end)
@@ -61,6 +62,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
   header("level",411,58,"Level")
   header("bonus",470,147,"Bonus / type")
   header("cost",618,135,"Cost per use")
+  headers.cost.caption:SetJustifyH("RIGHT")
   hover(headers.bonus,function()
     GameTooltip:AddLine("Group by stat or potion type. The strongest food in each group appears first. Click again to reverse.",1,1,1,true)
   end)
@@ -75,6 +77,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
     row.bonus=label(row,302,0,145,30,"")
     row.bonus:SetWordWrap(false)
     row.cost=label(row,450,0,135,30,"")
+    row.cost:SetJustifyH("RIGHT")
     row.effect=label(row,47,25,536,22,"")
     row:RegisterForClicks("LeftButtonUp","RightButtonUp")
     row:SetScript("OnClick",function(self,mouseButton)
@@ -207,6 +210,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
     local first=full and page or ((page-1)*count+1)
     scrollBounds(page,lastPosition,full)
     for name,control in pairs(categoryButtons) do
+      control:SetBackdropBorderColor(name==category and 1 or .48,name==category and .81 or .4,name==category and .24 or .31)
       control.caption:SetText(name==category and ("[ "..name.." ]") or name)
     end
     local open=false

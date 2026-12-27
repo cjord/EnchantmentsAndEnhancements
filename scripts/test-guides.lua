@@ -87,6 +87,25 @@ for _,key in ipairs({"Gloves / Superior Agility","Gloves / Healing Power","Back 
   assert(ns.unconfirmedRaidSource(known[key]),key)
 end
 assert(not ns.unconfirmedRaidSource(known["Gloves / Superior Strength"]))
+local applied,total,unknown=ns.gearCoverage({
+  Head={link="helm",tier="None"}, Gloves={link="gloves",tier="A"},
+  Shield={link="shield",tier="Unknown"}, Ranged={link="idol",itemClass=4,subclass=8,tier="None"},
+  Waist={link="belt",tier="None"},Wrists={tier="Pending"},Feet={tier="Empty"},
+})
+assert(applied==2 and total==3 and unknown==1)
+local current={link="gloves",tier="A",name="Greater Strength"}
+local nextEnchant=known["Gloves / Greater Agility"]
+assert(ns.catDelta(nextEnchant,current,60):find("-10 AP, +0.50% crit",1,true))
+assert(not ns.catDelta(nextEnchant,current,59))
+assert(not ns.catDelta(nextEnchant,{link="gear",tier="Unknown"},60))
+-- Numerically compare similar effects, with guide choices taking precedence.
+for name,grade in pairs({["Superior Stamina"]="A",["Lesser Stamina"]="C",["Inferior Stamina"]="D"}) do
+  assert(ns.alternativeRank("Wrists",name,"Warrior","Protection")==grade,name)
+end
+for _,stat in ipairs({"Strength","Agility"}) do
+  assert(ns.alternativeRank("Gloves","Greater "..stat,"Warrior","Fury")=="B")
+  assert(ns.alternativeRank("Gloves",stat,"Warrior","Fury")=="C")
+end
 local reviewed=0
 for _,guide in ipairs(ns.classGuides) do
   local key=guide.class..":"..guide.spec
