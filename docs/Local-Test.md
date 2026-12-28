@@ -6,15 +6,15 @@ This is a Druid equipment and pricing test. Every ranking and recipe mapping is 
 2. Enable Lua errors with /console scriptErrors 1 and /reload. Run /ee status. Record client build, interface, row count, API availability and glove link. Expected interface is 16001. If different, record it before changing the manifest.
 3. Open /ee. Check Classic borders, readable text, dragging, Escape and reopening. Switch to Modern via Options. Select each specialization, page through gloves and switch slots. Reload and confirm the theme and specialization persist.
 4. Check Cat gloves. Superior Strength and Agility share a tier. Utility entries appear across all specs. Click the row to expand materials and hover an ingredient for its quote.
-5. Compare Advanced Skinning against Auctionator quotes for two Dream Dust and one Cured Rugged Hide. Refresh after scanning. Check the oldest ingredient age. Move a reagent into or out of carried bags. Only the held count/check should change. Revisit after item names load if an item ID appears.
-6. Toggle price sorting. Missing quotes and unmapped recipes must show N/A and sort last. Disable Auctionator, reload and confirm the browser still works. Re-enable it afterward.
+5. Compare Advanced Skinning against Auctionator quotes for two Dream Dust and one Cured Rugged Hide. Scan in Auctionator and confirm the open browser refreshes automatically. Check the oldest ingredient age. Move a reagent into or out of carried bags. Only the held count/check should change. Revisit after item names load if an item ID appears.
+6. Toggle price sorting. Missing quotes and unmapped recipes must show N/A and sort last. Disable Auctionator, reload and confirm the browser still works. Open the AH, click Scan auctions and compare stack unit costs. Confirm reload retains prices and closing the AH mid-scan keeps the prior snapshot. Re-enable Auctionator afterward.
 7. Record first Lua error, steps, screenshot, UI scale, current theme and specialization. Restore your prior error setting.
 
 No Enchanting character is needed for these checks. Recipe ownership, automatic level eligibility, equipped comparisons, full detail cards, consumables and complete market coverage are pending. Do not spend gold on the basis of these provisional entries.
 
 ## Data notes
 
-Market.lua maps 14 glove recipes by slot and current catalog label to spell IDs and consumed item IDs. Numeric inputs were checked against the local ForeverArtisan Enchanting 0.9.59 recipe index. Confirm in client before publication. [Advanced Skinning](https://forevermastery.com/en/recipes/1248528-enchant-gloves-advanced-skinning) is the first verification target. Reusable rods, service tips and recipe costs are excluded. Auctionator age is in scan days. Refresh rereads cached prices and does not scan the auction house.
+Market.lua maps 14 glove recipes by slot and current catalog label to spell IDs and consumed item IDs. Numeric inputs were checked against the local ForeverArtisan Enchanting 0.9.59 recipe index. Confirm in client before publication. [Advanced Skinning](https://forevermastery.com/en/recipes/1248528-enchant-gloves-advanced-skinning) is the first verification target. Reusable rods, service tips and recipe costs are excluded. Auctionator age is in scan days. Only Auctionator price events update its login snapshot. Without Auctionator the player can initiate a full scan.
 
 ## Journal browser
 
@@ -50,6 +50,7 @@ Use the exact ZIP from `scripts/package-beta.ps1`. The scripted clean and upgrad
 | Armor kit | Compare Forceful Thick on Grizzled Pelt (8488); test 39/40 character level and 24/25 item level. Confirm Mystic and Wild Leather effects with fixture gear. |
 | Browse vs planning | Try 59/60 with Cat and a caster specialization. Keep real equipment visible, keep out-of-range entries browseable, and reset to My level. |
 | Quest route | Check Voracity and Focus turn-ins, nonmarket requirements and any fee listed separately from the material subtotal. |
+| Level 60 hit | Check full and partial credit using /ee hit 7 on Hunter and /ee hit 16 on Mage in Hyjal. Repeat at 8 and 17. Restore each with /ee hit auto. |
 | Market and bags | Compare each reagent and a finished scroll to the Auctionator tooltip. Remove or bank a required reagent. Check a partial cache and an instance without Auctionator. |
 | Professions | Open your own Enchanting or Leatherworking panel, then filter it, link another character's panel, and reload. Verified learned entries should survive filtered and linked views. Check an untrained character. |
 | Consumables | Compare an entry before and at the use threshold. Compare food, a First Aid healing potion and a five-charge oil. Check buy price per use and a stone on a blunt weapon. |

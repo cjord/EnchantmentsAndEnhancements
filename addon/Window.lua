@@ -129,7 +129,6 @@ local function build()
     ["Consumables"]="Compare food, potions, weapon buffs and other consumables.",
     ["Shopping"]="Review saved recipes and export missing materials.",
     ["Options"]="Adjust appearance, scale, panel widths and rows per page.",
-    ["Refresh prices"]="Read the local Auctionator cache again. Scan the auction house in Auctionator to update prices.",
     ["Filters"]="Narrow the list or reset the current filters.",
     ["Reset filters"]="Restore this tab's filter defaults.",
     ["Missing only"]="Show only worn items missing an enhancement. Click again to show all gear.",
@@ -441,7 +440,21 @@ local function build()
     enchantFilters:SetShown(not enchantFilters:IsShown())
   end)
   enchantOnly[#enchantOnly+1]=filterToggle
-  local priceRefresh=button(w,590,69,163,"Refresh prices",function() refresh() end)
+  local priceRefresh=button(w,590,69,163,ns.priceLabel(),ns.scanAuctions)
+  local priceSource=place(CreateFrame("Frame",nil,w),w,590,69,163,26)
+  shift(priceSource,w,590,69)
+  priceSource:EnableMouse(true)
+  local status=label(priceSource,0,0,163,26,"")
+  status:SetJustifyH("CENTER")
+  function ns.updateScanLabel()
+    priceRefresh:SetShown(not ns.usesAuctionator())
+    priceSource:SetShown(ns.usesAuctionator())
+    if ns.usesAuctionator() then status:SetText(ns.priceLabel())
+    else priceRefresh.caption:SetText(ns.priceLabel()) end
+  end
+  local function priceTip() GameTooltip:AddLine(ns.priceHint(),1,1,1,true) end
+  hover(priceRefresh,priceTip)
+  hover(priceSource,priceTip)
   shift(priceRefresh,w,590,69)
   shift(filterToggle,w,426,69)
   shift(enchantFilters,w,326,98)
@@ -808,7 +821,7 @@ local function build()
   end)
   bottom(levelButton,w,70,509)
   respond(function() railBackground:SetSize(137,396+extraHeight()) end)
-  local note=label(w,178,481,570,18,"Hover or click a price for ingredients, bag counts and Auctionator age.")
+  local note=label(w,178,481,570,18,"Hover or click a price for ingredients, bag counts and quote age.")
   local status=label(w,178,501,265,24,"")
   local detailToggle=button(w,625,498,128,full and "Full Details" or "Compact",function(self)
     viewAnchor=lines[1].key
@@ -852,6 +865,7 @@ local function build()
     refresh()
   end
   local function render()
+    ns.updateScanLabel()
     local cell=portraits[db.class]
     local u,v=cell[1]/4,cell[2]/4
     portrait:SetTexCoord(u+.01,u+.24,v+.01,v+.24)
@@ -1037,7 +1051,7 @@ local function build()
       end
     end
     if not ns.marketAvailable() then
-      note:SetText("Auctionator unavailable. Recipe and gear details are still available.")
+      note:SetText("Open the auction house and click Scan auctions to collect prices.")
     elseif full and rows[first] then
       note:SetText("Oldest quote  "..ns.quoteAge(ages[rows[first]]).."     Scroll to compare. Click the title to collapse.")
     end
@@ -1058,7 +1072,7 @@ local function build()
     if #active>0 then note:SetText("|cffffd85cFilters|r   "..table.concat(active,"  /  ")) end
     local position=first.."-"..math.min(first+pageSize-1,#rows).." of "..#rows.." enchants"
     if filters.cheapest and #rows==0 then
-      note:SetText(ns.marketAvailable() and "No eligible complete quotes. Check filters, materials or Auctionator scans." or "Cheapest per tier needs Auctionator prices. Clear the filter to see all entries.")
+      note:SetText(ns.marketAvailable() and "No eligible complete quotes. Check filters, materials or auction scans." or "Cheapest per tier needs market prices. Clear the filter to see all entries.")
     end
     status:SetText(#rows==0 and "No matching entries." or position)
   end
@@ -1147,6 +1161,7 @@ local function build()
       end)
     end)
   end
+  w:RegisterEvent("ZONE_CHANGED_NEW_AREA")
   w:RegisterEvent("PLAYER_LEVEL_UP")
   w:RegisterEvent("GET_ITEM_INFO_RECEIVED")
   w:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")

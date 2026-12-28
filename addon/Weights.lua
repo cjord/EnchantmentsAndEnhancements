@@ -40,7 +40,8 @@ end
 function ns.weightProfile(class,spec,level)
   local api=ForeverLevelingBiS_API
   local key=spec=="Cat" and "feral" or spec:lower():gsub(" ","")
-  local role=ns.profileRole(class,spec)
+  -- FLB reserves survivalmelee for the separate melee build.
+  local role=class=="Hunter" and "hunter" or ns.profileRole(class,spec)
   local result,source={},"Estimated weights"
   if api and (tonumber(api.version) or 0)>=2 and type(api.GetWeights)=="function" then
     local ok,weights=pcall(api.GetWeights,class:upper(),key,level)
@@ -95,6 +96,9 @@ local extras={
   ["Iron Counterweight"]={Haste=3},
   ["Critical Strike"]={["Critical Strike"]=1},["Lesser Block"]={Block=2},["Minor Haste"]={Haste=1}}
 function ns.enchantScore(row,weights,gear)
+  if row[5]=="SAF-T Ultra Precision Scope" then
+    return weights.role=="hunter" and ns.statScore({["Critical Strike"]=2},weights) or 0
+  end
   local removed=gear and gear.effect==2523 and weights.role=="hunter" and 3 or 0
   return ns.statScore(ns.enhancementStats(row[3],row[5]) or extras[row[5]],weights,removed)
 end

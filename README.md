@@ -1,8 +1,12 @@
 # Enchants & Enhancements
 
-**Beta 12** covers 292 permanent slot choices and 313 consumables. Choose XP Food and use the arrow by Bonus to filter by stat. Click Best now to jump to the top usable food for the selected spec and level. Green Value rows cost less, keep at least 60% of its benefit and return at least 25% more benefit per gold. Buy and Craft compare different costs. See [the scoring rules and source index](docs/Beta12.md).
+**Beta 13** covers 292 permanent slot choices and 313 consumables. Choose XP Food and use the arrow by Bonus to filter by stat. Click Best now to jump to the top usable food for the selected spec and level. Green Value rows cost less, keep at least 60% of its benefit and return at least 25% more benefit per gold. Buy and Craft compare different costs. See [the scoring rules and source index](docs/Beta12.md).
 
-Under Enchantments, open Filters and check Cheapest per tier for one fully priced choice per slot and tier. Forever Leveling BiS is optional and supplies weights through its API. Auctionator provides cached prices.
+Under Enchantments, open Filters and check Cheapest per tier for one fully priced choice per slot and tier. Forever Leveling BiS is optional and supplies weights through its API. Tier order remains curated. Scores sort within tiers and Match spec compares active stat bonuses, without modeling uptime, procs or target-specific damage. Hyjal flask secondary stats count in the named English zones only.
+
+At level 60, physical hit stops scoring at 8% and spell hit at 17%. Matching Forever Leveling BiS profiles supply unbuffed hit. A question mark means the current total is unknown and scores assume full hit benefit. Use `/ee hit 7.5` to enter your total including equipment for the selected profile. Use `/ee hit auto` to restore automatic detection. Overrides persist per character and profile. Local weights are approximate.
+
+Auctionator prices load at login and refresh on its search and full scan price events. With older versions lacking notifications, reload after scanning. Without Auctionator, open the auction house, click **Scan auctions** and let it finish before searching. The game controls the full scan cooldown. Each successful scan replaces the character's realm and faction snapshot with the lowest buyout per unit for listed catalog items and ingredients.
 
 Open your own crafting profession window and run /ee audit or enable Auto audit in Options to compare available recipe data with the catalog. Reports stay in per-character saved variables. Unlisted crafts can include items outside the scope of this addon.
 
@@ -37,6 +41,8 @@ lua scripts/test-shopping.lua
 lua scripts/test-professions.lua
 lua scripts/test-consumables.lua
 lua scripts/test-window.lua
+lua scripts/test-weights.lua
+lua scripts/test-prices.lua
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-beta.ps1
 ```

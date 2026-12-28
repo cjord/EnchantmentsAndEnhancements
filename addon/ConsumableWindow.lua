@@ -405,7 +405,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
     elseif ns.marketAvailable() then
       note:SetText("Check List or right-click a recipe to save its materials to Shopping.")
     else
-      note:SetText("Auctionator unavailable. Sources and effects are still available.")
+      note:SetText("Open the auction house and click Scan auctions to collect prices.")
     end
   end
   return view

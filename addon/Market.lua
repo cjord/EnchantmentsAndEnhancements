@@ -534,7 +534,26 @@ function ns.icon(row)
     or (row[5]:find("Armor",1,true) and "Interface\\Icons\\INV_Misc_ArmorKit_09")
     or "Interface\\Icons\\Trade_Engraving"
 end
+function ns.marketItemIDs()
+  local ids={}
+  local function include(recipe,item)
+    if item then ids[item]=true end
+    if recipe then
+      for i=2,#recipe do
+        if not recipe[i][3] then ids[recipe[i][1]]=true end
+      end
+    end
+  end
+  for _,row in ipairs(ns.rows or {}) do
+    local recipe=lookup(row)
+    if recipe then include(recipe,recipe.item or recipe.output) end
+  end
+  for _,entry in ipairs(ns.consumables or {}) do include(entry.recipe,entry.item) end
+  return ids
+end
+
 function ns.marketAvailable()
+  if ns.priceStatus then return ns.priceStatus() end
   return type(market().GetAuctionPriceByItemID)=="function"
 end
 
@@ -548,7 +567,7 @@ function ns.endMarketRead()
   quoteCache,countCache,infoCache=nil,nil,nil
 end
 
-local function quoteFromMarket(id)
+function ns.auctionatorQuote(id)
   local api=market()
   local price=safe(api.GetAuctionPriceByItemID,addon,id)
   if type(price)~="number" or price<=0 or price==math.huge or price~=price then return nil,nil end
@@ -558,10 +577,11 @@ local function quoteFromMarket(id)
 end
 
 function ns.itemQuote(id)
-  if not quoteCache then return quoteFromMarket(id) end
+  if ns.snapshotQuote then return ns.snapshotQuote(id) end
+  if not quoteCache then return ns.auctionatorQuote(id) end
   local result=quoteCache[id]
   if not result then
-    local price,age=quoteFromMarket(id)
+    local price,age=ns.auctionatorQuote(id)
     result={price=price,age=age}
     quoteCache[id]=result
   end
@@ -659,8 +679,8 @@ function ns.quoteRecipe(recipe)
     or "Nonmarket requirements"
   if recipe.fee then summary=summary.."  |  Turn-in fee "..ns.money(recipe.fee) end
   lines[#lines+1]=summary
-  lines[#lines+1]="Auctionator / oldest known quote: "..ns.quoteAge(oldest)..(unknown and " (incomplete ages)" or "")
-  if not ns.marketAvailable() then lines[#lines+1]="Auctionator unavailable" end
+  lines[#lines+1]="Oldest known quote: "..ns.quoteAge(oldest)..(unknown and " (incomplete ages)" or "")
+  if not ns.marketAvailable() then lines[#lines+1]="No market data" end
   return complete and pricedInputs>0 and total or nil,lines,materials,oldest
 end
 function ns.quote(row)

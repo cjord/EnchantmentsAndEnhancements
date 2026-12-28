@@ -72,12 +72,15 @@ local function click(text)
   end
   error("Missing button "..text)
 end
+local marketEvents
 local function loadAddon()
   search=nil
   local ns={}
-  for _,file in ipairs({"Tiers","ClassGuides","Market","Gear","Professions","Consumables","Weights","Shopping","ShoppingWindow","ConsumableWindow","Window","Core"}) do
+  for _,file in ipairs({"Tiers","ClassGuides","Market","Gear","Professions","Consumables","Weights","Prices","Shopping","ShoppingWindow","ConsumableWindow","Window","Core"}) do
     assert(loadfile("addon/"..file..".lua"))("EnchantsAndEnhancements",ns)
   end
+  ns.initPrices()
+  marketEvents=ns
   EEMinimapButton:OnEvent("PLAYER_LOGIN")
   EEMinimapButton:OnClick()
 end
@@ -246,6 +249,7 @@ search:OnTextChanged()
 Auctionator={API={v1={GetAuctionPriceByItemID=function(_,id)
   return id==247786 and 10 or id==11083 and 50 or nil
 end}}}
+marketEvents.initPrices()
 local function visibleRowNames()
   local names={}
   for _,frame in ipairs(frames) do
