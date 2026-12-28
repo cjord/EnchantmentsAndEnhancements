@@ -1,6 +1,6 @@
 local _,ns=...
 
--- Relative priorities for browsing without FLB. No cap, proc or rotation model.
+-- Relative priorities for browsing without FLB. No proc or rotation model.
 local roles={
   tank={sta=1,defrtng=2,agi=.6,armor=.04,str=.35,atkpwr=.1,blockPct=5,hastePct=2},
   melee={str=1,agi=1,atkpwr=.45,critPct=8,hastePct=7,sta=.1},
@@ -23,37 +23,115 @@ local keys={Strength="str",Agility="agi",Stamina="sta",Intellect="int",Spirit="s
   Armor="armor",Defense="defrtng",["Attack Power"]="atkpwr",["Spell Power"]="splpwr",
   ["Healing Power"]="splheal",Healing="splheal",["Spell Damage"]="spldmg",["Critical Strike"]="critPct",
   ["Nature Damage"]="natsplpwr",["Arcane Damage"]="arcsplpwr",["Holy Damage"]="holsplpwr",
-  ["Frost Damage"]="frosplpwr",["Fire Damage"]="firsplpwr",["Shadow Damage"]="shasplpwr",Haste="hastePct",Block="blockPct",MP5="manargn"}
+  ["Frost Damage"]="frosplpwr",["Fire Damage"]="firsplpwr",["Shadow Damage"]="shasplpwr",Haste="hastePct",Block="blockPct",MP5="manargn",HP5="healthrgn",Expertise="expPct",Hit="hitPct",["Ranged Hit"]="hitPct"}
+
+local function liveHit(api,class,key,kind)
+  if not api or not api.GetSpec or not api.GetHit then return end
+  local ok,spec,_,file=pcall(api.GetSpec)
+  if not ok or spec~=key or file~=class:upper() then return end
+  local success,caps=pcall(api.GetHit)
+  if success and type(caps)=="table" then
+    for _,cap in ipairs(caps) do
+      if cap.kind==kind and type(cap.hit)=="number" and cap.hit>=0 then return cap.hit end
+    end
+  end
+end
 
 function ns.weightProfile(class,spec,level)
   local api=ForeverLevelingBiS_API
+  local key=spec=="Cat" and "feral" or spec:lower():gsub(" ","")
+  local role=ns.profileRole(class,spec)
+  local result,source={},"Estimated weights"
   if api and (tonumber(api.version) or 0)>=2 and type(api.GetWeights)=="function" then
-    local key=spec=="Cat" and "feral" or spec:lower():gsub(" ","")
     local ok,weights=pcall(api.GetWeights,class:upper(),key,level)
-    if ok and type(weights)=="table" and next(weights) then return weights,"Forever Leveling BiS" end
+    if ok and type(weights)=="table" and next(weights) then
+      for k,v in pairs(weights) do result[k]=v end
+      source="Forever Leveling BiS"
+    end
   end
-  local result={}
-  for k,v in pairs(roles[ns.profileRole(class,spec)] or {}) do result[k]=v end
-  for k,v in pairs(profiles[class] and profiles[class][spec] or {}) do result[k]=v end
-  return result,"Estimated weights"
+  if not next(result) then
+    for k,v in pairs(roles[role] or {}) do result[k]=v end
+    for k,v in pairs(profiles[class] and profiles[class][spec] or {}) do result[k]=v end
+    result.hitPct=role=="tank" and 5 or 10
+    result.healthrgn=role=="tank" and .5 or 0
+    result.expPct=(role=="melee" or role=="tank") and 5 or 0
+  end
+  result.role=role
+  if role=="healer" then result.hitPct=0
+  elseif level==60 then
+    local kind=role=="caster" and "spell" or role=="hunter" and "ranged" or "melee"
+    result.cap=kind=="spell" and 17 or 8
+    local manual=EEPreferences and EEPreferences.hitOverrides
+    local value=manual and manual[class..":"..spec]
+    result.hit=value or liveHit(api,class,key,kind)
+    source=source.." / "..kind.." hit "..(result.hit or "?").."/"..result.cap.."%"..
+      (value and " (manual)" or not result.hit and " (uncapped estimate, /ee hit N)" or "")
+  end
+  return result,source
 end
 
-function ns.statScore(stats,weights)
+function ns.statScore(stats,weights,removedHit)
   local total
   for stat,value in pairs(stats or {}) do
     local key=keys[stat]
     if key then
       local weight=weights[key]
       if key=="armor" then weight=weights.armorbonus or weight end
+      if key=="hitPct" then
+        if stat=="Ranged Hit" and weights.role~="hunter" then weight=0 end
+        if weights.hit then
+          local base=math.max(0,weights.hit-(tonumber(removedHit) or 0))
+          value=math.min(value,math.max(0,weights.cap-base))
+        end
+      end
       total=(total or 0)+value*(tonumber(weight) or 0)
     end
   end
   return total
 end
 
-local extras={["Critical Strike"]={["Critical Strike"]=1},["Lesser Block"]={Block=2},["Minor Haste"]={Haste=1}}
-function ns.enchantScore(row,weights)
-  return ns.statScore(ns.enhancementStats(row[3],row[5]) or extras[row[5]],weights)
+local extras={
+  ["Biznicks 247x128 Accurascope"]={["Ranged Hit"]=3},
+  ["Iron Counterweight"]={Haste=3},
+  ["Critical Strike"]={["Critical Strike"]=1},["Lesser Block"]={Block=2},["Minor Haste"]={Haste=1}}
+function ns.enchantScore(row,weights,gear)
+  local removed=gear and gear.effect==2523 and weights.role=="hunter" and 3 or 0
+  return ns.statScore(ns.enhancementStats(row[3],row[5]) or extras[row[5]],weights,removed)
+end
+
+-- Only match complete, fixed stat bonuses in our catalog. Avoid procs and target-specific damage.
+local fixed={
+  [20744]={["Spell Power"]=8},[20746]={["Spell Power"]=16},[20750]={["Spell Power"]=24},
+  [20745]={MP5=5,Healing=10},[20747]={MP5=10,Healing=20},
+  [13453]={Strength=18,Stamina=18},[250328]={Agility=25,Intellect=25},
+  [250350]={Strength=18,Agility=18},[13447]={Intellect=18,Spirit=18},
+  [250336]={HP5=9,MP5=10},[13442]={Strength=60},[6662]={Strength=8},
+  [250338]={Spirit=25,["Critical Strike"]=2},[250348]={Spirit=25,["Critical Strike"]=2},
+  [250351]={Strength=25,["Critical Strike"]=2},[250337]={Intellect=25,["Critical Strike"]=2},
+  [13701]={["Critical Strike"]=2,["Fire Damage"]=21},[13603]={Haste=2,["Shadow Damage"]=21},
+}
+local zoneStats={[274273]="Hit",[274274]="Critical Strike",[274275]="Expertise",[274276]="Haste"}
+local aliases={["spell damage"]="Spell Damage",["Spell Healing"]="Healing",["mana per 5 sec"]="MP5",
+  ["health per 5 sec"]="HP5",["Fire damage"]="Fire Damage",["Frost damage"]="Frost Damage",
+  ["Shadow damage"]="Shadow Damage",["Holy damage"]="Holy Damage",["Nature damage"]="Nature Damage"}
+function ns.consumableScore(entry,w)
+  if entry.stat then return ns.statScore({[entry.stat]=entry.value},w) end
+  local id=entry.item
+  local stats=entry.stats or fixed[id]
+  if zoneStats[id] then
+    local zone=GetRealZoneText and GetRealZoneText()
+    stats={Stamina=30}
+    if zone=="Mount Hyjal" or zone=="Hyjal Summit" or zone=="Barrow Deeps" or zone=="The Barrow Deeps" then
+      stats[zoneStats[id]]=2
+    end
+  elseif id==13452 or id==18262 then
+    stats={Agility=id==13452 and 25 or 0}
+    if w.role=="melee" or w.role=="tank" or (id==13452 and w.role=="hunter") then stats["Critical Strike"]=2 end
+  elseif not stats then
+    local value,stat=(entry.effect or ""):gsub(",",""):match("^%+(%d+) (.-) for ")
+    if value then stats={[aliases[stat] or stat]=tonumber(value)} end
+  end
+  return ns.statScore(stats,w)
 end
 
 -- A missing market quote is never a zero. Avoid ranking incomplete turn-ins as bargains.

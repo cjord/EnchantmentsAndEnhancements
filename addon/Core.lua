@@ -3,6 +3,19 @@ SLASH_ENCHANTSANDENHANCEMENTS1 = "/enchantsande"
 if not SLASH_ENCHANTSANDENHANCEMENTS2 then SLASH_ENCHANTSANDENHANCEMENTS2 = "/ee" end
 SlashCmdList.ENCHANTSANDENHANCEMENTS = function(query)
   query = query:lower():match("^%s*(.-)%s*$")
+  local hit=query:match("^hit%s+(.+)$")
+  if hit then
+    local db=EEPreferences
+    if not db or not db.class or not db.spec then print("EE - Open /ee and select a spec first.") return end
+    local value=tonumber(hit)
+    if hit~="auto" and (not value or value<0 or value>100) then print("EE - /ee hit 6 or /ee hit auto") return end
+    db.hitOverrides=db.hitOverrides or {}
+    local profile=db.class..":"..db.spec
+    db.hitOverrides[profile]=value
+    print("EE - "..profile.." level 60 hit "..(value and value.."%" or "automatic"))
+    ns.refreshOpenWindow()
+    return
+  end
   if query == "audit" then
     local report=ns.auditRecipes(C_TradeSkillUI)
     if not report then

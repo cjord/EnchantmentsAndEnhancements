@@ -84,7 +84,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
     refresh()
   end)
   hover(profileSort,function()
-    GameTooltip:AddLine("Show the selected specialization's preferred food stats first.",1,1,1,true)
+    GameTooltip:AddLine("Sort by weighted stats while active. Duration, procs and situational damage are excluded.",1,1,1,true)
   end)
   button(filters,10,98,154,"Reset filters",function()
     stat,otherType=nil,nil
@@ -311,7 +311,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
         or (category=="All Potions" and entry.category=="Potions")) and (not eligible or state=="Usable") and (not recommended or guide)
         and ns.matchesQuery(query,entry.name.." "..entry.category.." "..ns.consumableEffect(entry).." "..(entry.source or "")) then
         local description=entry.xp and ("+"..entry.xp.."% kill XP for "..(entry.duration/60).." min") or entry.effect
-        local score=entry.stat and ns.statScore({[entry.stat]=entry.value},weights)
+        local score=ns.consumableScore(entry,weights)
         results[#results+1]={score=score,weightSource=weightSource,description=description,entry=entry,quote=ns.consumableQuote(entry),reason=reason,state=state,guide=guide}
       end
     end

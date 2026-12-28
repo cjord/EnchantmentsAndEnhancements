@@ -940,7 +940,7 @@ local function build()
         and (not filters.skill or (skill and skill<=filters.skill)) and matchesOwnership
         and (filters.eligible~=2 or not blocked) then
         local cost,tip,materials,age=ns.quote(row)
-        row.score=ns.enchantScore(row,weights)
+        row.score=ns.enchantScore(row,weights,gear)
         row.weightSource=weightSource
         row.price=ns.comparableCost(cost,materials,ns.turnInFee(row))
         row.blocked=blocked

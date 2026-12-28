@@ -65,3 +65,35 @@ for class,specs in pairs(profiles) do
   end
 end
 print("Level-aware recommendations passed across 28 specs and five levels")
+
+local original={hitPct=10,hitPctOver=9,sta=1,agi=2,critPct=5}
+local current,kind,hit="feral","melee",7
+local class="DRUID"
+ForeverLevelingBiS_API={version=9,GetWeights=function() return original end,
+  GetSpec=function() return current,nil,class end,
+  GetHit=function() return {{kind="white",hit=1},{kind=kind,hit=hit}} end}
+local w=ns.weightProfile("Druid","Cat",60)
+assert(ns.statScore({Hit=3},w)==10 and not original.cap)
+assert(ns.statScore({Hit=3},ns.weightProfile("Druid","Cat",59))==30)
+assert(ns.statScore({Hit=3},ns.weightProfile("Warrior","Arms",60))==30)
+assert(ns.statScore({Hit=3},ns.weightProfile("Druid","Restoration",60))==0)
+assert(ns.consumableScore({item=274273},w)==30)
+GetRealZoneText=function() return "Mount Hyjal" end
+assert(ns.consumableScore({item=274273},w)==40)
+assert(ns.consumableScore({item=13452},w)==60)
+class,current,kind,hit="MAGE","frost","spell",16.5
+w=ns.weightProfile("Mage","Frost",60)
+assert(ns.statScore({Hit=2},w)==5)
+hit=17
+assert(ns.statScore({Hit=2},ns.weightProfile("Mage","Frost",60))==0)
+class,current,kind,hit="HUNTER","marksmanship","ranged",8
+w=ns.weightProfile("Hunter","Marksmanship",60)
+local scope={[3]="Ranged",[5]="Biznicks 247x128 Accurascope"}
+assert(ns.enchantScore(scope,w)==0 and ns.enchantScore(scope,w,{effect=2523})==30)
+ForeverLevelingBiS_API=nil
+EEPreferences={hitOverrides={["Warrior:Fury"]=7.5}}
+assert(ns.statScore({Hit=2},ns.weightProfile("Warrior","Fury",60))==5)
+local caster=ns.weightProfile("Mage","Frost",60)
+assert(ns.consumableScore({effect="+47 spell damage for 30 sec"},caster)==47)
+assert(not ns.consumableScore({effect="+105 Spell Damage against elementals for 5 min"},caster))
+print("Physical, spell, scope replacement, zone and direct buff scores passed")

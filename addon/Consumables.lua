@@ -376,6 +376,7 @@ for _,rank in ipairs({
   local effect="+"..pct..(fire and "% spell crit, +" or "% spell haste, +")..power..(fire and " Fire damage" or " Shadow damage")
   local entry=buff(name,item,level,"Weapon Buffs",effect,1,nil,nil,nil,
     "Warlock trainer at level "..level,{spell,{6265,1,"Create with Drain Soul"}})
+  entry.stats={[fire and "Critical Strike" or "Haste"]=pct,[fire and "Fire Damage" or "Shadow Damage"]=power}
   entry.group="Casters"
   addClassBuff("Warlock",entry)
 end
@@ -385,7 +386,7 @@ local function imbues(name,ranks,describe)
     addClassBuff("Shaman",{
       name=name.." Weapon (Rank "..i..")",spell=id,level=level,category="Weapon Buffs",
       needsWeapon=true,group="Melee",duration=3600,source=level==1 and "Starting spell" or "Shaman trainer at level "..level,
-      effect=describe(amount).." (1 hr)",
+      stats=name=="Rockbiter" and {["Attack Power"]=amount} or nil,effect=describe(amount).." (1 hr)",
     })
   end
 end
@@ -577,7 +578,7 @@ function ns.sortConsumables(rows,sortMode,spec,class,descending,weights)
     weights=ns.weightProfile(class or "Druid",spec)
     for _,row in ipairs(rows) do
       local entry=row.entry
-      row.score=entry.stat and ns.statScore({[entry.stat]=entry.value},weights)
+      row.score=ns.consumableScore(entry,weights)
     end
   end
   local function key(row)
