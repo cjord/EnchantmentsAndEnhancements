@@ -51,3 +51,9 @@ ns.changeShoppingQuantity(db,"e:Shield|Lesser Stamina",-1)
 local saved=ns.shoppingDetails(db)
 assert(#saved==1 and saved[1].name:find("Off-hand weapon",1,true))
 print("Shopping totals, shared bag counts, export and saved quantity checks passed")
+
+local bundle={shopping={["b:1"]=4}}
+local items={{entry={recipe={},item=1}},{entry={recipe={},item=2}},{entry={item=3}}}
+local added,kept,skipped=ns.addRecommendedRecipes(bundle,items)
+assert(added==1 and kept==1 and skipped==1 and bundle.shopping["b:1"]==4)
+assert(ns.addRecommendedRecipes(bundle,items)==0 and bundle.shopping["b:2"]==1)

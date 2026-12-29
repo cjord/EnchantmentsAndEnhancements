@@ -149,3 +149,16 @@ assert(ns.effectName("Two-hand",34)=="Iron Counterweight")
 assert(ns.displayName({nil,nil,"Main hand",nil,"Steel Weapon Chain"})=="Steel Weapon Chain")
 assert(select(2,ns.applicationRequirements({nil,nil,"Two-hand",nil,"Iron Counterweight"},60,60,{subclass=10})))
 print("Consumable catalog, eligibility and quote checks passed")
+
+assert(ns.procEstimate(poison)==21.2 and ns.procEstimate(catalog["Instant Poison"])==3.6)
+assert(not ns.procEstimate(catalog["Deadly Poison IV"]))
+local groups={}
+for _,entry in ipairs(ns.consumables) do
+  local g=ns.consumableGroup(entry)
+  groups[g]=(groups[g] or 0)+1
+end
+assert(groups.Scrolls==24 and groups.Juju==7 and groups.Alcohol==2 and groups.Extras==2)
+assert(#ns.consumables==348)
+assert(not ns.consumableQuote(catalog["Juju Power"]).buy)
+assert(catalog["Dragonbreath Chili"].recipe[1]==15906)
+assert(catalog["Scroll of Agility IV"].level==55)

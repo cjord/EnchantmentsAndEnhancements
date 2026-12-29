@@ -23,6 +23,19 @@ function ns.toggleShopping(db,kind,entry)
   return true
 end
 
+-- Add one craft per distinct recipe. Never toggle off an existing selection.
+function ns.addRecommendedRecipes(db,rows)
+  local list=getList(db)
+  local added,saved,skipped=0,0,0
+  for _,row in ipairs(rows) do
+    local key=keyFor("buff",row.entry)
+    if not key then skipped=skipped+1
+    elseif list[key] then saved=saved+1
+    else list[key]=1 added=added+1 end
+  end
+  return added,saved,skipped
+end
+
 function ns.changeShoppingQuantity(db,key,delta)
   local list=getList(db)
   local quantity=tonumber(list[key])

@@ -76,8 +76,7 @@ function ns.gearCoverage(snapshot)
   return applied,total,unknown
 end
 
--- Only compare researched choices. Run on hover so routine updates do not
--- query Auctionator for every equipped slot.
+-- Compare researched choices using the current price snapshot.
 function ns.gearAdvice(gear,class,spec,level)
   if not gear or not gear.link or not level or not ns.trackedSlot(gear.slot,gear) then return end
   local order=ns.order
@@ -103,6 +102,23 @@ function ns.gearAdvice(gear,class,spec,level)
     end
   end
   return best,bestTier,bestPrice
+end
+
+-- Prefer filling a missing slot, then higher tiers, then lower known price.
+function ns.nextGearUpgrade(snapshot,class,spec,level)
+  local best
+  for _,gear in pairs(snapshot) do
+    local row,tier,price=ns.gearAdvice(gear,class,spec,level)
+    if row then
+      local priority=(gear.tier=="None" and 0 or 10)+ns.order[tier]
+      local cost=price or math.huge
+      if not best or priority<best.priority or (priority==best.priority and
+          (cost<best.cost or (cost==best.cost and gear.slot<best.slot))) then
+        best={row=row,slot=gear.slot,tier=tier,prior=gear.tier,price=price,cost=cost,priority=priority}
+      end
+    end
+  end
+  return best
 end
 
 function ns.compareGear(row,equipped)

@@ -104,6 +104,12 @@ for _,tier in ipairs({"BiS","Utility","Unknown","Empty","Pending"}) do
   candidate.tier=tier
   assert(not ns.gearAdvice(candidate,"Druid","Cat",60))
 end
+local upgrade=ns.nextGearUpgrade({
+  {slot="Gloves",link="gloves",tier="None",itemLevel=55},
+  {slot="Chest",link="chest",tier="C",itemLevel=60},
+},"Druid","Cat",60)
+assert(upgrade.slot=="Gloves" and upgrade.prior=="None" and upgrade.tier=="BiS")
+assert(not ns.nextGearUpgrade({{slot="Gloves",link="gloves",tier="Unknown"}},"Druid","Cat",60))
 local reviewed=0
 for _,guide in ipairs(ns.classGuides) do
   local key=guide.class..":"..guide.spec

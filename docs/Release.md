@@ -1,12 +1,12 @@
 # CurseForge beta draft
 
-**Enchants & Enhancements 0.1.0-beta.15**
+**Enchants & Enhancements 0.1.0-beta.16**
 
 Compare WoW Forever enchants, armor kits, arcanums, and consumables without leaving the game. Browse level 60 PvE recommendations for all nine classes, check equipped effects, compare equipment and recipe requirements, and price ingredients with Auctionator or an optional manual auction scan. The separate Consumables tab lists food, potions, weapon coatings and other buffs with level checks and cost per use.
 
 - Release channel: Beta.
 - Target: World of Warcraft Forever, interface 16001. Local executable reports 1.60.1.71542. Confirm the client build and exact game version selector while staging the upload.
-- Main file: `EnchantsAndEnhancements-0.1.0-beta.15.zip`. It contains one matching addon folder and its runtime manifest files.
+- Main file: `EnchantsAndEnhancements-0.1.0-beta.16.zip`. It contains one matching addon folder and its runtime manifest files.
 - Suggested listing categories: professions, equipment and auction economy, subject to the available CurseForge categories.
 - Default publication license proposal: All Rights Reserved. The project owner can confirm or select an open-source license during upload. The package bundles original addon code and links out to data evidence in the repository.
 - Dependencies: Auctionator and Forever Leveling BiS are optional. List both as optional dependencies if the project form offers that relationship.
@@ -14,6 +14,13 @@ Compare WoW Forever enchants, armor kits, arcanums, and consumables without leav
 - Limitations: tiers are provisional, unrecognized enchants display their IDs, some recipes have unknown sources or inputs, and prices depend on local auction scans.
 
 ## Changelog
+
+### Beta 16
+
+- Reviewed 28 Forever specialization guides. Added raid choices for hybrid builds, preferred coatings and potion overrides.
+- Added 23 scrolls, seven Juju items, two alcohol buffs, Dragonbreath Chili and Winterfall Firewater.
+- Added one-click recipe collection and one personal gear suggestion to For You.
+- Added estimated level-60 health and mana values and raw Instant Poison damage per eligible hit. No aura tracking.
 
 ### Beta 15
 

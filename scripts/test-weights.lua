@@ -168,3 +168,18 @@ end}
 local custom,rows=plan("Druid","Restoration",60,weapon)
 assert(rows[1].entry.stat=="Intellect" and rows[1].weightSource=="Forever Leveling BiS")
 assert(custom.Potion=="Major Mana Potion")
+
+ForeverLevelingBiS_API,GetRealZoneText=nil,nil
+assert(plan("Paladin","Retribution",60,weapon).Weapon=="Shadow Oil")
+assert(plan("Paladin","Retribution",60,weapon).Potion=="Major Spellblasting Potion")
+assert(plan("Paladin","Protection",60,weapon).Weapon=="Frost Oil")
+assert(plan("Warrior","Fury",60,weapon).Weapon=="Elemental Sharpening Stone")
+assert(plan("Shaman","Enhancement",60,weapon).Potion=="Major Mana Potion")
+assert(plan("Rogue","Combat",60,weapon).Weapon=="Elemental Sharpening Stone")
+local count=ns.itemCount
+ns.itemCount=function(id) return id==12451 and 3 or 0 end
+assert(plan("Druid","Cat",60,weapon).Juju=="Juju Power")
+ns.itemCount=count
+assert(ns.statScore({["maximum health"]=400,Armor=500},{level=60,sta=1,armor=.04})==60)
+assert(ns.statScore({["maximum Mana"]=150},{level=60,int=1,critPct=6})==9)
+assert(not ns.statScore({["maximum Mana"]=150},{level=25,int=1}))

@@ -23,7 +23,7 @@ local keys={Strength="str",Agility="agi",Stamina="sta",Intellect="int",Spirit="s
   Armor="armor",Defense="defrtng",["Attack Power"]="atkpwr",["Spell Power"]="splpwr",
   ["Healing Power"]="splheal",Healing="splheal",["Spell Damage"]="spldmg",["Critical Strike"]="critPct",
   ["Nature Damage"]="natsplpwr",["Arcane Damage"]="arcsplpwr",["Holy Damage"]="holsplpwr",
-  ["Frost Damage"]="frosplpwr",["Fire Damage"]="firsplpwr",["Shadow Damage"]="shasplpwr",Haste="hastePct",Block="blockPct",MP5="manargn",HP5="healthrgn",Expertise="expPct",Hit="hitPct",["Ranged Hit"]="hitPct"}
+  ["Frost Damage"]="frosplpwr",["Fire Damage"]="firsplpwr",["Shadow Damage"]="shasplpwr",Haste="hastePct",Block="blockPct",MP5="manargn",HP5="healthrgn",Dodge="dodgePct",Expertise="expPct",Hit="hitPct",["Ranged Hit"]="hitPct"}
 
 local function liveHit(api,class,key,kind)
   if not api or not api.GetSpec or not api.GetHit then return end
@@ -57,6 +57,7 @@ function ns.weightProfile(class,spec,level)
     result.healthrgn=role=="tank" and .5 or 0
     result.expPct=(role=="melee" or role=="tank") and 5 or 0
   end
+  result.level=level
   result.role=role
   if role=="healer" then result.hitPct=0
   elseif level==60 then
@@ -75,7 +76,13 @@ function ns.statScore(stats,weights,removedHit)
   local total
   for stat,value in pairs(stats or {}) do
     local key=keys[stat]
-    if key then
+    -- Approximate only marginal resource value at 60. Mana grants no spell crit.
+    if weights.level==60 and stat=="maximum health" then
+      total=(total or 0)+value*(weights.sta or 0)/10
+    elseif weights.level==60 and stat=="maximum Mana" then
+      local mana=math.max(0,(weights.int or 0)-(weights.critPct or 0)/60)
+      total=(total or 0)+value*mana/15
+    elseif key then
       local weight=weights[key]
       if key=="armor" then weight=weights.armorbonus or weight end
       if key=="hitPct" then
@@ -105,6 +112,7 @@ end
 
 -- Only match complete, fixed stat bonuses in our catalog. Avoid procs and target-specific damage.
 local fixed={
+  [18284]={Spirit=25,Intellect=-5},[12459]={Dodge=5},
   [250329]={["maximum health"]=400,Armor=500},
   [20744]={["Spell Power"]=8},[20746]={["Spell Power"]=16},[20750]={["Spell Power"]=24},
   [20745]={MP5=5,Healing=10},[20747]={MP5=10,Healing=20},
@@ -128,6 +136,9 @@ function ns.consumableStats(entry,w)
   if entry.stat then return {[entry.stat]=entry.value} end
   local id=entry.item
   local stats=entry.stats or fixed[id]
+  if id==12820 or id==12460 then
+    return {["Attack Power"]=(w.role=="melee" or w.role=="tank") and (id==12820 and 35 or 40) or 0}
+  end
   if zoneStats[id] then
     stats={Stamina=30}
     if ns.inHyjal() then
@@ -145,6 +156,14 @@ end
 
 function ns.consumableScore(entry,w)
   return ns.statScore(ns.consumableStats(entry,w),w)
+end
+
+-- Expected raw damage per eligible strike. Do not add damage units to stat points.
+function ns.procEstimate(entry)
+  local chance,low,high=(entry.effect or ""):match("^(%d+)%% chance.-(%d+)%-(%d+) Nature damage")
+  if chance and entry.name:find("^Instant Poison") then
+    return tonumber(chance)*(tonumber(low)+tonumber(high))/200
+  end
 end
 
 -- A missing market quote is never a zero. Avoid ranking incomplete turn-ins as bargains.

@@ -213,7 +213,14 @@ ns.consumables={
   buff("Arcane Elixir",9155,37,"Other Buffs","+20 spell damage for 1 hr",1,3600,171,235,"Alchemy trainer",{11461,{8839,1},{3821,1},{8925,1}}),
   buff("Greater Arcane Elixir",13454,47,"Other Buffs","+35 spell damage for 1 hr",1,3600,171,285,"High-level world drop recipe",{17573,{13463,2},{13465,1},{8925,1}}),
   buff("Flask of Distilled Wisdom",13511,50,"Other Buffs","+2,000 maximum Mana for 2 hr",1,7200,171,300,"Recipe drops from Balnazzar in Stratholme. Requires an alchemy laboratory.",{17636,{13463,20},{13467,6},{13468,1},{8925,1}}),
-  buff("Scroll of Intellect IV",10308,50,"Other Buffs","+16 Intellect for 30 min",1,1800,nil,nil,"World drop",nil),
+  buff("Dragonbreath Chili",12217,25,"Other Buffs","Melee hits can breathe fire for 10 min",1,600,185,200,
+    "Recipe vendors in Desolace and Dustwallow Marsh",{15906,{12037,1},{4402,1},{2692,1}}),
+  buff("Winterfall Firewater",12820,45,"Other Buffs","+35 melee attack power and increased size for 30 min",1,1800,nil,nil,
+    "Winterfall furbolgs in Winterspring"),
+  buff("Rumsey Rum Black Label",21151,1,"Other Buffs","+15 Stamina for 15 min",1,900,nil,nil,
+    "Fish in Stranglethorn Vale, Tanaris or Feralas",nil,"Causes intoxication."),
+  buff("Kreeg's Stout Beatdown",18284,1,"Other Buffs","+25 Spirit and -5 Intellect for 15 min",1,900,nil,nil,
+    "Stomper Kreeg in Dire Maul North",nil,"Bind on pickup. Causes intoxication."),
   buff("Flask of Supreme Power",13512,50,"Other Buffs","+150 spell damage for 2 hr",1,7200,171,300,"Ras Frostwhisper in Scholomance. Requires an alchemy laboratory.",{17637,{13463,20},{13465,6},{13468,1},{8925,1}}),
   buff("Flask of the Titans",13510,50,"Other Buffs","+1,200 maximum health for 2 hr",1,7200,171,300,"General Drakkisath in Upper Blackrock Spire. Requires an alchemy laboratory.",{17635,{8846,20},{13423,6},{13468,1},{8925,1}}),
   buff("Major Spellblasting Potion",250937,55,"Potions","+47 spell damage for 30 sec",1,30,171,285,"Durelle (The Barrens) or Nina Surefire (Redridge), Honored and 180 Merchant's Favor",{1251734,{13463,2},{13465,1},{8925,1}}),
@@ -280,7 +287,42 @@ ns.consumables={
   buff("Potion of Venomous Blood",250950,30,"Potions","Bleeds spread up to 10 doses for 20 sec. Each deals 325 Nature on expiry",1,20,171,275,"Recipe vendor in Redridge Mountains",{1251748,{8846,3},{13466,2},{8925,1}}),
   buff("Mighty Rage Potion",13442,46,"Potions","Restores 45-75 Rage and grants +60 Strength for 20 sec",1,20,171,255,"Recipe drops from Blackrock Slayers in Burning Steppes",{17552,{8846,2},{8925,1}}),
 }
+-- The first scroll rank has no suffix. A missing use requirement is displayed as level 1.
+for _,line in ipairs({
+  {"Agility",10,5,4,3012,1477,4425,10309},
+  {"Strength",10,5,4,954,2289,4426,10310},
+  {"Stamina",5,4,4,1180,1711,4422,10307},
+  {"Intellect",5,4,4,955,2290,4419,10308},
+  {"Spirit",0,3,4,1181,1712,4424,10306},
+  {"Protection",0,60,60,3013,1478,4421,10305},
+}) do
+  for rank,suffix in ipairs({""," II"," III"," IV"}) do
+    local stat=line[1]=="Protection" and "Armor" or line[1]
+    local value=line[3]+(rank-1)*line[4]
+    ns.consumables[#ns.consumables+1]=buff("Scroll of "..line[1]..suffix,line[4+rank],
+      math.max(1,line[2]+15*(rank-1)),"Other Buffs","+"..value.." "..stat.." for 30 min",
+      1,1800,nil,nil,"World loot")
+  end
+end
+
+-- These are quest turn-ins. The level gate is for acquiring the bound item.
+for _,j in ipairs({
+  {"Power",12451,"Winterfall","+30 Strength for 30 min",1800},
+  {"Might",12460,"Frostmaul","+40 melee attack power for 10 min",600},
+  {"Guile",12458,"Wildkin","+30 Intellect for 30 min",1800},
+  {"Escape",12459,"Ice Thistle","+5% dodge for 10 sec",10},
+  {"Flurry",12450,"Frostsaber","+3% attack speed for 20 sec",20},
+  {"Chill",12457,"Chillwind","+15 Frost resistance for 10 min",600},
+  {"Ember",12455,"Shardtooth","+15 Fire resistance for 10 min",600},
+}) do
+  local entry=buff("Juju "..j[1],j[2],55,"Other Buffs",j[4],1,j[5],nil,nil,
+    "Witch Doctor Mau'ari, Everlook. Turn in 3 "..j[3].." E'ko for 3.",
+    nil,"Requires Cache of Mau'ari. Level shown is the quest requirement.")
+  entry.bound=true
+  ns.consumables[#ns.consumables+1]=entry
+end
 for _,entry in ipairs(ns.consumables) do
+  if entry.item==18284 then entry.bound=true end
   if entry.item==13442 or entry.item==5631 or entry.item==5633 then
     entry.allowedClasses={Warrior=true,Druid=true}
     entry.classRequirement="Warrior or Druid"
@@ -435,7 +477,7 @@ end
 
 function ns.consumableQuote(entry)
   local buy,age
-  if entry.item then buy,age=ns.itemQuote(entry.item) end
+  if entry.item and not entry.bound then buy,age=ns.itemQuote(entry.item) end
   local craft,_,materials,craftAge,incompleteAge=ns.quoteRecipe(entry.recipe)
   local charges=entry.charges
   return {
@@ -487,6 +529,8 @@ end
 
 function ns.guideBuff(entry,class,spec)
   local role=ns.profileRole(class,spec)
+  if entry.item==12217 and (role=="tank" or role=="melee") then return true end
+  if (entry.item==12451 or entry.item==12460) and (role=="melee" or role=="tank") then return true end
   local extra=class and spec and specBuffs[class..":"..spec]
   if extra and extra[entry.name] then return true end
   for _,name in ipairs(roleBuffs[role] or {}) do
@@ -575,7 +619,10 @@ function ns.consumableGroup(entry)
   if entry.category=="Other Buffs" then
     if entry.name:find("^Flask") then return "Flasks" end
     if entry.name:find("Elixir") then return "Elixirs" end
-    return "Scrolls"
+    if entry.name:find("^Scroll") then return "Scrolls" end
+    if entry.name:find("^Juju") then return "Juju" end
+    if entry.item==21151 or entry.item==18284 then return "Alcohol" end
+    return "Extras"
   end
   return potionGroups[entry.item] or entry.category
 end

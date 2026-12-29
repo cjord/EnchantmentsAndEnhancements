@@ -7,6 +7,11 @@ end
 
 function ns.stackHint(entry,w)
   local group=ns.consumableGroup(entry)
+  if entry.item==12217 then return "Stacks with Well Fed. A 5% melee trigger has a 10-second cooldown." end
+  if group=="Alcohol" then return "Use one alcohol buff alongside food." end
+  if entry.item==12451 then return "Shares the Strength bonus with Strength elixirs. Keep the larger bonus." end
+  if entry.item==12460 or entry.item==12820 then return "Juju Might and Winterfall Firewater share the melee attack power bonus." end
+  if entry.item==12458 then return "Check Arcane Intellect before spending E'ko on this buff." end
   if entry.xp then return "One Well Fed food. Compatible with flasks and elixirs." end
   if entry.category=="Potions" then return "Combat choice. Using this delays other potions, including emergency recovery." end
   if group=="Flasks" then return "One flask. Compatible with food and elixirs." end
@@ -56,8 +61,34 @@ local function choose(pool,mode,raid)
   return value or top
 end
 
-local flask={tank=13510,healer=13511,caster=13512,melee=13510,hunter=13511}
-local schools={Fire="Fire Damage",Frost="Frost Damage",Shadow="Shadow Damage",Elemental="Nature Damage"}
+-- Raid profile overrides are indexed by the same class and specialization as the browser.
+-- Tuple fields: flask, primary potion, preferred weapon coating, optional weapon rationale.
+local mage={13512,250937,20750}
+local healer={13511,13444,20747}
+local hunter={13511,250943,20747}
+local rogue={13510,250943,18262}
+local raids={
+  Druid={Cat={13510,13442},Bear={13510,13455},Restoration=healer,Balance=mage},
+  Warrior={Arms={13510,13442},Fury={13510,13442,18262},Protection={13510,13455,18262}},
+  Rogue={Combat=rogue,Assassination=rogue,Subtlety=rogue},
+  Hunter={["Beast Mastery"]=hunter,Marksmanship=hunter,Survival={13511,250943,20747,
+    "Ranged Survival. Consider Elemental Sharpening Stone for melee weaving."}},
+  Paladin={Holy=healer,Retribution={13512,250937,3824,"Single-target Shadow Oil. Wizard Oil is a fixed spell bonus."},
+    Protection={13510,13455,3829,"Threat option. Shadow Oil or Wizard Oil are alternatives."}},
+  Shaman={Restoration=healer,Elemental=mage,Enhancement={13512,13444,18262,
+    "Can coexist with Windfury Weapon. Consider an oil for a spell-heavy build."}},
+  Mage={Fire=mage,Frost=mage,Arcane=mage},
+  Priest={Holy=healer,Discipline=healer,Shadow=mage},
+  Warlock={Affliction=mage,Destruction=mage,Demonology=mage},
+}
+local potionNotes={
+  [13444]="Mana sustain. Save the potion for a healing or damage window if mana is covered.",
+  [13442]="Rage and Strength. Frenzy is an attack power alternative.",
+  [13455]="Physical mitigation. Switch to protection for magic-heavy encounters.",
+  [250937]="Spell burst. Reserve for mana or protection when needed.",
+  [250943]="Attack power burst. Save for emergency recovery if needed.",
+}
+local schools={Fire="Fire Damage",Frost="Frost Damage",Shadow="Shadow Damage",Elemental="Nature Damage",Balance="Nature Damage"}
 local function elixirSlot(role,stats,spec,class)
   if role=="healer" then
     if stats["Healing Power"] then return "Elixir" end
@@ -88,8 +119,10 @@ function ns.recommendations(level,class,spec,weapon,mode,w,source)
   if not level then return {} end
   local raid=level>=60
   local role=w.role
-  local targetFlask=flask[role]
-  if raid and (role=="melee" or role=="hunter") and ns.inHyjal() then
+  local profile=raid and raids[class] and raids[class][spec]
+  local targetFlask=profile and profile[1]
+  local hybrid=raid and (spec=="Retribution" or spec=="Enhancement")
+  if raid and not hybrid and (role=="melee" or role=="hunter") and ns.inHyjal() then
     local hit=w.hit and ns.statScore({Hit=2},w) or 0
     targetFlask=hit>ns.statScore({["Critical Strike"]=2},w) and 274273 or 274274
   end
@@ -115,12 +148,20 @@ function ns.recommendations(level,class,spec,weapon,mode,w,source)
       local group=ns.consumableGroup(e)
       local stats=components(e,w)
       local score=ns.statScore(stats,w)
-      if e.xp then
+      if raid and e.item==12451 and role=="melee" and not hybrid and (ns.itemCount(e.item) or 0)>0 then
+        -- Use an owned Juju only as an alternative to Strength, never as another stacking bonus.
+        offer(spec=="Cat" and "Strength" or "Elixir",e,score,score)
+      elseif e.xp then
         offer("Food",e,score,score)
       elseif group=="Elixirs" and e.duration==3600 then
         local slot=elixirSlot(role,stats,spec,class)
+        if hybrid then
+          slot=stats["Spell Damage"] and "Elixir" or
+            ((spec=="Retribution" and stats["Holy Damage"] or spec=="Enhancement" and stats["Nature Damage"]) and "Second" or nil)
+        end
         if slot and not (raid and stats.Intellect) then
           local amount=score
+          if hybrid then amount=stats["Spell Damage"] or stats["Holy Damage"] or stats["Nature Damage"] end
           if role=="tank" and stats.Armor then amount=stats.Armor end
           if raid and class=="Druid" and spec=="Cat" and stats.Strength and not stats.Agility then slot="Strength" end
           if role=="healer" then amount=stats["Healing Power"] or stats.MP5 end
@@ -128,16 +169,13 @@ function ns.recommendations(level,class,spec,weapon,mode,w,source)
           offer(slot,e,amount,score)
         end
       elseif e.category=="Potions" then
-        local recovery=ns.recoveryAmount(e)
-        if recovery then offer(group,e,recovery)
-        elseif role=="tank" and stats.Armor then offer("Combat",e,stats.Armor)
-        elseif role=="caster" and e.duration==30 then offer("Combat",e,stats["Spell Damage"])
-        elseif role=="melee" or role=="hunter" then
-          if e.duration==30 then offer("Combat",e,stats["Attack Power"]) end
-          if e.item==13442 and (class=="Warrior" or spec=="Cat") then offer("Rage",e,1) end
-        end
+        if profile and e.item==profile[2] then offer("Potion",e,1)
+        elseif not raid then offer(group,e,ns.recoveryAmount(e)) end
       elseif raid and e.item==targetFlask then offer("Flask",e,1)
-      elseif e.needsWeapon then offer("Weapon",e,coating(e,role,class),score) end
+      elseif e.needsWeapon then
+        if profile and e.item==profile[3] then offer("Preferred",e,1,score)
+        else offer("Weapon",e,coating(e,role,class),score) end
+      end
     end
   end
   pick("Food",raid and "Well Fed" or "XP food","Weighted food bonus for this specialization.")
@@ -145,12 +183,12 @@ function ns.recommendations(level,class,spec,weapon,mode,w,source)
     local why="General raid choice. Adjust for encounter mechanics."
     if targetFlask==274273 then why="Hyjal bonus. Uncapped hit has higher weighted benefit than crit."
     elseif targetFlask==274274 then why="Hyjal bonus. Crit preferred when hit is capped, less valuable or unknown."
-    elseif role=="melee" then why="Optional defensive flask outside Hyjal." end
+    elseif role=="melee" and not hybrid then why="Optional defensive flask outside Hyjal." end
     pick("Flask","Flask",why)
   end
   local first=pick("Elixir","Elixir","Primary one-hour stat buff for this role.")
   if raid then
-    if role=="melee" and first then
+    if role=="melee" and not hybrid and first then
       -- Avoid double crit and other redundant bonuses even if a secondary stat would survive.
       local used=components(first.entry,w)
       local alternatives=pools.Strength or pools.Elixir
@@ -162,13 +200,19 @@ function ns.recommendations(level,class,spec,weapon,mode,w,source)
       end
     end
     pick("Second","Extra elixir","A separate stat group from the first elixir.")
-  end
-  pick("Weapon","Weapon","Compatible main-hand oil or stone. Class imbues are separate.")
-  if raid then
-    if role=="healer" then pick("Mana","Potion","Mana for sustained healing. Mender's is an alternative for burst healing.")
-    elseif not pick("Rage","Potion","Rage and Strength. Consider Frenzy for attack power instead.") then
-      pick("Combat","Potion","Combat option. Reserve this choice for recovery or protection if needed.")
+    for _,r in ipairs(result) do
+      if r.entry.item==12451 then
+        r.purpose="Juju"
+        r.why="Already in bags. Use in place of a Strength elixir."
+      end
     end
+  end
+  local coatingNote="Compatible main-hand oil or stone. Class imbues are separate."
+  if not (profile and pick("Preferred","Weapon",profile[4] or coatingNote)) then
+    pick("Weapon","Weapon",coatingNote)
+  end
+  if profile then
+    pick("Potion","Potion",role=="healer" and "Mana for sustained healing. Mender's is an alternative for burst healing." or potionNotes[profile[2]])
   else
     pick("Health","Health","Direct health recovery. Choose health or mana as needed.")
     if class~="Rogue" and class~="Warrior" then pick("Mana","Mana","Direct mana recovery. Shares a cooldown with health potions.") end

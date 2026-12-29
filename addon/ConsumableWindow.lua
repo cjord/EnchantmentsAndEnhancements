@@ -49,6 +49,15 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
   filters:Hide()
   view.filters=filters
   local toggle=button(frame,23,426,134,"Filters",function() statMenu:Hide() filters:SetShown(not filters:IsShown()) end)
+  local planRows={}
+  local save=button(frame,23,426,134,"Add recipes",function()
+    local added,saved,skipped=ns.addRecommendedRecipes(db,planRows)
+    refresh()
+    ui.feedback:SetText(("Added %d / Kept %d"):format(added,saved)..(skipped>0 and (" / Skip "..skipped) or ""))
+  end)
+  hover(save,function()
+    GameTooltip:AddLine("Add one craft of each matching For You recipe to Shopping across all pages. Existing quantities stay unchanged. Items without recipes are skipped.",1,1,1,true)
+  end)
   local active=label(frame,28,454,128,54,"")
   local help={
     ["For You"]="Leveling value picks below 60 and a raid checklist at 60. Uses your profile and price mode. Browser filters are paused.",
@@ -192,6 +201,11 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
       if self.data.why then GameTooltip:AddLine(self.data.why,.65,1,.8,true) end
       local stacking=ns.stackHint(entry,self.data.profile)
       if stacking then GameTooltip:AddLine(stacking,1,.85,.55,true) end
+      local proc=ns.procEstimate(entry)
+      if proc then GameTooltip:AddLine(("%.1f average Nature damage per eligible hit before modifiers and resists."):format(proc),.65,.87,1,true) end
+      if self.data.score and (entry.effect or ""):find("maximum") and self.data.profile.level==60 then
+        GameTooltip:AddLine("Estimated resource value from marginal Stamina or Intellect. Excludes class multipliers.",.75,.85,1,true)
+      end
       if self.data.score then GameTooltip:AddLine(("%.2f stat points  /  %s"):format(self.data.score,self.data.weightSource),.6,.9,1,true) end
       if self.data.best then GameTooltip:AddLine("Best now for this level and selection",1,.8,.3,true) end
       if self.data.valueGain then
@@ -272,6 +286,23 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
   local note=label(frame,178,479,570,18,"")
   note:SetWordWrap(false)
   ui.stretch(note,570,18)
+  local upgrade=place(CreateFrame("Button",nil,frame),frame,174,477,580,22)
+  ui.bottom(upgrade,frame,174,477)
+  upgrade:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
+  upgrade.caption=label(upgrade,4,0,573,22,"","heading")
+  upgrade.caption:SetWordWrap(false)
+  hover(upgrade,function(self)
+    local g=self.pick
+    GameTooltip:AddLine(g.slot.." / "..ns.displayName(g.row).." ("..g.tier..")",1,.85,.4)
+    GameTooltip:AddLine(ns.effectText(g.row),1,1,1,true)
+    GameTooltip:AddLine("Materials  "..ns.money(g.price))
+    GameTooltip:AddLine(ns.shoppingSelected(db,"enchant",g.row) and "Click to remove from Shopping" or "Click to add this upgrade separately to Shopping",.6,1,.7,true)
+  end)
+  upgrade:SetScript("OnClick",function(self)
+    local added=ns.toggleShopping(db,"enchant",self.pick.row)
+    refresh()
+    ui.feedback:SetText(added and "Added gear recipe" or "Removed gear recipe")
+  end)
   local jump=place(CreateFrame("Button",nil,frame),frame,174,477,580,22)
   ui.bottom(jump,frame,174,477)
   jump:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
@@ -309,7 +340,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
     page,selected=1,nil
   end
   local _,scrollBounds=ui.scrollBar(frame,function(position) page=position refresh() end)
-  function view:populate(query,level,spec,weapon,class)
+  function view:populate(query,level,spec,weapon,class,equipped)
     local results={}
     local weights,weightSource=ns.weightProfile(class,spec,level)
     local plan=category=="For You"
@@ -321,7 +352,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
     local foodOnly=category=="XP Food"
     local other=category=="Other Buffs"
     local dropdown=foodOnly or other
-    local options=other and {"All types","Elixirs","Flasks","Scrolls"} or stats
+    local options=other and {"All types","Elixirs","Flasks","Scrolls","Juju","Alcohol","Extras"} or stats
     statButton:SetShown(dropdown)
     if dropdown then
       statMenu:SetSize(188,12+#options*25)
@@ -357,6 +388,16 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
       end
     end
     for _,r in ipairs(results) do r.profile=weights end
+    planRows=plan and results or {}
+    save:SetShown(plan and #results>0)
+    local g=plan and equipped and query=="" and ns.nextGearUpgrade(equipped,class,spec,level)
+    upgrade.pick=g
+    upgrade:SetShown(not not g)
+    note:SetShown(not g)
+    if g then
+      local saved=ns.shoppingSelected(db,"enchant",g.row)
+      upgrade.caption:SetText((saved and "|cff80df88Saved|r" or "Gear upgrade").."   /   "..g.slot.."   "..(g.prior=="None" and "Missing" or g.prior).." > "..g.tier.."    "..ns.displayName(g.row).."    "..ns.coins(g.price))
+    end
     local pick=ns.bestConsumable(results,category,priceMode,stat)
     jump.pick=pick
     jump:SetShown(pick~=nil)

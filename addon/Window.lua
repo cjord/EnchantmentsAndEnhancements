@@ -838,7 +838,7 @@ local function build()
     enchantOnly[#enchantOnly+1]=control
   end
   foodView=ns.createConsumableWindow(w,{
-    shoppingBox=shoppingBox,panel=panel,bottom=bottom,shift=shift,stretch=stretch,navigation=navigation,column=column,place=place,label=label,button=button,icon=icon,iconButton=iconButton,hover=hover,move=move,scrollBar=scrollBar,
+    shoppingBox=shoppingBox,feedback=feedback,panel=panel,bottom=bottom,shift=shift,stretch=stretch,navigation=navigation,column=column,place=place,label=label,button=button,icon=icon,iconButton=iconButton,hover=hover,move=move,scrollBar=scrollBar,
   },db,function() refresh() end)
   local shoppingView=ns.createShoppingWindow(w,{panel=panel,bottom=bottom,shift=shift,stretch=stretch,scrollBar=scrollBar,column=column,place=place,label=label,button=button,iconButton=iconButton,hover=hover},db,function() refresh() end)
   switchTab=function(target)
@@ -891,7 +891,11 @@ local function build()
       scroll:SetShown(false)
       for _,row in ipairs(lines) do row:Hide() end
       for _,panel in ipairs(details) do panel.frame:Hide() end
-      if isFood then foodView:populate(query,level,db.spec,ns.weaponInfo(equipped),db.class)
+      if isFood then
+        local _,playerClass
+        if UnitClass then _,playerClass=UnitClass("player") end
+        local personal=playerClass==db.class:upper() and level==currentLevel
+        foodView:populate(query,level,db.spec,ns.weaponInfo(equipped),db.class,personal and equipped or nil)
       else shoppingView.render() end
       return
     end
