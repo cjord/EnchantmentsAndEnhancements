@@ -40,7 +40,17 @@ function smoke(){
  let refused=false
  try{parse("EE1;item:249870,level,999")}catch{refused=true}
  check(refused,"Out of range")
- document.body.textContent="RESULT:"+code
+ $("weights").click()
+ $("tools").querySelector('[data-stat="agi"]').value="1.75"
+ $("tools").querySelector(".primary").click()
+ $("custom").click()
+ const fields=$("tools").querySelectorAll(".fields input, .fields select")
+ fields[1].value="987654";fields[2].value="Test Soup";fields[4].value="Agility";fields[5].value="11"
+ $("tools").querySelector(".primary").click()
+ check(edits.size===7,"Custom entry and weights")
+ $("past").click()
+ check($("tools").textContent.includes("Restore"),"Draft history")
+ document.body.textContent="RESULT:"+encode()
 }
 """
 with tempfile.NamedTemporaryFile(dir=Path.cwd(),suffix=".html",delete=False) as tmp:
@@ -61,10 +71,13 @@ lua=LuaRuntime()
 lua.globals().code=code
 lua.execute("""
 local ns={}
-for _,file in ipairs({"Tiers","ClassGuides","Market","Gear","Consumables","Catalog"}) do
+for _,file in ipairs({"Tiers","ClassGuides","Market","Gear","Consumables","Weights","Catalog"}) do
   assert(loadfile("addon/"..file..".lua"))("EE",ns)
 end
-assert(ns.catalogPatch(code,true)==5)
+assert(ns.catalogPatch(code,true)==7)
+assert(ns.weightProfile("Druid","Cat",60).agi==1.75)
+local food=ns.consumables[#ns.consumables]
+assert(food.item==987654 and food.value==11 and food.stat=="Agility")
 local index=ns.catalogIndex()
 local e=index["item:249870"].data
 assert(e.value==48 and e.recipe[2][2]==7 and e.source=="User: Alchemy, A; B & C")

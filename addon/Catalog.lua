@@ -7,7 +7,7 @@ function ns.catalogIndex()
   for _,g in ipairs(ns.classGuides) do profiles[g.class.." / "..g.spec]=true end
   for _,row in ipairs(ns.rows) do
     local id=row[3].."|"..row[5]
-    if not index[id] then
+    if not index[id] and row[8]~="Local editor" then
       local recipe=ns.catalogRecipe(row)
       if recipe then
         local obj={data=recipe,recipe=recipe,row=row}
@@ -19,7 +19,7 @@ function ns.catalogIndex()
   for _,obj in pairs(index) do obj.shared=groups[obj.recipe] end
   for _,e in ipairs(ns.consumables) do
     local id=e.item and ("item:"..e.item) or ("spell:"..e.spell)
-    index[id]={data=e,recipe=e.recipe,shared=id}
+    if not e.custom then index[id]={data=e,recipe=e.recipe,shared=id} end
   end
   return index,profiles
 end
@@ -48,40 +48,125 @@ local function decode(value)
   return (value:gsub("%%(%x%x)",function(code) return string.char(tonumber(code,16)) end))
 end
 
+local function integer(s,limit)
+  if s and s:match("^%d+$") and tonumber(s)>0 and tonumber(s)<=limit then return tonumber(s) end
+end
+
+local function customEntry(id,value,index,profiles,seen)
+  if value:find("[%c|]") then return end
+  local fields={}
+  for part in (value.."~"):gmatch("([^~]*)~") do fields[#fields+1]=part end
+  if #fields~=11 then return end
+  local kind,name,lvl,effect,source,spell,ingredients,stat,amount,profile,tier=unpack(fields)
+  local number=integer(id:match("^new:(%d+)$"),9999999)
+  local level=integer(lvl,60)
+  if not number or id~="new:"..number or not level or #name>90 or not name:find("%S") or #source>300 or #effect>240 then return end
+  local buff=kind=="Other Buffs" or kind=="XP Food" or kind=="Potions"
+  local slotOK=false
+  for _,obj in pairs(index) do
+    if obj.row and obj.row[3]==kind then slotOK=true end
+    if buff and (obj.data.item==number or obj.data.output==number) then return end
+    if not buff and obj.row and obj.recipe[1]==number then return end
+    local other=obj.row and obj.row[5] or obj.data.name
+    if other:lower()==name:lower() and ((buff and not obj.row) or (obj.row and obj.row[3]==kind)) then return end
+  end
+  local token=(buff and "item" or kind)..":"..name:lower()
+  if seen[token] or seen[id] or not (buff or slotOK) then return end
+  seen[token],seen[id]=true,true
+  local stats
+  if stat~="" then
+    local known=false
+    for _,label in pairs(ns.weightLabels) do if label==stat then known=true end end
+    if not known or not integer(amount,9999) then return end
+    stats={[stat]=tonumber(amount)}
+  elseif amount~="" or not effect:find("%S") or kind=="XP Food" then return end
+  local recipeID=number
+  if buff then
+    if profile~="" or tier~="" then return end
+    recipeID=integer(spell,9999999)
+    if spell~="" and not recipeID or ingredients~="" and not recipeID then return end
+  elseif spell~="" or (tier~="" and (not validTiers[tier] or not profiles[profile])) then return end
+  local recipe={recipeID}
+  if ingredients~="" then
+    local ids={}
+    for pair in (ingredients.."+"):gmatch("([^+]*)%+") do
+      local item,qty=pair:match("^(%d+)x(%d+)$")
+      item,qty=integer(item,9999999),integer(qty,9999)
+      if not item or not qty or ids[item] or #recipe>=7 then return end
+      recipe[#recipe+1]={item,qty}
+      ids[item]=true
+    end
+  end
+  source=source~="" and source or "Custom source unconfirmed"
+  if effect=="" and stats then effect="+"..amount.." "..stat end
+  if not buff then
+    recipe.stats,recipe.bonus,recipe.useLevel,recipe.source=stats,effect,level,source
+    return {slot=kind,name=name,recipe=recipe,tier=tier,profile=profile}
+  end
+  local food=kind=="XP Food"
+  return {custom=true,name=name,item=number,level=level,effect=effect,category=kind,source=source,
+    stats=stats,stat=food and stat or nil,value=food and tonumber(amount) or nil,xp=food and 5 or nil,
+    duration=food and 900 or nil,charges=1,recipe=recipeID and #recipe>1 and recipe or nil,
+    yield=1,group="Extras"}
+end
+
 function ns.catalogPatch(blob,apply)
   if type(blob)~="string" or #blob>60000 or (blob~=version and blob:sub(1,4)~="EE1;") then return nil,"Expected EE1 editor data." end
   local index,profiles=ns.catalogIndex()
-  local changes,seen,tiers={},{},{}
+  local changes,seen,tiers,weights,extras={},{},{},{},{}
   for line in blob:sub(4):gmatch(";([^;]*)") do
     local id,field,v=line:match("^([^,]+),([^,]+),(.+)$")
     if not id then return nil,"Malformed edit." end
     id,field,v=decode(id),decode(field),decode(v)
-    local obj=index[id]
-    if not obj then return nil,"Unknown record: "..id:sub(1,80) end
-    local profile=field:match("^tier:(.+)$")
-    if profile then
-      if not obj.row or not profiles[profile] or not validTiers[v] then return nil,"Invalid profile or tier." end
-      tiers[id]=tiers[id] or {}
-      if tiers[id][profile] then return nil,"Duplicate tier." end
-      tiers[id][profile]=v
-    else
-      local t,k,limit=target(obj,field)
-      if not t or id~=obj.shared then return nil,"Invalid field for "..id end
-      if limit=="text" then
-        if #v>400 or v:find("[%c|]") or not v:find("%S") then return nil,"Invalid source." end
-      else
-        if not v:match("^%d+$") or tonumber(v)<1 or tonumber(v)>limit then return nil,"Out of range: "..field end
-        v=tonumber(v)
+    if id=="weights" then
+      local who,key=field:match("^(.+):(%w+)$")
+      local num=tonumber(v)
+      if not who or not profiles[who] or not ns.weightLabels[key] or not num or num~=num or num<0 or num>1000 then
+        return nil,"Invalid stat weight."
       end
-      seen[t]=seen[t] or {}
-      if seen[t][k] then return nil,"Duplicate edit." end
-      seen[t][k]=true
-      changes[#changes+1]={t,k,v}
+      weights[who]=weights[who] or {}
+      if weights[who][key] then return nil,"Duplicate stat weight." end
+      weights[who][key]=num
+    elseif field=="entry" then
+      local extra=customEntry(id,v,index,profiles,seen)
+      if not extra then return nil,"Invalid or duplicate custom entry: "..id:sub(1,24) end
+      extras[#extras+1]=extra
+    else
+      local obj=index[id]
+      if not obj then return nil,"Unknown record: "..id:sub(1,80) end
+      local profile=field:match("^tier:(.+)$")
+      if profile then
+        if not obj.row or not profiles[profile] or not validTiers[v] then return nil,"Invalid profile or tier." end
+        tiers[id]=tiers[id] or {}
+        if tiers[id][profile] then return nil,"Duplicate tier." end
+        tiers[id][profile]=v
+      else
+        local t,k,limit=target(obj,field)
+        if not t or id~=obj.shared then return nil,"Invalid field for "..id end
+        if limit=="text" then
+          if #v>400 or v:find("[%c|]") or not v:find("%S") then return nil,"Invalid source." end
+        else
+          if not v:match("^%d+$") or tonumber(v)<1 or tonumber(v)>limit then return nil,"Out of range: "..field end
+          v=tonumber(v)
+        end
+        seen[t]=seen[t] or {}
+        if seen[t][k] then return nil,"Duplicate edit." end
+        seen[t][k]=true
+        changes[#changes+1]={t,k,v}
+      end
     end
   end
   if apply then
     for _,c in ipairs(changes) do c[1][c[2]]=c[3] end
-    ns.customTiers=tiers
+    for _,e in ipairs(extras) do
+      if e.slot then
+        ns.addLocalEnchant(e.slot,e.name,e.recipe)
+        if e.tier~="" then tiers[e.slot.."|"..e.name]={[e.profile]=e.tier} end
+      else
+        ns.consumables[#ns.consumables+1]=e
+      end
+    end
+    ns.customTiers,ns.weightOverrides=tiers,weights
   end
   local _,count=blob:gsub(";","")
   return count
@@ -93,6 +178,7 @@ events:RegisterEvent("ADDON_LOADED")
 events:SetScript("OnEvent",function(self,_,name)
   if name~=addon then return end
   self:UnregisterEvent("ADDON_LOADED")
+  ns.freshInstall=not EESeenVersion and not EEPreferences and not EECatalogEdits
   if EECatalogEdits then
     local count,err=ns.catalogPatch(EECatalogEdits,true)
     if not count then print("EE - Custom data skipped. "..err.." Use /ee data.") end

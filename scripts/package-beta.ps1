@@ -5,7 +5,7 @@ param([string]$OutputDirectory,[string]$PreviousAddonSource)
 $ErrorActionPreference='Stop'
 $project=Split-Path $PSScriptRoot -Parent
 if (!$OutputDirectory) { $OutputDirectory=Join-Path $project 'dist' }
-$name='EnchantsAndEnhancements'
+$name='EnchantmentsAndEnhancements'
 $toc=Join-Path (Join-Path $project 'addon') "$name.toc"
 $version=(Select-String -LiteralPath $toc -Pattern '^## Version:\s+([A-Za-z0-9.-]+)$').Matches.Groups[1].Value
 if (!$version) {throw 'Missing or invalid addon version'}
@@ -52,10 +52,15 @@ $savedHash=(Get-FileHash -LiteralPath $saved).Hash
 $deploy=Join-Path $PSScriptRoot 'deploy-local.ps1'
 & $deploy -GameRoot $verification -AddonSource $extracted | Out-Null
 if ($PreviousAddonSource) {
+  if (Test-Path -LiteralPath (Join-Path $PreviousAddonSource 'EnchantsAndEnhancements.toc')) {
+    Move-Item -LiteralPath $verifyAddon -Destination (Join-Path $verification 'clean-test')
+    $verifyAddon=Join-Path $verifyBase 'EnchantsAndEnhancements'
+  }
   & $deploy -GameRoot $verification -AddonSource $PreviousAddonSource | Out-Null
 }
 Set-Content -LiteralPath (Join-Path $verifyAddon 'old-runtime.lua') -Value 'previous build'
 & $deploy -GameRoot $verification -AddonSource $extracted | Out-Null
+$verifyAddon=Join-Path $verifyBase $name
 $backup=@(Get-ChildItem -LiteralPath $verification -Directory -Filter 'EE-backup-*' |
   Where-Object {Test-Path -LiteralPath (Join-Path $_.FullName "old-runtime.lua") -ErrorAction SilentlyContinue})
 if ($backup.Count -ne 1 -or !(Test-Path -LiteralPath (Join-Path $backup[0].FullName 'old-runtime.lua')) -or

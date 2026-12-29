@@ -1,6 +1,6 @@
 [CmdletBinding(SupportsShouldProcess)]
 param(
-  [string]$Source='C:\workspace\EnchantsAndEnhancements',
+  [string]$Source='C:\workspace\EnchantmentsAndEnhancements',
   [string]$Projects=(Join-Path $HOME 'Documents\ChatGPT'),
   [string]$GameRoot='D:\World of Warcraft\_forever_'
 )
@@ -11,7 +11,7 @@ $raw=Join-Path $Projects 'RawSignal'
 $Source=[IO.Path]::GetFullPath($Source).TrimEnd('\')
 $moving=(Test-Path -LiteralPath $Source) -and $Source -ne $target
 $repo=if($moving){$Source}else{$target}
-if(!(Test-Path "$repo\.git" -PathType Container) -or !(Test-Path "$repo\addon\EnchantsAndEnhancements.toc")){throw "Missing addon checkout at $repo"}
+if(!(Test-Path "$repo\.git" -PathType Container) -or !(Test-Path "$repo\addon\EnchantmentsAndEnhancements.toc")){throw "Missing addon checkout at $repo"}
 if((git -C $repo remote get-url origin) -notmatch 'github\.com[:/]cjord/EnchantmentsAndEnhancements(\.git)?$'){throw 'Unexpected repository'}
 $head=git -C $repo rev-parse HEAD
 if(!$head){throw 'Missing Git revision'}

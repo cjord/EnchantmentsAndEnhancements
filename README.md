@@ -1,6 +1,10 @@
-# Enchants & Enhancements
+# Enchantments and Enhancements
 
-**Beta 17** covers 292 permanent slot choices and 353 consumables. Open **Editor.html** in the addon folder to search the offline catalog, revise recipes and adjust spec tiers. Use **Copy for WoW**, paste into `/ee data`, click **Save edits**, then `/reload`. This replaces the account-wide edit set. [Editor guide and audit](docs/Editor.md). Open **Consumables > For You** for value-focused leveling picks below 60 or a raid list at 60. Hover for stacking rules. Use **Add recipes** to add one craft of every matching recommendation across pages, preserving existing quantities. A gear suggestion above the footer can be saved separately. In **Other Buffs**, filter by Scrolls, Alcohol, Juju or Extras for Chili and Firewater.
+**Beta 18** renames the addon. Close WoW and run Install.cmd from the repository to migrate settings and back up the old folder. Avoid running both versions. Export your old browser draft before changing paths. Open the addon once after an upgrade to see release notes. Use /ee changes to reopen them.
+
+Open Editor.html to add custom entries, adjust per-spec stat weights or restore recent browser drafts.
+
+The catalog covers 292 permanent slot choices and 353 consumables. Open **Editor.html** in the addon folder to search the offline catalog, revise recipes and adjust spec tiers. Use **Copy for WoW**, paste into `/ee data`, click **Save edits**, then `/reload`. This replaces the account-wide edit set. [Editor guide and audit](docs/Editor.md). Open **Consumables > For You** for value-focused leveling picks below 60 or a raid list at 60. Hover for stacking rules. Use **Add recipes** to add one craft of every matching recommendation across pages, preserving existing quantities. A gear suggestion above the footer can be saved separately. In **Other Buffs**, filter by Scrolls, Alcohol, Juju or Extras for Chili and Firewater.
 
 Green leveling alternatives require comparable quotes no more than three days old. Choose XP Food and use the arrow by Bonus to filter by stat. Click Best now to jump to the top usable food for the selected spec and level. Green Value rows cost less, keep at least 60% of its benefit and return at least 25% more benefit per gold. Buy and Craft compare different costs. See [the scoring rules and source index](docs/Beta12.md).
 
@@ -23,7 +27,7 @@ A WoW Forever reference for comparing equipped enchants, permanent enhancements,
 2. Restart WoW when installing for the first time or updating the manifest. A Lua-only update can use `/reload`.
 3. Open `/ee` or click the minimap launcher. Left-drag the launcher to move it around the rim.
 
-The installer defaults to `D:\World of Warcraft\_forever_`. Use `-GameRoot` for a different installation. It copies the manifest files, verifies the copy, and keeps the prior version outside AddOns. SavedVariables stay in the game profile. Roll back by closing WoW, moving the new version aside, and restoring the printed backup at `Interface\AddOns\EnchantsAndEnhancements`.
+The installer defaults to `D:\World of Warcraft\_forever_`. Use `-GameRoot` for a different installation. It copies the manifest files, verifies the copy, and keeps the prior version outside AddOns. SavedVariables stay in the game profile. Roll back by closing WoW, moving the new version aside, and restoring the printed backup at `Interface\AddOns\EnchantmentsAndEnhancements`.
 
 ## Browse and compare
 

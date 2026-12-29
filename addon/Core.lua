@@ -1,8 +1,10 @@
 local _, ns = ...
-SLASH_ENCHANTSANDENHANCEMENTS1 = "/enchantsande"
-if not SLASH_ENCHANTSANDENHANCEMENTS2 then SLASH_ENCHANTSANDENHANCEMENTS2 = "/ee" end
-SlashCmdList.ENCHANTSANDENHANCEMENTS = function(query)
+SLASH_ENCHANTMENTSANDENHANCEMENTS1 = "/enchantmentsandenhancements"
+SLASH_ENCHANTMENTSANDENHANCEMENTS3 = "/enchantsande"
+if not SLASH_ENCHANTMENTSANDENHANCEMENTS2 then SLASH_ENCHANTMENTSANDENHANCEMENTS2 = "/ee" end
+SlashCmdList.ENCHANTMENTSANDENHANCEMENTS = function(query)
   query = query:lower():match("^%s*(.-)%s*$")
+  if query=="changes" then ns.showUpdates(true) return end
   if query=="data" then ns.showCatalogImport() return end
   local hit=query:match("^hit%s+(.+)$")
   if hit then
@@ -150,7 +152,7 @@ if Minimap then
   launcher:SetScript("OnClick",ns.Toggle)
   launcher:SetScript("OnEnter",function(self)
     GameTooltip:SetOwner(self,"ANCHOR_LEFT")
-    GameTooltip:AddLine("Enchants & Enhancements")
+    GameTooltip:AddLine("Enchantments and Enhancements")
     GameTooltip:AddLine("Click to open or close the addon.",1,1,1)
     GameTooltip:AddLine("Left-drag to move around the minimap.",1,1,1)
     GameTooltip:Show()

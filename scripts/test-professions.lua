@@ -1,6 +1,6 @@
 -- Exercise Complete, partial, linked and post-unlearn profession data.
 local ns={}
-assert(loadfile("addon/Professions.lua"))("EnchantsAndEnhancements",ns)
+assert(loadfile("addon/Professions.lua"))("EnchantmentsAndEnhancements",ns)
 
 local id,rank,ready,linked,guild=333,250,true,false,false
 local recipes={[20012]=true,[20013]=false}

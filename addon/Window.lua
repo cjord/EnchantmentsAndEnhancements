@@ -227,7 +227,7 @@ local function build()
   local previewLevel
   local slot,page="Gloves",1
   local menu=place(CreateFrame("Frame",nil,w,"BackdropTemplate"),w,24,99,176,275)
-  local settings=place(CreateFrame("Frame",nil,w,"BackdropTemplate"),w,490,49,250,273)
+  local settings=place(CreateFrame("Frame",nil,w,"BackdropTemplate"),w,490,49,250,305)
   local enchantFilters=place(CreateFrame("Frame",nil,w,"BackdropTemplate"),w,326,98,250,275)
   for _,panel in ipairs({menu,settings,enchantFilters}) do
     panel:SetFrameLevel(w:GetFrameLevel()+30)
@@ -274,6 +274,8 @@ local function build()
     self.caption:SetText(auditLabel())
     if db.autoAudit then ns.auditRecipes(C_TradeSkillUI) end
   end)
+  button(settings,12,263,110,"Changes",function() settings:Hide() ns.showUpdates(true) end)
+  button(settings,128,263,110,"Data",function() settings:Hide() ns.showCatalogImport() end)
   hintButton(auditToggle,"Compare personal profession recipes after opening a trade window. Differences stay in your character's saved data.")
   label(enchantFilters,14,10,200,20,"Enchant filters","title")
   local filters={}
@@ -1206,4 +1208,5 @@ end
 function ns.Toggle()
   if not window then window=build() end
   window:SetShown(not window:IsShown())
+  if window:IsShown() then ns.showUpdates(false) end
 end

@@ -2,7 +2,7 @@
 
 This is a Druid equipment and pricing test. Every ranking and recipe mapping is provisional. The HTML design study includes future controls.
 
-1. Close the game before first installation. Run scripts/deploy-local.ps1 from the project, then launch Forever and enable Enchants & Enhancements and Auctionator.
+1. Close the game before first installation. Run scripts/deploy-local.ps1 from the project, then launch Forever and enable Enchantments and Enhancements and Auctionator.
 2. Enable Lua errors with /console scriptErrors 1 and /reload. Run /ee status. Record client build, interface, row count, API availability and glove link. Expected interface is 16001. If different, record it before changing the manifest.
 3. Open /ee. Check Classic borders, readable text, dragging, Escape and reopening. Switch to Modern via Options. Select each specialization, page through gloves and switch slots. Reload and confirm the theme and specialization persist.
 4. Check Cat gloves. Superior Strength and Agility share a tier. Utility entries appear across all specs. Click the row to expand materials and hover an ingredient for its quote.

@@ -4,7 +4,7 @@
 local source=arg and arg[1]
 assert(source,"Pass the installed Auctionator Source directory")
 local ns={}
-assert(loadfile("addon/Market.lua"))("EnchantsAndEnhancements",ns)
+assert(loadfile("addon/Market.lua"))("EnchantmentsAndEnhancements",ns)
 assert(ns.itemQuote(16202)==nil)
 
 local daySeconds=86400
@@ -68,7 +68,7 @@ AUCTIONATOR_L_IMPORTED="Imported"
 AUCTIONATOR_L_TEMPORARY_LOWER_CASE="temporary"
 assert(loadfile(source.."/Search/Advanced.lua"))()
 assert(loadfile(source.."/Shopping/ImportExport.lua"))()
-assert(loadfile("addon/Shopping.lua"))("EnchantsAndEnhancements",ns)
+assert(loadfile("addon/Shopping.lua"))("EnchantmentsAndEnhancements",ns)
 local export,skipped=ns.auctionatorShoppingExport({{name="Greater Eternal Essence",short=3},
   {name="Stratholme Holy Water",short=2,nonmarket="Gather"},{name="Item #99",short=1},{name="Vision Dust",short=0}})
 assert(skipped==1 and export)

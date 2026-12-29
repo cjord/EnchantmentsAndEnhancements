@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Catalog editor · Enchants &amp; Enhancements</title>
+<title>Catalog editor · Enchantments and Enhancements</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101717;color:#e6e6db;font:14px/1.5 "Segoe UI",sans-serif;--gold:#ebc782;--muted:#a2b8b4;--line:#344542;color-scheme:dark}
 header,.bar,.line,nav{display:flex;align-items:center;gap:12px}header{padding:18px 3%;border-bottom:1px solid #625137;background:linear-gradient(110deg,#213633,#162120 55%,#20241e)}
@@ -28,10 +28,11 @@ p{margin:10px 0}.effect{color:#a1d9b8}.foot{margin-top:14px;font-size:13px;color
 dialog{color:inherit;padding:24px;width:min(94vw,620px);border-color:#866e47}dialog::backdrop{background:#070c0bd9}textarea{resize:vertical;width:100%}
 code{color:var(--gold)}.empty{padding:20px}.help{font-size:12px;color:#a7bbb4}.line{flex-wrap:wrap}
 @media(max-width:920px){header{flex-wrap:wrap}.grid{grid-template-columns:1fr}section{height:38vh;min-height:230px}article{height:auto}.bar{gap:7px}h1{font-size:21px}}
+header{flex-wrap:wrap}#tools label{display:grid;gap:4px;color:var(--gold)}#tools input,#tools select{width:100%;color:#eee}#tools .fields{margin:16px 0}#tools button{margin-right:6px}#problem{color:#ffb29d}
 </style>
 <header><svg class="logo" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="24" cy="24" r="20"/><path d="M24 1 42 24 24 47 6 24Z M1 24h46 M24 2v44"/><path d="M24 8 29 19 40 24 29 29 24 40 19 29 8 24 19 19Z" fill="#32564b"/><path fill="currentColor" d="M24 17 28 24 24 31 20 24Z"/></svg>
-<div class="grow"><div class="tag">Enchants &amp; Enhancements</div><h1>Catalog editor</h1></div>
-<span class="pill" id="count"></span><button id="transfer">Import / backup</button><button class="primary" id="copy">Copy for WoW</button></header>
+<div class="grow"><div class="tag">Enchantments and Enhancements</div><h1>Catalog editor</h1></div>
+<span class="pill" id="count"></span><button id="custom">Custom entries</button><button id="weights">Stat weights</button><button id="past">History</button><button id="transfer">Import / backup</button><button class="primary" id="copy">Copy for WoW</button></header>
 <main>
 <div class="bar"><nav id="types"><button class="chosen">All</button><button>Enchant</button><button>Consumable</button></nav>
 <input type="search" id="search" placeholder="Find a name, effect, source or ID…" aria-label="Search catalog">
@@ -45,13 +46,14 @@ code{color:var(--gold)}.empty{padding:20px}.help{font-size:12px;color:#a7bbb4}.l
 <textarea rows="5" id="code" aria-label="Transfer code" spellcheck="false"></textarea>
 <p id="message" role="status"></p>
 <div class="line"><button id="load">Load text</button><button id="backup">Save .txt</button><button id="clip" class="primary">Copy text</button><span class="grow"></span><button id="close">Done</button></div></dialog>
+<dialog id="tools"></dialog>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
 const storeKey="ee-catalog-v1", types=["All","Enchant","Consumable"];
 let rows,profiles,byId,selected,edits=new Map(),type="All",profile,cache=true;
 const val=(id,k)=>id+"\t"+k;
-const encode=()=>["EE1",...[...edits].sort().map(([key,v])=>[...key.split("\t"),v].map(encodeURIComponent).join(","))].join(";");
+const encode=(draft=edits)=>["EE1",...[...draft].sort().map(([key,v])=>[...key.split("\t"),v].map(encodeURIComponent).join(","))].join(";");
 const tiers=["BiS","A","B","C","D","Utility"];
 function parse(blob){
  if(blob.length>60000)throw Error("Too many edits. The code limit is 60,000 characters.");
@@ -59,8 +61,13 @@ function parse(blob){
  if(parts.shift()!=="EE1")throw Error("Expected an EE1 code.");
  for(const line of parts){
   const a=line.split(",").map(decodeURIComponent),[id,k,v]=a,r=byId.get(id);
-  if(a.length!==3||!r||!v||out.has(val(id,k)))throw Error("Unknown, duplicate or incomplete edit.");
-  if(k.startsWith("tier:")){
+  if(a.length!==3||!v||out.has(val(id,k)))throw Error("Unknown, duplicate or incomplete edit.");
+  if(id==="weights"){
+   const [who,key]=k.split(":");
+   if(k.split(":").length!==2||!profiles.includes(who)||!Object.hasOwn(statLabels,key)||!/^(?:\d+\.?\d*|\.\d+)$/.test(v)||+v>1000)throw Error("Weights must be between 0 and 1000.");
+  }else if(k==="entry")checkEntry(id,v,out);
+  else if(!r)throw Error("Unknown record.");
+  else if(k.startsWith("tier:")){
    if(!r.tiers||!profiles.includes(k.slice(5))||!tiers.includes(v))throw Error("Check the tier or profile.");
   }else{
    const limit=Object.hasOwn(r.fields,k)&&r.fields[k][1];
@@ -71,8 +78,15 @@ function parse(blob){
  return out
 }
 function showStatus(msg){$("status").textContent=msg}
-function persist(){
- try{localStorage.setItem(storeKey,encode())}catch{cache=false}
+function persist(key){
+ try{
+  const prev=localStorage.getItem(storeKey)??"EE1",now=Date.now(),code=encode();
+  if(prev!==code&&(!key||key!==lastKey||now-lastTime>1500)){
+   const items=JSON.parse(localStorage.getItem(historyKey)||"[]");
+   localStorage.setItem(historyKey,JSON.stringify([[now,prev],...items].slice(0,12)));
+  }
+  lastKey=key;lastTime=now;localStorage.setItem(storeKey,code)
+ }catch{cache=false}
  showStatus(cache?"Draft saved in this browser. Copy for WoW to apply changes.":"Local storage unavailable. Save a text backup before closing.");
 }
 function node(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n}
@@ -109,7 +123,7 @@ function update(id,k,newValue,control){
   if(old==null)edits.delete(key);else edits.set(key,old);
   control.setCustomValidity(e.message);control.reportValidity();return false
  }
- control.setCustomValidity("");control.classList.toggle("edited",edits.has(key));persist();render(true);return true
+ control.setCustomValidity("");control.classList.toggle("edited",edits.has(key));persist(key);render(true);return true
 }
 function detail(){
  const a=$("detail"),r=selected;a.replaceChildren();a.scrollTop=0;if(!r)return;
@@ -165,10 +179,108 @@ $("close").onclick=()=>$("dialog").close();
 $("clear").onclick=()=>{if(confirm("Clear every draft edit in this browser?")){edits.clear();persist();render();detail()}};
 $("search").oninput=()=>render();$("group").onchange=$("filter").onchange=()=>render();
 [...$("types").children].forEach((btn,i)=>btn.onclick=()=>{type=types[i];for(const b of $("types").children)b.classList.toggle("chosen",b===btn);categories();render()});
+let weightData,statLabels,lastKey,lastTime=0;
+const historyKey=storeKey+"-history",buffs=["XP Food","Potions","Other Buffs"];
+const kinds=()=>[...buffs,...new Set(rows.filter(r=>r.tiers).map(r=>r.group))];
+function checkEntry(id,v,out){
+ const parts=v.split("~"),[kind,name,level,effect,source,spell,mats,stat,amount,who,tier]=parts;
+ const buff=buffs.includes(kind),num=id.slice(4),size=s=>new TextEncoder().encode(s).length;
+ if(parts.length!==11||!kinds().includes(kind)||!/^(new:)[1-9]\d{0,6}$/.test(id)||!name.trim()||size(name)>90||size(source)>300||size(effect)>240||/[\x00-\x1f\x7f|]/.test(v)||!/^\d+$/.test(level)||+level<1||+level>60)throw Error("Check the ID, name, length and level. Avoid bars and tildes.");
+ const same=(g,n)=>(buff?buffs.includes(g):kind===g)&&n.toLowerCase()===name.toLowerCase();
+ if(rows.some(r=>(buff?r.item:r.tiers&&r.spell)===+num||same(r.tiers?r.group:buffs[0],r.name)||r.id.toLowerCase()===(kind+"|"+name).toLowerCase())||
+ [...out].some(([k,s])=>k.endsWith("\tentry")&&same(...s.split("~"))))throw Error("Already listed. Edit the existing record instead.");
+ if(stat?(!Object.values(statLabels).includes(stat)||!/^[1-9]\d{0,3}$/.test(amount)):amount||!effect.trim()||kind==="XP Food")throw Error("Provide a stat and amount or an effect. XP food needs a stat.");
+ if(buff?who||tier||(spell&&!/^[1-9]\d{0,6}$/.test(spell))||(mats&&!spell):spell||(tier&&(!profiles.includes(who)||!tiers.includes(tier))))throw Error("Check recipe spell, specialization and tier.");
+ if(mats){
+  const list=mats.split("+");
+  if(list.length>6||list.some(x=>!/^[1-9]\d{0,6}x[1-9]\d{0,3}$/.test(x))||new Set(list.map(x=>x.split("x")[0])).size!==list.length)throw Error("Use up to six distinct materials, e.g. 11083x2+10940x1.");
+ }
+}
+function startTool(title,help){
+ const d=$("tools");d.replaceChildren();
+ const head=node("div",null,"line"),close=node("button","Close");
+ close.onclick=()=>d.close();head.append(node("h2",title,"grow"),close);
+ d.append(head,node("p",help,"muted"));const problem=node("p");problem.id="problem";problem.setAttribute("role","alert");d.append(problem);if(!d.open)d.showModal();return d
+}
+function commitDraft(next){
+ try{parse(encode(next))}catch(e){$("problem").textContent=e.message;$("problem").scrollIntoView();return}
+ edits=next;persist();render();detail();$("tools").close()
+}
+function field(grid,title,choices,value=""){
+ const label=node("label",title),input=node(choices?"select":"input");
+ if(choices)options(input,choices);
+ input.value=value;label.append(input);grid.append(label);return input
+}
+$("custom").onclick=()=>{
+ const d=startTool("Custom entries","Use a WoW Forever item ID for consumables or recipe spell ID for enchants. XP food assumes 5% kill XP for 15 minutes.");
+ const list=field(d,"Record",["New entry"]);
+ for(const [key,v] of edits)if(key.endsWith("\tentry"))list.add(new Option(v.split("~")[1]+" #"+key.split("\t")[0].slice(4),key));
+ const grid=node("div",null,"fields"),actions=node("div",null,"line");
+ const kind=field(grid,"Category or slot",kinds()),id=field(grid,"Item or spell ID"),name=field(grid,"Name"),level=field(grid,"Required level"),stat=field(grid,"Scored stat",["",...Object.values(statLabels).sort()]),amount=field(grid,"Stat amount"),effect=field(grid,"Effect text"),source=field(grid,"Source"),spell=field(grid,"Craft spell ID"),mats=field(grid,"Materials"),who=field(grid,"Specialization",profiles),tier=field(grid,"Tier",["",...tiers]);
+ mats.placeholder="11083x2+10940x1";effect.placeholder="Defaults to stat bonus";
+ const inputs=[kind,name,level,effect,source,spell,mats,stat,amount,who,tier];
+ const save=node("button","Save entry","primary"),remove=node("button","Delete entry");
+ kind.onchange=()=>{const buff=buffs.includes(kind.value);who.disabled=tier.disabled=buff;spell.disabled=!buff};
+ list.onchange=()=>{
+  const v=edits.get(list.value),values=v?v.split("~"):["XP Food","","1","","","","","","",profile,""];
+  inputs.forEach((el,i)=>el.value=values[i]);if(!who.value)who.value=profile;
+  id.value=v?list.value.split("\t")[0].slice(4):"";id.disabled=!!v;remove.hidden=!v;kind.onchange()
+ };
+ save.onclick=()=>{
+  const k=val("new:"+id.value.trim(),"entry"),next=new Map(edits);
+  if(next.has(k)&&list.value!==k){$("problem").textContent="Select this ID above to edit it.";return}
+  next.set(k,inputs.map(el=>el.disabled?"":el.value.trim()).join("~"));commitDraft(next)
+ };
+ remove.onclick=()=>{if(confirm("Remove this entry?")){const next=new Map(edits);next.delete(list.value);commitDraft(next)}};
+ actions.append(save,remove);d.append(grid,actions);list.onchange()
+};
+$("weights").onclick=()=>{
+ const d=startTool("Stat weights","Placeholders show level 60 fallback weights. Blank inherits live weights, zero ignores a stat. Hit caps and healer exclusions still apply. Save each spec separately.");
+ const who=field(d,"Specialization",profiles,profile),grid=node("div",null,"fields"),save=node("button","Save weights","primary"),reset=node("button","Clear overrides");
+ const controls=new Map();
+ who.onchange=()=>{
+  grid.replaceChildren();controls.clear();
+  for(const [key,label] of Object.entries(statLabels).sort((a,b)=>a[1].localeCompare(b[1]))){
+   const k=val("weights",who.value+":"+key),el=field(grid,label,null,edits.get(k)??"");
+   el.placeholder=weightData[who.value][key];el.dataset.stat=key;controls.set(k,el)
+  }
+ };
+ reset.onclick=()=>controls.forEach(el=>el.value="");
+ save.onclick=()=>{
+  const next=new Map(edits);controls.forEach((el,k)=>el.value.trim()?next.set(k,el.value.trim()):next.delete(k));commitDraft(next)
+ };
+ d.append(grid,save,reset);who.onchange()
+};
+$("past").onclick=()=>{
+ const d=startTool("Draft history","Restore a previous browser draft, then copy it to WoW to apply. Up to 12 snapshots are kept locally.");
+ try{
+  const items=JSON.parse(localStorage.getItem(historyKey)||"[]");
+  if(!items.length)d.append(node("p","No previous drafts yet."));
+  let after=edits;
+  for(const [time,code] of items){
+   const line=node("p",null,"line"),restore=node("button","Restore");
+   line.append(node("span",new Date(time).toLocaleString()+" / "+(code.split(";").length-1)+" edits","grow"),restore);
+   restore.onclick=()=>{if(confirm("Replace this draft?"))try{commitDraft(parse(code))}catch(e){$("problem").textContent=e.message}};
+   d.append(line)
+   try{
+    const before=parse(code),changes=[];
+    for(const key of new Set([...before.keys(),...after.keys()])){
+     const old=before.get(key),now=after.get(key);
+     if(old===now)continue;
+     const [id,k]=key.split("\t");
+     const title=k==="entry"?(now||old).split("~")[1]:id==="weights"?k.replace(/:(\w+)$/,(_,s)=>" / "+statLabels[s]):byId.get(id).name+" / "+k;
+     changes.push(title+(k==="entry"?(!old?" added":!now?" removed":" updated"):"  "+(old??"default")+" -> "+(now??"default")))
+    }
+    d.append(node("small",changes.slice(0,3).join(" / ")+(changes.length>3?" and "+(changes.length-3)+" more":"")));
+    after=before
+   }catch{restore.disabled=true;d.append(node("small","Incompatible with this catalog."))}
+  }
+ }catch{d.append(node("p","Browser history unavailable."))}
+};
 async function init(){
  const bytes=Uint8Array.from(atob("__SNAPSHOT__"),c=>c.charCodeAt(0));
  const data=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).json();
- rows=data.rows;profiles=data.profiles;profile=profiles.includes("Druid / Cat")?"Druid / Cat":profiles[0];
+ weightData=data.weights;statLabels=data.labels;rows=data.rows;profiles=data.profiles;profile=profiles.includes("Druid / Cat")?"Druid / Cat":profiles[0];
  byId=new Map(rows.map(r=>[r.id,r]));
  for(const r of rows)r.search=[r.name,r.group,r.profession,r.effect,r.fields.source[0],r.item,r.spell,r.quest,r.enchant,r.mats.flat().join(" ")].join(" ").toLowerCase();
  $("version").textContent=data.version+" · "+rows.length+" entries";

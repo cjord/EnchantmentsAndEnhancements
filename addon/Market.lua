@@ -361,6 +361,11 @@ local function lookup(row)
     or ((slot=="Two-hand" or slot=="Off-hand weapon") and catalog["Main hand"][name])
 end
 ns.catalogRecipe=lookup
+function ns.addLocalEnchant(slot,name,recipe)
+  catalog[slot]=catalog[slot] or {}
+  catalog[slot][name]=recipe
+  ns.rows[#ns.rows+1]={"All","Any",slot,"-",name,"Custom entry","Custom","Local editor"}
+end
 -- Every implemented recipe is searchable. The ranking data supplies its own tiers.
 if ns.rows then
   local listed={}
@@ -695,7 +700,7 @@ end
 function ns.status()
   local version,build,_,toc=GetBuildInfo()
   local metadata=C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetadata
-  print("Enchants & Enhancements",safe(metadata,addon,"Version") or "development build",
+  print("Enchantments and Enhancements",safe(metadata,addon,"Version") or "development build",
     "/ client",version,build,"interface",toc,"rows",#ns.rows)
   print("Auctionator price API",type(market().GetAuctionPriceByItemID),"age API",type(market().GetAuctionAgeByItemID))
   print("Bag count API",type(C_Item and C_Item.GetItemCount or GetItemCount))

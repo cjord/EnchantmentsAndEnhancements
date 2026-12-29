@@ -643,7 +643,7 @@ function ns.consumableGroup(entry)
     if entry.item==21151 or entry.item==18284 then return "Alcohol" end
     return "Extras"
   end
-  return potionGroups[entry.item] or entry.category
+  return potionGroups[entry.item] or entry.group or entry.category
 end
 
 function ns.sortConsumables(rows,sortMode,spec,class,descending,weights)

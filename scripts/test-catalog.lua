@@ -27,3 +27,22 @@ assert(ns.equipped("Gloves","|Hitem:123:2563:0|h[Gloves]|h","Druid","Cat",60)=="
 assert(ns.customRank("Gloves","Superior Strength","Warrior","Arms")==nil)
 assert(ns.catalogPatch("EE1",true)==0 and not ns.customRank("Gloves","Superior Strength","Druid","Cat"))
 print("Catalog validation, atomic import and profile tiers passed")
+
+local enchant=";new:998877,entry,Gloves~Local test~22~Nice gloves~Trainer~~123x2~Agility~5~Druid / Cat~A"
+local potion=";new:998878,entry,Potions~Local potion~25~Test effect~Source~989898~112x1~~~~"
+local weights=";weights,Druid / Cat:agi,0;weights,Druid / Cat:str,1.5"
+local before=#ns.rows
+for _,bad in ipairs({enchant,enchant:gsub("998877","998879"),";weights,Druid / Cat:str,-1",
+  (potion:gsub("998878","249870")),(potion:gsub("112x1","112x0"))}) do
+  assert(not ns.catalogPatch("EE1"..enchant..bad,true))
+  assert(#ns.rows==before)
+end
+assert(ns.catalogPatch("EE1"..enchant..potion..weights,true)==4)
+local row=ns.rows[#ns.rows]
+assert(ns.effectText(row)=="Nice gloves" and ns.catalogRecipe(row)[2][2]==2)
+assert(ns.profileRank(row,"Druid","Cat",60)=="A")
+local w=ns.weightProfile("Druid","Cat",60)
+assert(w.agi==0 and w.str==1.5 and w.cap==8 and ns.weightProfile("Druid","Bear",60).agi~=0)
+assert(ns.consumables[#ns.consumables].item==998878)
+assert(ns.catalogPatch("EE1"..enchant..potion..weights,false)==4)
+print("Local entries, duplicate rejection, per-spec weights and revalidation passed")

@@ -1,6 +1,6 @@
 local ns={}
 for _,file in ipairs({"Tiers","ClassGuides","Market","Consumables","Shopping"}) do
-  assert(loadfile("addon/"..file..".lua"))("EnchantsAndEnhancements",ns)
+  assert(loadfile("addon/"..file..".lua"))("EnchantmentsAndEnhancements",ns)
 end
 
 local db={}

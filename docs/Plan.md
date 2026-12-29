@@ -1,4 +1,4 @@
-# Enchants & Enhancements | Development and release plan
+# Enchantments and Enhancements | Development and release plan
 
 **Current UI decision.** Classic is the default. Options offers Modern with the same controls and data. The Druid specialization dropdown selects Feral (Cat), Feral (Bear), Restoration or Balance. Save both choices per character. Manual selection avoids guessing Cat versus Bear from shared talents. This supersedes earlier skin deferrals.
 4 December 2026  Design target  Target WoW Forever on CurseForge
@@ -95,7 +95,7 @@ Standalone Lua project. Matching folder and TOC, optional Auctionator, versioned
 
 1. Create separate source and tests. Load data, pure functions, adapters, frames and initialization in TOC order. Lua needs no compilation.
 2. Run standalone Lua tests with simulated APIs. Stage runtime files, license and documentation. Plan a PowerShell copy script with dry run and previous-version backup.
-3. Install at D:\World of Warcraft\_forever_\Interface\AddOns\EnchantsAndEnhancements\EnchantsAndEnhancements.toc without double nesting. Restart client for discovery or manifest changes. Enable at character selection.
+3. Install at D:\World of Warcraft\_forever_\Interface\AddOns\EnchantmentsAndEnhancements\EnchantmentsAndEnhancements.toc without double nesting. Restart client for discovery or manifest changes. Enable at character selection.
 4. Run /run print(GetBuildInfo()) to verify the interface number. Enable /console scriptErrors 1 and /reload. Open proposed /ee once implemented.
 5. Copy changed Lua files and /reload during iteration. Record errors, versions and reproduction steps. Restore prior error settings afterward.
 6. Roll back with client closed by restoring only the addon folder. Preserve saved settings and test version migrations.

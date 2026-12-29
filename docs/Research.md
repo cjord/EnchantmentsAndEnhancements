@@ -1,4 +1,4 @@
-# Enchants & Enhancements | Research archive
+# Enchantments and Enhancements | Research archive
 Historical naming and scoring suggestions below are superseded by Plan.md. See Local-Test.md for current scope.
 # WoW Forever enhancement addon | Research
 4 December 2026 • Feasibility, competitors and evidence

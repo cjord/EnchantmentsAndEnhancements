@@ -25,6 +25,11 @@ local keys={Strength="str",Agility="agi",Stamina="sta",Intellect="int",Spirit="s
   ["Nature Damage"]="natsplpwr",["Arcane Damage"]="arcsplpwr",["Holy Damage"]="holsplpwr",
   ["Frost Damage"]="frosplpwr",["Fire Damage"]="firsplpwr",["Shadow Damage"]="shasplpwr",Haste="hastePct",Block="blockPct",MP5="manargn",HP5="healthrgn",Dodge="dodgePct",Expertise="expPct",Hit="hitPct",["Ranged Hit"]="hitPct"}
 
+ns.weightLabels={}
+for label,key in pairs(keys) do
+  if label~="Ranged Hit" and label~="Healing" then ns.weightLabels[key]=label end
+end
+
 local function liveHit(api,class,key,kind)
   if not api or not api.GetSpec or not api.GetHit then return end
   local ok,spec,_,file=pcall(api.GetSpec)
@@ -56,6 +61,11 @@ function ns.weightProfile(class,spec,level)
     result.hitPct=role=="tank" and 5 or 10
     result.healthrgn=role=="tank" and .5 or 0
     result.expPct=(role=="melee" or role=="tank") and 5 or 0
+  end
+  local custom=ns.weightOverrides and ns.weightOverrides[class.." / "..spec]
+  if custom then
+    for k,v in pairs(custom) do result[k]=v end
+    source="Custom + "..source
   end
   result.level=level
   result.role=role

@@ -1,7 +1,7 @@
 -- Run from the repository root with Lua 5.1.
 local ns={}
 for _,file in ipairs({"Tiers","ClassGuides","Market","Gear","Consumables"}) do
-  assert(loadfile("addon/"..file..".lua"))("EnchantsAndEnhancements",ns)
+  assert(loadfile("addon/"..file..".lua"))("EnchantmentsAndEnhancements",ns)
 end
 
 local classes,profiles,rows={},{},0

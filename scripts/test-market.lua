@@ -1,5 +1,5 @@
 local ns={}
-assert(loadfile("addon/Market.lua"))("EnchantsAndEnhancements",ns)
+assert(loadfile("addon/Market.lua"))("EnchantmentsAndEnhancements",ns)
 local row={"Cat","Any","Gloves","Utility","Advanced Skinning"}
 assert(ns.quote(row)==nil)
 local held=0
@@ -34,9 +34,9 @@ assert(ns.effectName("Chest",8488)=="Forceful Thick")
 assert(ns.effectName("Legs",8488)=="Forceful Thick")
 assert(not ns.effectName("Wrists",8488))
 assert(ns.effectName("Wrists",254)=="Lesser Stamina")
-assert(loadfile("addon/Tiers.lua"))("EnchantsAndEnhancements",ns)
-assert(loadfile("addon/ClassGuides.lua"))("EnchantsAndEnhancements",ns)
-assert(loadfile("addon/Gear.lua"))("EnchantsAndEnhancements",ns)
+assert(loadfile("addon/Tiers.lua"))("EnchantmentsAndEnhancements",ns)
+assert(loadfile("addon/ClassGuides.lua"))("EnchantmentsAndEnhancements",ns)
+assert(loadfile("addon/Gear.lua"))("EnchantmentsAndEnhancements",ns)
 assert(ns.equipped("Chest","|Hitem:123:8488:0|h[Grizzled Pelt]|h","Druid","Cat")=="A")
 local thick={"Cat","Any","Chest","A","Forceful Thick"}
 local requirement,blocked=ns.applicationRequirements(thick,39,25)

@@ -40,7 +40,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
     end)
   end
   local icons={"Spell_Holy_InnerFire","INV_Misc_Bag_10","INV_Misc_Food_15","INV_Potion_54","INV_Potion_51","INV_Potion_76",
-    "INV_Potion_47","Spell_Holy_GreaterHeal","Spell_Shadow_Poison",
+    "INV_Potion_47","Spell_Holy_GreaterHeal","INV_Potion_19",
     "Ability_Warrior_BattleShout","INV_Shield_04","INV_Potion_95","INV_Stone_SharpeningStone_05",
     "Ability_MeleeDamage","Spell_Holy_MagicalSentry","Spell_Holy_Heal","INV_Misc_Gear_01","INV_Scroll_03"}
   local filters=place(CreateFrame("Frame",nil,frame,"BackdropTemplate"),frame,22,211,174,132)

@@ -1,6 +1,6 @@
 # Catalog editor
 
-Open Editor.html in the installed EnchantsAndEnhancements directory using a recent Edge, Chrome or Firefox. No server, login, Lua installation or network connection is required. The page reads a bundled snapshot. Only the game has live gear, bags and auction information.
+Open Editor.html in the installed EnchantmentsAndEnhancements directory using a recent Edge, Chrome or Firefox. No server, login, Lua installation or network connection is required. The page reads a bundled snapshot. Only the game has live gear, bags and auction information.
 
 ## Applying changes
 
@@ -13,7 +13,15 @@ Open Editor.html in the installed EnchantsAndEnhancements directory using a rece
 
 Keep a text backup before upgrading. Saved overrides use item IDs, spell IDs and slot/name keys. An incompatible update may reject a saved set. Recheck reagent positions after a recipe change. An import replaces edits rather than merging them. The code length limit is 60,000 characters.
 
-## Beta 17 audit
+## Personal data
+
+**Custom entries** lists personal additions separately. Check the catalog first. Give an enchant a recipe spell ID and slot, or use an item ID for a potion, XP food or other buff. Materials use up to six item ID and quantity pairs like 11083x2+10940x1. Supply a crafting spell ID for consumable recipes. Each entry can score one numeric bonus. XP food assumes 5% kill XP for 15 minutes. A custom enchant can have one explicit spec tier. Custom entries do not supply equipped effect IDs, class restrictions or stacking rules. Review them in the relevant game category.
+
+**Stat weights** shows level 60 fallback values for each spec. Save one profile at a time. Empty fields inherit Forever Leveling BiS when available or the built-in weights. Zero suppresses that stat. Hit caps and role rules still apply. Weights affect scores, while explicit tiers remain separate.
+
+**History** keeps up to 12 previous drafts at this browser location. Restore replaces the draft. Copy it back through /ee data to update the game. Save a text backup before moving Editor.html. If a future update includes your custom record, remove that duplicate before upgrading.
+
+## Beta 18 audit
 
 - 645 browser entries. 292 enchant slot entries share 199 recipe tables. 353 consumables include separate ranks and class abilities. The 28 profile selectors show default tiers at level 60.
 - Eight rows have explicitly uncertain sources. Core Armor Kit occurs in four slots. The others are Biznicks 247x128 Accurascope, Restorative Potion, Soaring Pamplona and Spinefin Halibut. A populated field can still be provisional, generic or incorrect.

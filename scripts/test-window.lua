@@ -77,15 +77,29 @@ local marketEvents
 local function loadAddon()
   search=nil
   local ns={}
-  for _,file in ipairs({"Tiers","ClassGuides","Market","Gear","Professions","Consumables","Weights","Recommendations","Catalog","Prices","Shopping","ShoppingWindow","ConsumableWindow","Window","Core"}) do
-    assert(loadfile("addon/"..file..".lua"))("EnchantsAndEnhancements",ns)
+  for _,file in ipairs({"Tiers","ClassGuides","Market","Gear","Professions","Consumables","Weights","Recommendations","Catalog","Updates","Prices","Shopping","ShoppingWindow","ConsumableWindow","Window","Core"}) do
+    assert(loadfile("addon/"..file..".lua"))("EnchantmentsAndEnhancements",ns)
   end
   ns.initPrices()
   marketEvents=ns
   EEMinimapButton:OnEvent("PLAYER_LOGIN")
   EEMinimapButton:OnClick()
 end
+EESeenVersion="0.1.0-beta.17"
 loadAddon()
+assert(EEUpdatesPanel:IsShown() and EESeenVersion=="0.1.0-beta.18")
+EEUpdatesPanel:Hide()
+marketEvents.Toggle()
+marketEvents.Toggle()
+assert(not EEUpdatesPanel:IsShown())
+SlashCmdList.ENCHANTMENTSANDENHANCEMENTS("changes")
+assert(EEUpdatesPanel:IsShown())
+EEUpdatesPanel.select(2)
+EEUpdatesPanel:Hide()
+EESeenVersion=nil
+marketEvents.freshInstall=true
+marketEvents.showUpdates(false)
+assert(not EEUpdatesPanel:IsShown() and EESeenVersion=="0.1.0-beta.18")
 assert(EEBrowser.top and EEBrowser.layer=="HIGH")
 EEBrowser:OnMouseDown()
 assert(EEBrowser.raised)
@@ -197,7 +211,7 @@ click("+")
 assert(EEPreferences.uiPercent==105)
 click("Modern")
 assert(EEBrowser.style.edgeSize==1 and EEPreferences.spec=="Restoration")
-SlashCmdList.ENCHANTSANDENHANCEMENTS("")
+SlashCmdList.ENCHANTMENTSANDENHANCEMENTS("")
 assert(not EEBrowser:IsShown())
 loadAddon()
 assert(math.abs(EEMinimapButton.point[4]-80/math.sqrt(2))<1e-8)
@@ -463,7 +477,7 @@ find("Added 0 / Kept",true)
 print("Window state, icon hover and Full Details scroll checks passed")
 
 
-SlashCmdList.ENCHANTSANDENHANCEMENTS("data")
+SlashCmdList.ENCHANTMENTSANDENHANCEMENTS("data")
 assert(EECatalogPanel:IsShown() and EECatalogPanel.box:GetText()=="EE1")
 local function press(title)
   for _,frame in ipairs(frames) do

@@ -12,12 +12,12 @@ root = Path(__file__).resolve().parents[1]
 os.chdir(root)
 lua = LuaRuntime()
 ns = lua.table()
-toc = (root / "addon/EnchantsAndEnhancements.toc").read_text(encoding="utf8")
+toc = (root / "addon/EnchantmentsAndEnhancements.toc").read_text(encoding="utf8")
 for file in toc.splitlines():
     if file.startswith("## Version: "):
         version = file.split()[-1]
     if file.endswith(".lua"):
-        lua.eval("function(f,ns) assert(loadfile(f))('EnchantsAndEnhancements',ns) end")("addon/"+file,ns)
+        lua.eval("function(f,ns) assert(loadfile(f))('EnchantmentsAndEnhancements',ns) end")("addon/"+file,ns)
     if file == "Catalog.lua":
         break
 
@@ -73,7 +73,12 @@ for key, obj in sorted(index.items()):
         record["flags"].append("Effect")
     rows.append(record)
 rows.sort(key=lambda r:(r["name"].lower(),r["id"]))
-payload = json.dumps(dict(version=version,profiles=profiles,rows=rows),sort_keys=True,separators=(",",":"))
+weights={}
+for profile in profiles:
+    c,s=profile.split(" / ")
+    profile_weights=ns.weightProfile(c,s,60)[0]
+    weights[profile]={k:profile_weights[k] or 0 for k in ns.weightLabels.keys()}
+payload = json.dumps(dict(version=version,profiles=profiles,rows=rows,weights=weights,labels=dict(ns.weightLabels.items())),sort_keys=True,separators=(",",":"))
 data = base64.b64encode(gzip.compress(payload.encode(),mtime=0)).decode()
 template = (root/"scripts/editor.html").read_text(encoding="utf8")
 output = template.replace("__SNAPSHOT__",data)
