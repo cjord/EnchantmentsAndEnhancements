@@ -333,7 +333,7 @@ click("Usable at level")
 click("Filters")
 search:SetText("")
 search:OnTextChanged()
-for group,sample in pairs({Healing="Healing Potion",Mana="Mana Potion",Offense="Major Frenzy Potion",Defense="Greater Stoneshield Potion"}) do
+for group,sample in pairs({Health="Healing Potion",Mana="Mana Potion",Offense="Major Frenzy Potion",Defense="Greater Stoneshield Potion"}) do
   click(group)
   search:SetText(sample)
   search:OnTextChanged()
@@ -352,6 +352,12 @@ for group,sample in pairs({Melee="Dense Weightstone",Casters="Wizard Oil",Healer
   search:SetText("")
   search:OnTextChanged()
 end
+for name,total in pairs({Health=6,Mana=6,["Healing Power"]=6,["Risky heals"]=6,["Health + Mana"]=4}) do
+  click(name)
+  find("of "..total.." items",true)
+end
+click("Healing Power")
+find("Mender's Potion",true)
 click("All Potions")
 find("74 items",true)
 click("All")

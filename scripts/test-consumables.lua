@@ -89,7 +89,26 @@ assert(ns.foodBonus(catalog["Grilled Squid"])=="+1% Critical Strike")
 assert(ns.consumableEligibility(catalog["Rage Potion"],60,nil,"Mage")=="Locked")
 assert(ns.consumableGroup(catalog["Frenzy Potion"])=="Offense")
 assert(ns.consumableGroup(catalog["Swiftness Potion"])=="Utility")
-assert(ns.consumableGroup(catalog["Major Mender's Potion"])=="Healing")
+local counts,choices={},{}
+for _,entry in ipairs(ns.consumables) do
+  local group=ns.consumableGroup(entry)
+  counts[group]=(counts[group] or 0)+1
+  if group=="Healing Power" then
+    assert(entry.effect=="+"..entry.stats.Healing.." Spell Healing for 30 sec")
+  end
+  choices[#choices+1]={entry=entry,quote={}}
+end
+assert(counts.Health==6 and counts.Mana==6 and counts["Health + Mana"]==4 and counts["Risky heals"]==6 and counts["Healing Power"]==6)
+for _,level in ipairs({4,5,14,15,24,25,34,35,44,45,54,55,60}) do
+  for _,row in ipairs(choices) do row.state=ns.consumableEligibility(row.entry,level,nil,"Priest") end
+  local best=ns.bestConsumable(choices,"Healing Power","buy")
+  if level<5 then assert(not best)
+  else assert(best.entry.level==math.min(55,5+10*math.floor((level-5)/10))) end
+end
+assert(ns.bestConsumable(choices,"Health","buy").entry.name=="Major Healing Potion")
+assert(ns.bestConsumable(choices,"Mana","buy").entry.name=="Major Mana Potion")
+assert(not ns.bestConsumable(choices,"Health + Mana","buy"))
+assert(not ns.bestConsumable(choices,"Risky heals","buy"))
 for _,reverse in ipairs({false,true}) do
   for _,key in ipairs({"name","bonus","level"}) do
     ns.sortConsumables(foodRows,key,"Protection","Paladin",reverse)

@@ -10,7 +10,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
   local recommended=false
   local priceMode,sortKey,descending="buy","cost",false
   local full=db.foodFullDetails==true
-  local categories={"All","XP Food","All Potions","Healing","Mana","Offense","Defense","Utility","Weapon Buffs","Melee","Casters","Healers","Other","Other Buffs"}
+  local categories={"All","XP Food","All Potions","Health","Mana","Health + Mana","Healing Power","Risky heals","Offense","Defense","Utility","Weapon Buffs","Melee","Casters","Healers","Other","Other Buffs"}
   local categoryButtons={}
   local stat,statButton,otherType
   local statMenu=place(CreateFrame("Frame",nil,frame,"BackdropTemplate"),frame,450,142,188,400)
@@ -40,6 +40,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
     end)
   end
   local icons={"INV_Misc_Bag_10","INV_Misc_Food_15","INV_Potion_54","INV_Potion_51","INV_Potion_76",
+    "INV_Potion_47","Spell_Holy_GreaterHeal","Spell_Shadow_Poison",
     "Ability_Warrior_BattleShout","INV_Shield_04","INV_Potion_95","INV_Stone_SharpeningStone_05",
     "Ability_MeleeDamage","Spell_Holy_MagicalSentry","Spell_Holy_Heal","INV_Misc_Gear_01","INV_Scroll_03"}
   local filters=place(CreateFrame("Frame",nil,frame,"BackdropTemplate"),frame,22,211,174,132)
@@ -49,9 +50,18 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
   view.filters=filters
   local toggle=button(frame,23,426,134,"Filters",function() statMenu:Hide() filters:SetShown(not filters:IsShown()) end)
   local active=label(frame,28,454,128,54,"")
+  local help={
+    Health="Immediate health restoration without side effects.",
+    Mana="Immediate mana restoration.",
+    ["Health + Mana"]="Restores both resources. Check the effect for conditions such as sleep.",
+    ["Healing Power"]="Mender's potions boost your healing spells for 30 seconds. They do not restore health directly.",
+    ["Risky heals"]="Discolored potions restore health, then deal 75% of the heal back as damage.",
+  }
+  local parents={All=true,["XP Food"]=true,["All Potions"]=true,["Weapon Buffs"]=true,["Other Buffs"]=true}
+  local step=math.floor((426-112)/#categories)
   for i,name in ipairs(categories) do
-    local child=(i>=4 and i<=8) or (i>=10 and i<=13)
-    categoryButtons[name]=ui.navigation(frame,child and 34 or 22,112+(i-1)*22,child and 124 or 136,22,name,icons[i],function()
+    local child=not parents[name]
+    categoryButtons[name]=ui.navigation(frame,child and 29 or 22,112+(i-1)*step,child and 129 or 136,step,name,icons[i],function()
       filters:Hide()
       statMenu:Hide()
       category,page,selected=name,1,nil
@@ -59,7 +69,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
     end)
     hover(categoryButtons[name],function()
       GameTooltip:AddLine(name,1,.86,.45)
-      GameTooltip:AddLine(name=="XP Food" and "Use the arrow beside Bonus to choose a stat. Click Best now to find the recommendation."
+      GameTooltip:AddLine(help[name] or name=="XP Food" and "Use the arrow beside Bonus to choose a stat. Click Best now to find the recommendation."
         or "Browse this category with the current level and filter settings.",1,1,1,true)
     end)
   end
@@ -259,6 +269,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
     GameTooltip:AddLine(r.entry.name,1,.86,.45)
     GameTooltip:AddLine(ns.consumableEffect(r),1,1,1,true)
     GameTooltip:AddLine(r.entry.xp and (stat and "Highest selected bonus" or r.weightSource)
+      or category=="Healing Power" and "Highest available 30-second bonus to healing spells."
       or "Highest average instant recovery. Excludes potions with drawbacks.",.65,.85,1,true)
     GameTooltip:AddLine("Ties favor the lower known cost per use. Click to locate.",1,1,1,true)
     GameTooltip:AddLine("Value means at least 25% more benefit per gold with at least 60% of the best benefit.",.55,1,.7,true)

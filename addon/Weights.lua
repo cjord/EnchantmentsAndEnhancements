@@ -171,7 +171,8 @@ local restore={
 }
 function ns.bestConsumable(rows,category,mode,stat)
   local food=category=="XP Food"
-  if not food and category~="Healing" and category~="Mana" then return end
+  local mender=category=="Healing Power"
+  if not food and not mender and category~="Health" and category~="Mana" then return end
   local best
   for _,r in ipairs(rows) do
     r.valueGain,r.best,r.benefit=nil,nil,nil
@@ -180,7 +181,8 @@ function ns.bestConsumable(rows,category,mode,stat)
         if stat and r.entry.stat==stat then r.benefit=r.entry.value
         elseif not stat then r.benefit=r.score end
       elseif not food and ns.consumableGroup(r.entry)==category then
-        r.benefit=restore[r.entry.item]
+        if mender then r.benefit=r.entry.stats and r.entry.stats.Healing
+        else r.benefit=restore[r.entry.item] end
       end
       if r.benefit and r.benefit>0 then
         local cost=r.quote[mode] or math.huge

@@ -494,8 +494,14 @@ function ns.guideBuff(entry,class,spec)
   return false
 end
 
+-- Raw spell healing gives comparable potency across all 30-second Mender ranks.
+local menders={[250944]=13,[250945]=20,[250946]=31,[250947]=44,[250948]=62,[250949]=88}
+for _,entry in ipairs(ns.consumables) do
+  if menders[entry.item] then entry.stats={Healing=menders[entry.item]} end
+end
+
 local potionGroups={
-  [18253]="Healing",
+  [18253]="Health + Mana",
   [250951]="Offense",
   [250953]="Offense",
   [250940]="Offense",
@@ -514,21 +520,21 @@ local potionGroups={
   [9224]="Offense",
   [250954]="Offense",
   [250950]="Offense",
-  [247240]="Healing",
-  [12190]="Healing",
-  [247241]="Healing",
-  [250947]="Healing",
-  [247239]="Healing",
-  [250945]="Healing",
-  [241650]="Healing",
-  [250949]="Healing",
-  [250946]="Healing",
-  [4596]="Healing",
-  [250944]="Healing",
-  [2456]="Healing",
-  [247242]="Healing",
-  [250948]="Healing",
-  [9144]="Healing",
+  [247240]="Risky heals",
+  [12190]="Health + Mana",
+  [247241]="Risky heals",
+  [250947]="Healing Power",
+  [247239]="Risky heals",
+  [250945]="Healing Power",
+  [241650]="Risky heals",
+  [250949]="Healing Power",
+  [250946]="Healing Power",
+  [4596]="Risky heals",
+  [250944]="Healing Power",
+  [2456]="Health + Mana",
+  [247242]="Risky heals",
+  [250948]="Healing Power",
+  [9144]="Health + Mana",
   [6049]="Defense",
   [5634]="Defense",
   [6050]="Defense",
@@ -553,7 +559,7 @@ local potionGroups={
   [6372]="Utility",
   [3386]="Utility",
   [250327]="Utility",
-  [118]="Healing",[858]="Healing",[3928]="Healing",[929]="Healing",[1710]="Healing",[13446]="Healing",
+  [118]="Health",[858]="Health",[3928]="Health",[929]="Health",[1710]="Health",[13446]="Health",
   [2455]="Mana",[3385]="Mana",[13443]="Mana",[3827]="Mana",[6149]="Mana",[13444]="Mana",
   [250937]="Offense",[250943]="Offense",[13442]="Offense",[13455]="Defense",
 }
