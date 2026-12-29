@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catalog editor · Enchants &amp; Enhancements</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101717;color:#e6e6db;font:14px/1.5 "Segoe UI",sans-serif;--gold:#ebc782;--muted:#a2b8b4;--line:#344542;color-scheme:dark}
+header,.bar,.line,nav{display:flex;align-items:center;gap:12px}header{padding:18px 3%;border-bottom:1px solid #625137;background:linear-gradient(110deg,#213633,#162120 55%,#20241e)}
+.logo{width:48px;color:var(--gold)}h1,h2{font:normal 26px Georgia,serif;color:#f4d9a6;margin:0}h2{font-size:24px;line-height:1.25}
+small,.muted{color:var(--muted)}small{font-size:12px}b{font-weight:600}.tag,h3{font-size:11px;font-weight:650;letter-spacing:1.6px;text-transform:uppercase;color:var(--gold)}h3{padding-top:15px;margin:18px 0 10px;border-top:1px solid var(--line)}
+button,input,select,textarea{background:#111b1b;color:inherit;border:1px solid #435852;font:inherit;padding:8px 11px;border-radius:5px;min-width:0}
+button{cursor:pointer;white-space:nowrap}button:hover,select:hover{border-color:var(--gold);background:#293832}button:disabled{opacity:.48;cursor:default}button.primary{background:#ebc782;color:#211c12;font-weight:650;border-color:#ffe7ac}button.primary:hover{background:#ffde9b}
+:focus-visible{outline:2px solid #8ad3bf;outline-offset:1px}.grow{flex:1}main{max-width:1560px;margin:auto;padding:24px 3%}
+.bar{margin-bottom:18px;flex-wrap:wrap}.bar input{flex:2;min-width:190px}
+nav{gap:0}nav button{border-radius:0}nav button:first-child{border-radius:5px 0 0 5px}nav button:last-child{border-radius:0 5px 5px 0}
+nav .chosen{background:#32493f;border-color:#849d85;color:#fcdf9f}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(370px,1fr);gap:20px}
+section,article,dialog{border:1px solid var(--line);background:#182322;border-radius:9px;overflow:auto}
+section,article{height:calc(100vh - 231px);min-height:430px;scrollbar-color:#53665c transparent}
+article{padding:22px 24px}section{background:#141e1d}
+.row,.head{display:grid;grid-template-columns:minmax(0,1fr) 105px 42px;gap:10px;text-align:left;align-items:center}
+.head{position:sticky;top:0;background:#263632;color:#c0cec5;padding:10px 16px;font-size:12px}
+.row{width:100%;background:transparent;border:0;border-radius:0;border-bottom:1px solid #293935;padding:11px 16px;white-space:normal}
+.row span,.row small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.row.selected{background:#2a423a;box-shadow:inset 3px 0 #eac27b}.row b{font-weight:600;color:#f1e0c1}
+.amber{color:#f4be7b}.green{color:#80dab9}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{font-size:12px;color:#bacac4;display:block}label input,label select,label textarea{margin-top:4px;width:100%;font-size:14px;color:#f2f2e9}
+.wide{grid-column:1/-1}.edited{border-color:#68c5a2}.pill{background:#263f36;color:#9de0bf;border-radius:5px;padding:6px 10px;font-size:12px}
+p{margin:10px 0}.effect{color:#a1d9b8}.foot{margin-top:14px;font-size:13px;color:var(--muted)}
+dialog{color:inherit;padding:24px;width:min(94vw,620px);border-color:#866e47}dialog::backdrop{background:#070c0bd9}textarea{resize:vertical;width:100%}
+code{color:var(--gold)}.empty{padding:20px}.help{font-size:12px;color:#a7bbb4}.line{flex-wrap:wrap}
+@media(max-width:920px){header{flex-wrap:wrap}.grid{grid-template-columns:1fr}section{height:38vh;min-height:230px}article{height:auto}.bar{gap:7px}h1{font-size:21px}}
+</style>
+<header><svg class="logo" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="24" cy="24" r="20"/><path d="M24 1 42 24 24 47 6 24Z M1 24h46 M24 2v44"/><path d="M24 8 29 19 40 24 29 29 24 40 19 29 8 24 19 19Z" fill="#32564b"/><path fill="currentColor" d="M24 17 28 24 24 31 20 24Z"/></svg>
+<div class="grow"><div class="tag">Enchants &amp; Enhancements</div><h1>Catalog editor</h1></div>
+<span class="pill" id="count"></span><button id="transfer">Import / backup</button><button class="primary" id="copy">Copy for WoW</button></header>
+<main>
+<div class="bar"><nav id="types"><button class="chosen">All</button><button>Enchant</button><button>Consumable</button></nav>
+<input type="search" id="search" placeholder="Find a name, effect, source or ID…" aria-label="Search catalog">
+<select id="group" aria-label="Slot or group"></select><select id="filter" aria-label="Record status"><option>All records</option><option>Needs review</option><option>Edited</option></select></div>
+<div class="grid"><section id="list" aria-label="Catalog"><div class="empty">Loading bundled data…</div></section><article id="detail"></article></div>
+<div class="line foot"><span id="status" class="grow" role="status">Offline editor · Open in a current browser.</span><span id="version"></span><button id="clear">Reset draft</button></div>
+</main>
+<dialog id="dialog"><h2>Transfer edits</h2>
+<p>In WoW, type <code>/ee data</code>. Copy its text here to load an existing set. To send edits back, paste this text into the game, click <b>Save edits</b>, then type <code>/reload</code>.</p>
+<p class="amber">Import replaces the entire draft. Saving in WoW replaces all account edits.</p>
+<textarea rows="5" id="code" aria-label="Transfer code" spellcheck="false"></textarea>
+<p id="message" role="status"></p>
+<div class="line"><button id="load">Load text</button><button id="backup">Save .txt</button><button id="clip" class="primary">Copy text</button><span class="grow"></span><button id="close">Done</button></div></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const storeKey="ee-catalog-v1", types=["All","Enchant","Consumable"];
+let rows,profiles,byId,selected,edits=new Map(),type="All",profile,cache=true;
+const val=(id,k)=>id+"\t"+k;
+const encode=()=>["EE1",...[...edits].sort().map(([key,v])=>[...key.split("\t"),v].map(encodeURIComponent).join(","))].join(";");
+const tiers=["BiS","A","B","C","D","Utility"];
+function parse(blob){
+ if(blob.length>60000)throw Error("Too many edits. The code limit is 60,000 characters.");
+ const parts=blob.split(";"),out=new Map();
+ if(parts.shift()!=="EE1")throw Error("Expected an EE1 code.");
+ for(const line of parts){
+  const a=line.split(",").map(decodeURIComponent),[id,k,v]=a,r=byId.get(id);
+  if(a.length!==3||!r||!v||out.has(val(id,k)))throw Error("Unknown, duplicate or incomplete edit.");
+  if(k.startsWith("tier:")){
+   if(!r.tiers||!profiles.includes(k.slice(5))||!tiers.includes(v))throw Error("Check the tier or profile.");
+  }else{
+   const limit=Object.hasOwn(r.fields,k)&&r.fields[k][1];
+   if(r.shared!==id||!limit||(limit==="text"?(!v.trim()||/[\x00-\x1f\x7f|]/.test(v)||new TextEncoder().encode(v).length>400):(!/^\d+$/.test(v)||+v<1||+v>limit)))throw Error("Invalid "+k+" for "+r.name);
+  }
+  out.set(val(id,k),v);
+ }
+ return out
+}
+function showStatus(msg){$("status").textContent=msg}
+function persist(){
+ try{localStorage.setItem(storeKey,encode())}catch{cache=false}
+ showStatus(cache?"Draft saved in this browser. Copy for WoW to apply changes.":"Local storage unavailable. Save a text backup before closing.");
+}
+function node(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n}
+function options(n,items){n.replaceChildren(...items.map(t=>new Option(t,t)))}
+function categories(){
+ options($("group"),["All groups",...new Set(rows.filter(r=>type==="All"||r.kind===type).map(r=>r.group).sort())]);
+}
+function keys(r){return [...edits.keys()].filter(k=>k.startsWith(r.shared+"\t")&&!k.startsWith(r.shared+"\ttier:")||k.startsWith(r.id+"\ttier:"))}
+function current(r,k){return edits.get(val(r.shared,k))??r.fields[k]?.[0]}
+function render(keep=false){
+ const words=$("search").value.toLowerCase().trim().split(/\s+/),g=$("group").value,f=$("filter").value;
+ const matches=rows.filter(r=>(type==="All"||type===r.kind)&&(g==="All groups"||g===r.group)
+  &&(f==="All records"||(f==="Edited"?keys(r).length:r.flags.length))&&words.every(w=>r.search.includes(w)));
+ $("count").textContent=edits.size+" edit"+(edits.size===1?"":"s");
+ const list=$("list"),pos=list.scrollTop;
+ if(!keep&&!matches.includes(selected)){selected=matches[0];detail()}
+ const head=node("div",null,"head");head.append(node("span",matches.length+" records"),node("span","Group"),node("span","Level"));
+ const frag=document.createDocumentFragment();frag.append(head);
+ for(const r of matches){
+  const b=node("button",null,"row"+(r===selected?" selected":"")),left=node("span");
+  left.append(node("b",r.name),node("small",r.effect));
+  if(keys(r).length)left.prepend(node("small","Edited","green"));
+  if(r.flags.length)left.append(node("small",r.flags.join(", ")+" · review","amber"));
+  b.append(left,node("span",r.group),node("span",current(r,"level")??"—"));
+  b.onclick=()=>{selected=r;render(true);detail()};frag.append(b);
+ }
+ if(!matches.length)frag.append(node("p","No matches. Try a different group or search.","empty"));
+ list.replaceChildren(frag);list.scrollTop=keep?pos:0;
+}
+function update(id,k,newValue,control){
+ const key=val(id,k),old=edits.get(key);
+ if(newValue==null)edits.delete(key);else edits.set(key,newValue);
+ try{parse(encode())}catch(e){
+  if(old==null)edits.delete(key);else edits.set(key,old);
+  control.setCustomValidity(e.message);control.reportValidity();return false
+ }
+ control.setCustomValidity("");control.classList.toggle("edited",edits.has(key));persist();render(true);return true
+}
+function detail(){
+ const a=$("detail"),r=selected;a.replaceChildren();a.scrollTop=0;if(!r)return;
+ const add=(t,v,c)=>a.append(node(t,v,c));
+ add("div",r.kind+"  /  "+r.group,"tag");add("h2",r.name);
+ add("p",r.effect,"effect");
+ add("p",[r.profession,r.item&&"Item "+r.item,r.spell&&"Spell "+r.spell,r.quest&&"Quest "+r.quest,r.enchant&&"Effect "+r.enchant].filter(Boolean).join("  ·  "),"muted");
+ if(r.flags.length)add("p","Bundled record needs review · "+r.flags.join(", "),"amber");
+ if(r.tiers){
+  add("h3","Specialization tier");
+  const grid=node("div",null,"fields"),pro=node("select"),tier=node("select");
+  pro.setAttribute("aria-label","Specialization");tier.setAttribute("aria-label","Tier");
+  options(pro,profiles);pro.value=profile;
+  function choose(){profile=pro.value;const v=edits.get(val(r.id,"tier:"+profile));
+    options(tier,["Default ("+r.tiers[profiles.indexOf(profile)]+" at 60)",...tiers]);if(v)tier.value=v;tier.classList.toggle("edited",!!v)}
+  pro.onchange=choose;tier.onchange=()=>update(r.id,"tier:"+profile,tier.selectedIndex?tier.value:null,tier);choose();
+  grid.append(pro,tier);a.append(grid);add("p","Applies at every level for this slot and spec. Use requirements still apply.","help");
+  const modified=keys(r).filter(k=>k.includes("\ttier:")).map(k=>k.split("tier:")[1]+" "+edits.get(k));
+  if(modified.length)add("p",modified.join(" · "),"green");
+ }
+ add("h3","Recipe and requirements");
+ const linked=rows.filter(o=>o.shared===r.shared);
+ if(linked.length>1)add("p","Shared fields below affect "+linked.map(o=>o.group).join(", ")+".","amber");
+ const grid=node("div",null,"fields");a.append(grid);
+ function field(k,title){
+  if(!Object.hasOwn(r.fields,k))return;
+  const [base,limit]=r.fields[k],label=node("label",title,k==="source"?"wide":""),input=node("input");
+  input.value=current(r,k)??"";input.placeholder=base??"Not set";
+  if(limit!=="text"){input.type="number";input.min=1;input.max=limit;input.step=1}
+  input.classList.toggle("edited",edits.has(val(r.shared,k)));
+  input.oninput=()=>{const v=input.value;input.setCustomValidity("");
+    if(!input.validity.valid){input.reportValidity();return}
+    update(r.shared,k,v===""||v===String(base)?null:v,input)};
+  label.append(input);grid.append(label)
+ }
+ for(const [k,title] of Object.entries({source:"Source",level:"Use level",targetLevel:"Target item level",skill:"Crafting skill",yield:"Items per craft",charges:"Uses per item",value:"Food bonus"}))field(k,title);
+ for(const k in r.fields)if(k.startsWith("stat:"))field(k,k.slice(5));
+ if(r.mats.length)grid.append(node("h3","Materials","wide"));
+ r.mats.forEach(([id,q,hint],i)=>{if(hint)grid.append(node("small",q+" × #"+id+" · "+hint,"wide"));else{field("mat:"+(i+2)+":1","Item ID");field("mat:"+(i+2)+":2","Quantity")}});
+ add("p","Descriptions show bundled values. Clear a field to restore its default. Item IDs and quantities affect shopping totals.","help");
+ const reset=node("button","Reset record");reset.onclick=()=>{if(confirm("Restore all tiers on this record and all shared recipe fields?")){keys(r).forEach(k=>edits.delete(k));persist();render();detail()}};a.append(reset)
+}
+function openTransfer(){
+ const invalid=$("detail").querySelector(":invalid");if(invalid){invalid.reportValidity();return}
+ $("code").value=encode();$("message").textContent="";$("dialog").showModal();$("code").select();
+}
+$("transfer").onclick=openTransfer;
+$("copy").onclick=()=>{openTransfer();if($("dialog").open)$("clip").click()};
+$("clip").onclick=async()=>{const box=$("code");box.select();try{parse(box.value.trim());await navigator.clipboard.writeText(box.value.trim());$("message").textContent="Copied. Paste into /ee data."}catch(e){$("message").textContent=e.name==="Error"?e.message:"Press Ctrl+C to copy the selected text."}};
+$("backup").onclick=()=>{const a=node("a");a.href=URL.createObjectURL(new Blob([encode()],{type:"text/plain"}));a.download="EE-edits.txt";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$("load").onclick=()=>{try{const draft=parse($("code").value.trim());if(edits.size&&!confirm("Replace this draft?"))return;edits=draft;persist();render();detail();$("dialog").close()}catch(e){$("message").textContent=e.message}};
+$("close").onclick=()=>$("dialog").close();
+$("clear").onclick=()=>{if(confirm("Clear every draft edit in this browser?")){edits.clear();persist();render();detail()}};
+$("search").oninput=()=>render();$("group").onchange=$("filter").onchange=()=>render();
+[...$("types").children].forEach((btn,i)=>btn.onclick=()=>{type=types[i];for(const b of $("types").children)b.classList.toggle("chosen",b===btn);categories();render()});
+async function init(){
+ const bytes=Uint8Array.from(atob("__SNAPSHOT__"),c=>c.charCodeAt(0));
+ const data=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).json();
+ rows=data.rows;profiles=data.profiles;profile=profiles.includes("Druid / Cat")?"Druid / Cat":profiles[0];
+ byId=new Map(rows.map(r=>[r.id,r]));
+ for(const r of rows)r.search=[r.name,r.group,r.profession,r.effect,r.fields.source[0],r.item,r.spell,r.quest,r.enchant,r.mats.flat().join(" ")].join(" ").toLowerCase();
+ $("version").textContent=data.version+" · "+rows.length+" entries";
+ try{const draft=localStorage.getItem(storeKey);if(draft)edits=parse(draft);showStatus("Offline · Browser drafts stay on this device. Copy for WoW to apply.")}catch(e){showStatus("Draft could not load. Check your backup before editing.")}
+ categories();render()
+}
+init().catch(e=>{$("list").textContent="Cannot load the catalog. Use an up-to-date Chrome or Edge browser. "+e.message});
+</script></html>

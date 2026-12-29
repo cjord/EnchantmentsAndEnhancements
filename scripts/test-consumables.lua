@@ -158,7 +158,10 @@ for _,entry in ipairs(ns.consumables) do
   groups[g]=(groups[g] or 0)+1
 end
 assert(groups.Scrolls==24 and groups.Juju==7 and groups.Alcohol==2 and groups.Extras==2)
-assert(#ns.consumables==348)
+assert(#ns.consumables==353 and groups["Blasted Lands"]==5)
+local reward=catalog["Ground Scorpok Assay"]
+assert(reward.recipe.quest and reward.recipe[1]==2585 and reward.recipe[2][1]==8393)
+assert(not ns.consumableQuote(reward).buy and ns.consumableQuote(reward).craft==600)
 assert(not ns.consumableQuote(catalog["Juju Power"]).buy)
 assert(catalog["Dragonbreath Chili"].recipe[1]==15906)
 assert(catalog["Scroll of Agility IV"].level==55)

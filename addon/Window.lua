@@ -923,6 +923,9 @@ local function build()
           local reason=applies and r[6] or "No tier for this specialization."
           if applies and guideTier=="-" and r[4]~="-" then reason="Outside the guide's "..r[2]:lower().." range." end
           rows[index]={r[1],r[2],r[3],guideTier,r[5],reason,r[7],r[8],r[9]}
+          if ns.customRank(r[3],r[5],db.class,db.spec) then
+            rows[index][6],rows[index][7]="Personal tier override","Custom"
+          end
         end
       end
     end

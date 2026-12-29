@@ -260,7 +260,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
       source:SetText(craftRequirement..batch..(entry.source or "Source under review"))
       local hourly=ns.hourlyCost(quote.buy,entry)
       local buy="Buy  "..ns.coins(quote.buy)
-      local craft="Craft  "..ns.coins(quote.craft)
+      local craft=(recipe and recipe.quest and "Turn-in  " or "Craft  ")..ns.coins(quote.craft)
       if not quote.craft and quote.craftTotal then craft="Batch  "..ns.money(quote.craftTotal).." (yield unknown)" end
       local upkeep=hourly and "      Buy per hour  "..ns.money(hourly) or ""
       costs:SetText(entry.spell and "Class spell" or (buy.."      "..craft..upkeep))
@@ -352,7 +352,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
     local foodOnly=category=="XP Food"
     local other=category=="Other Buffs"
     local dropdown=foodOnly or other
-    local options=other and {"All types","Elixirs","Flasks","Scrolls","Juju","Alcohol","Extras"} or stats
+    local options=other and {"All types","Elixirs","Flasks","Scrolls","Juju","Alcohol","Blasted Lands","Extras"} or stats
     statButton:SetShown(dropdown)
     if dropdown then
       statMenu:SetSize(188,12+#options*25)
@@ -460,7 +460,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
         local required=tostring(entry.level or "?")
         row.level:SetText(plan and tostring(data.quote.held or "?") or data.state=="Usable" and required or "|cffff9999"..required.." !|r")
         row.bonus:SetText(data.purpose or entry.stat and ns.foodBonus(entry) or ns.consumableGroup(entry))
-        row.cost:SetText(entry.spell and "Trainer spell" or ns.coins(data.quote[priceMode]))
+        row.cost:SetText(entry.spell and "Trainer spell" or entry.bound and priceMode=="buy" and "Bound" or ns.coins(data.quote[priceMode]))
         row.effect:SetShown(height>33)
         local badge=data.valueGain and "|cff79ea9bValue|r    " or data.best and "|cffffd15cBest now|r    " or ""
         row.effect:SetText(badge..data.description..(data.reason and "   |cffff9999"..data.reason.."|r" or ""))

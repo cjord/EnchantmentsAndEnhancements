@@ -13,6 +13,8 @@ function ns.equipped(slot,link,class,spec,level)
   if not id or id==0 then return "None" end
   local name,recipeSlot=ns.effectName(slot,id)
   if not name then return "Unknown",id end
+  local custom=ns.customRank(slot,name,class,spec)
+  if custom then return custom,id,name,recipeSlot end
   if recipeSlot then
     -- Rate the generic weapon effect without borrowing a same-name two-hand BiS pick.
     local rank=ns.alternativeRank(recipeSlot,name,class,spec)

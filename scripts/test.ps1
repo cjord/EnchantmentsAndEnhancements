@@ -8,6 +8,7 @@ $deploy=Join-Path $PSScriptRoot 'deploy-local.ps1'
 & $deploy -GameRoot $root -WhatIf
 if(Test-Path $dest){throw 'Dry run wrote files'}
 & $deploy -GameRoot $root
+if (!(Test-Path (Join-Path $dest 'Editor.html'))) {throw 'Missing editor'}
 Set-Content (Join-Path $dest 'old.txt') 'old'
 & $deploy -GameRoot $root
 if((Test-Path "$dest\old.txt") -or !(Test-Path "$root\EE-backup-*\old.txt") -or !(Test-Path "$dest\Core.lua")){throw 'Replacement or backup failed'}

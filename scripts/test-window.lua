@@ -22,7 +22,7 @@ function UnitLevel() return characterLevel end
 function GetDetailedItemLevelInfo() return 25 end
 local frames={}
 local api={}
-for name in ("SetOrientation SetThumbTexture SetValueStep SetObeyStepOnDrag SetMinMaxValues RegisterForClicks SetNumeric SetMaxLetters ClearFocus SetFocus HighlightText SetWordWrap ClearAllPoints EnableMouseWheel SetAutoFocus SetColorTexture RegisterEvent SetSize SetFrameStrata SetMovable SetClampedToScreen EnableMouse RegisterForDrag SetJustifyH SetHighlightTexture SetTexture SetTexCoord SetFrameLevel SetDesaturated SetBackdropColor SetBackdropBorderColor SetFontObject SetTextColor StartMoving StopMovingOrSizing"):gmatch("%S+") do
+for name in ("UnregisterEvent SetWidth SetOrientation SetThumbTexture SetValueStep SetObeyStepOnDrag SetMinMaxValues RegisterForClicks SetNumeric SetMaxLetters ClearFocus SetFocus HighlightText SetWordWrap ClearAllPoints EnableMouseWheel SetAutoFocus SetColorTexture RegisterEvent SetSize SetFrameStrata SetMovable SetClampedToScreen EnableMouse RegisterForDrag SetJustifyH SetHighlightTexture SetTexture SetTexCoord SetFrameLevel SetDesaturated SetBackdropColor SetBackdropBorderColor SetFontObject SetTextColor StartMoving StopMovingOrSizing"):gmatch("%S+") do
   api[name]=function() end
 end
 function CreateFrame(kind,name,parent)
@@ -54,6 +54,7 @@ function api:SetEnabled(v) self.enabled=v end
 function api:SetBackdrop(v) self.style=v end
 function api:IsShown() return self.shown end
 function api:SetShown(v) self.shown=v if not v and self.OnHide then self:OnHide() end end
+function api:Show() self:SetShown(true) end
 function api:Hide() self:SetShown(false) end
 function api:visible() return self.shown and (not self.parent or self.parent==UIParent or self.parent:visible()) end
 local function find(text,partial)
@@ -76,7 +77,7 @@ local marketEvents
 local function loadAddon()
   search=nil
   local ns={}
-  for _,file in ipairs({"Tiers","ClassGuides","Market","Gear","Professions","Consumables","Weights","Recommendations","Prices","Shopping","ShoppingWindow","ConsumableWindow","Window","Core"}) do
+  for _,file in ipairs({"Tiers","ClassGuides","Market","Gear","Professions","Consumables","Weights","Recommendations","Catalog","Prices","Shopping","ShoppingWindow","ConsumableWindow","Window","Core"}) do
     assert(loadfile("addon/"..file..".lua"))("EnchantsAndEnhancements",ns)
   end
   ns.initPrices()
@@ -460,3 +461,26 @@ find("Added ",true)
 click("Add recipes")
 find("Added 0 / Kept",true)
 print("Window state, icon hover and Full Details scroll checks passed")
+
+
+SlashCmdList.ENCHANTSANDENHANCEMENTS("data")
+assert(EECatalogPanel:IsShown() and EECatalogPanel.box:GetText()=="EE1")
+local function press(title)
+  for _,frame in ipairs(frames) do
+    if frame.parent==EECatalogPanel and frame:GetText()==title then frame:OnClick() return end
+  end
+  error(title)
+end
+EECatalogPanel.box:SetText("EE1;item:249870,level,35")
+press("Save edits")
+assert(EECatalogEdits=="EE1;item:249870,level,35")
+EECatalogPanel.box:SetText("EE1;item:249870,level,61")
+press("Save edits")
+assert(EECatalogEdits=="EE1;item:249870,level,35")
+press("Stage reset")
+assert(EECatalogEdits~="EE1")
+press("Save edits")
+assert(EECatalogEdits=="EE1")
+press("Close")
+assert(not EECatalogPanel:IsShown())
+print("In-game data panel save, rejection and reset passed")

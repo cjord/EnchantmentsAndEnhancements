@@ -1,8 +1,9 @@
 ## Interface: 16001
 ## Title: Enchants & Enhancements
-## Version: 0.1.0-beta.16
+## Version: 0.1.0-beta.17
 ## Notes: All-class PvE enhancement and consumable browser for WoW Forever. Provisional guide tiers.
 ## OptionalDeps: Auctionator, ForeverLevelingBiS
+## SavedVariables: EECatalogEdits
 ## SavedVariablesPerCharacter: EEPreferences
 Tiers.lua
 ClassGuides.lua
@@ -12,6 +13,7 @@ Professions.lua
 Consumables.lua
 Weights.lua
 Recommendations.lua
+Catalog.lua
 Prices.lua
 Shopping.lua
 ShoppingWindow.lua

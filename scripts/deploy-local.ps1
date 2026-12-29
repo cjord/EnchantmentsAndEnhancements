@@ -13,9 +13,10 @@ $base=(Get-Item -LiteralPath (Join-Path $root 'Interface\AddOns')).FullName
 $dest=Join-Path $base $name
 $toc="$name.toc"
 $files=@($toc)+@(Get-Content -LiteralPath (Join-Path $source $toc) | ForEach-Object {$_.Trim()} | Where-Object {$_ -and !$_.StartsWith('#')})
+if (Test-Path -LiteralPath (Join-Path $source 'Editor.html') -PathType Leaf) { $files+='Editor.html' }
 if ($files.Count -lt 2) {throw 'Empty manifest'}
 foreach ($file in $files) {
-  if ($file -notmatch '^[\w-]+\.(lua|toc|xml)$' -or !(Test-Path -LiteralPath (Join-Path $source $file) -PathType Leaf)) {throw "Invalid manifest entry $file"}
+  if (($file -ne 'Editor.html' -and $file -notmatch '^[\w-]+\.(lua|toc|xml)$') -or !(Test-Path -LiteralPath (Join-Path $source $file) -PathType Leaf)) {throw "Invalid manifest entry $file"}
 }
 $old=Test-Path -LiteralPath $dest
 if ($old -and (((Get-Item -LiteralPath $dest).Attributes -band [IO.FileAttributes]::ReparsePoint) -or !(Test-Path -LiteralPath (Join-Path $dest $toc) -PathType Leaf))) {throw 'Unrecognized existing destination. Leaving it untouched.'}

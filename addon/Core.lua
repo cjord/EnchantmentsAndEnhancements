@@ -3,6 +3,7 @@ SLASH_ENCHANTSANDENHANCEMENTS1 = "/enchantsande"
 if not SLASH_ENCHANTSANDENHANCEMENTS2 then SLASH_ENCHANTSANDENHANCEMENTS2 = "/ee" end
 SlashCmdList.ENCHANTSANDENHANCEMENTS = function(query)
   query = query:lower():match("^%s*(.-)%s*$")
+  if query=="data" then ns.showCatalogImport() return end
   local hit=query:match("^hit%s+(.+)$")
   if hit then
     local db=EEPreferences

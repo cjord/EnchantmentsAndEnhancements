@@ -375,7 +375,14 @@ function ns.rowMatchesProfile(row,class,spec)
   return row[1]=="All" or (row[1]==spec and (row[9] or "Druid")==class)
 end
 
+function ns.customRank(slot,name,class,spec)
+  local tiers=ns.customTiers and ns.customTiers[slot.."|"..name]
+  return tiers and tiers[class.." / "..spec]
+end
+
 function ns.profileRank(row,class,spec,level)
+  local custom=ns.customRank(row[3],row[5],class,spec)
+  if custom then return custom end
   if not ns.rowMatchesProfile(row,class,spec) then return "-" end
   local tier=ns.guideRank(row,level)
   if tier=="BiS" and not row[9] and row[1]~="All" and rankedSlots[guideKey(class,spec,row[3])] then
@@ -545,6 +552,8 @@ local function magnitudePenalty(slot,stats)
 end
 
 function ns.alternativeRank(slot,name,class,spec)
+  local custom=ns.customRank(slot,name,class,spec)
+  if custom then return custom,"Custom" end
   if name=="Steel Weapon Chain" or name=="Mithril Spurs" then return "Utility" end
   if name=="Iron Counterweight" then
     return (class=="Warrior" or class=="Paladin" or class=="Shaman" or class=="Hunter") and "B" or "D"

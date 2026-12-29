@@ -305,6 +305,24 @@ for _,line in ipairs({
   end
 end
 
+-- The first recipe field here is a quest ID, never a crafting spell.
+for _,reward in ipairs({
+  {"R.O.I.D.S.",8410,"Strength","Snickerfang Jowls",{2581,{8391,3},{8392,2},{8393,1}}},
+  {"Lung Juice Cocktail",8411,"Stamina","A Boar's Vitality",{2583,{8392,3},{8393,2},{8394,1}}},
+  {"Ground Scorpok Assay",8412,"Agility","The Decisive Striker",{2585,{8393,3},{8396,2},{8392,1}}},
+  {"Cerebral Cortex Compound",8423,"Intellect","The Basilisk's Bite",{2601,{8394,10},{8396,2}}},
+  {"Gizzard Gum",8424,"Spirit","Vulture's Vigor",{2603,{8396,10},{8391,2}}},
+}) do
+  local name,id,stat,quest,materials=unpack(reward)
+  materials.quest=true
+  local npc=materials[1]<2600 and "Drazial" or "Lynnore"
+  local entry=buff(name,id,45,"Other Buffs","+25 "..stat.." for 1 hr",1,3600,nil,nil,
+    "Bloodmage "..npc.." in the Blasted Lands. "..quest,materials,
+    "Quest reward. Level shown is the acquisition level. One Blasted Lands buff at a time.")
+  entry.group,entry.bound="Blasted Lands",true
+  ns.consumables[#ns.consumables+1]=entry
+end
+
 -- These are quest turn-ins. The level gate is for acquiring the bound item.
 for _,j in ipairs({
   {"Power",12451,"Winterfall","+30 Strength for 30 min",1800},
@@ -617,6 +635,7 @@ local weaponGroups={
 function ns.consumableGroup(entry)
   if entry.needsWeapon then return entry.group or weaponGroups[entry.item or entry.spell] or "Other" end
   if entry.category=="Other Buffs" then
+    if entry.group then return entry.group end
     if entry.name:find("^Flask") then return "Flasks" end
     if entry.name:find("Elixir") then return "Elixirs" end
     if entry.name:find("^Scroll") then return "Scrolls" end

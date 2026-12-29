@@ -8,6 +8,7 @@ end
 function ns.stackHint(entry,w)
   local group=ns.consumableGroup(entry)
   if entry.item==12217 then return "Stacks with Well Fed. A 5% melee trigger has a 10-second cooldown." end
+  if group=="Blasted Lands" then return "One Blasted Lands buff. Craft prices cover quest turn-in materials." end
   if group=="Alcohol" then return "Use one alcohol buff alongside food." end
   if entry.item==12451 then return "Shares the Strength bonus with Strength elixirs. Keep the larger bonus." end
   if entry.item==12460 or entry.item==12820 then return "Juju Might and Winterfall Firewater share the melee attack power bonus." end

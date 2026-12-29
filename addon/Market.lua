@@ -360,6 +360,7 @@ local function lookup(row)
   return (kitSlots[slot] and kits[name]) or (list and list[name])
     or ((slot=="Two-hand" or slot=="Off-hand weapon") and catalog["Main hand"][name])
 end
+ns.catalogRecipe=lookup
 -- Every implemented recipe is searchable. The ranking data supplies its own tiers.
 if ns.rows then
   local listed={}
