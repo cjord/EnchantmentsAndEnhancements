@@ -76,7 +76,7 @@ local marketEvents
 local function loadAddon()
   search=nil
   local ns={}
-  for _,file in ipairs({"Tiers","ClassGuides","Market","Gear","Professions","Consumables","Weights","Prices","Shopping","ShoppingWindow","ConsumableWindow","Window","Core"}) do
+  for _,file in ipairs({"Tiers","ClassGuides","Market","Gear","Professions","Consumables","Weights","Recommendations","Prices","Shopping","ShoppingWindow","ConsumableWindow","Window","Core"}) do
     assert(loadfile("addon/"..file..".lua"))("EnchantsAndEnhancements",ns)
   end
   ns.initPrices()
@@ -285,6 +285,17 @@ click("Reset filters")
 find("Inferior Stamina")
 click("Consumables")
 find("Barbecued Buzzard Wing")
+click("For You")
+levelInput:SetText("60")
+levelInput:OnEnterPressed()
+find("Raid essentials")
+find("Well Fed")
+find("Potion")
+levelInput:SetText("39")
+levelInput:OnEnterPressed()
+find("Leveling picks")
+find("XP food")
+click("My level")
 click("XP Food")
 local function statDropdown()
   for _,f in ipairs(frames) do

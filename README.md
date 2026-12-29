@@ -1,8 +1,8 @@
 # Enchants & Enhancements
 
-**Beta 14** covers 292 permanent slot choices and 313 consumables. Choose XP Food and use the arrow by Bonus to filter by stat. Click Best now to jump to the top usable food for the selected spec and level. Green Value rows cost less, keep at least 60% of its benefit and return at least 25% more benefit per gold. Buy and Craft compare different costs. See [the scoring rules and source index](docs/Beta12.md).
+**Beta 15** covers 292 permanent slot choices and 314 consumables. Open **Consumables > For You** for value-focused leveling picks below 60 or a raid list at 60. Hover for stacking rules. Green leveling alternatives require comparable quotes no more than three days old. Choose XP Food and use the arrow by Bonus to filter by stat. Click Best now to jump to the top usable food for the selected spec and level. Green Value rows cost less, keep at least 60% of its benefit and return at least 25% more benefit per gold. Buy and Craft compare different costs. See [the scoring rules and source index](docs/Beta12.md).
 
-In Consumables, choose Healing Power for the strongest usable Mender potion, Health or Mana for immediate recovery, Health + Mana for combined recovery, or Risky heals for Discolored potions. All Potions still includes all 74 entries. See the [proposed recommendations page](docs/Recommendations.md).
+In Consumables, choose Healing Power for the strongest usable Mender potion, Health or Mana for immediate recovery, Health + Mana for combined recovery, or Risky heals for Discolored potions. All Potions still includes all 74 entries. See the [recommendation rules and research](docs/Recommendations.md).
 
 Under Enchantments, open Filters and check Cheapest per tier for one fully priced choice per slot and tier. Forever Leveling BiS is optional and supplies weights through its API. Tier order remains curated. Scores sort within tiers and Match spec compares active stat bonuses, without modeling uptime, procs or target-specific damage. Hyjal flask secondary stats count in the named English zones only.
 

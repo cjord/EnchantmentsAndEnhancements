@@ -681,7 +681,7 @@ function ns.quoteRecipe(recipe)
   lines[#lines+1]=summary
   lines[#lines+1]="Oldest known quote: "..ns.quoteAge(oldest)..(unknown and " (incomplete ages)" or "")
   if not ns.marketAvailable() then lines[#lines+1]="No market data" end
-  return complete and pricedInputs>0 and total or nil,lines,materials,oldest
+  return complete and pricedInputs>0 and total or nil,lines,materials,oldest,unknown
 end
 function ns.quote(row)
   return ns.quoteRecipe(lookup(row))

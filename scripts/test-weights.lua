@@ -1,5 +1,5 @@
 local ns={}
-for _,file in ipairs({"Market","Consumables","Weights"}) do assert(loadfile("addon/"..file..".lua"))("EE",ns) end
+for _,file in ipairs({"Market","Consumables","Weights","Recommendations"}) do assert(loadfile("addon/"..file..".lua"))("EE",ns) end
 local cat=ns.weightProfile("Druid","Cat",57)
 assert(cat.str==cat.agi)
 assert(ns.statScore({Strength=5,Agility=3},cat)==8)
@@ -97,3 +97,74 @@ local caster=ns.weightProfile("Mage","Frost",60)
 assert(ns.consumableScore({effect="+47 spell damage for 30 sec"},caster)==47)
 assert(not ns.consumableScore({effect="+105 Spell Damage against elementals for 5 min"},caster))
 print("Physical, spell, scope replacement, zone and direct buff scores passed")
+
+ForeverLevelingBiS_API,GetRealZoneText,EEPreferences=nil,nil,nil
+local function plan(class,spec,level,weapon,mode)
+  local weights,source=ns.weightProfile(class,spec,level)
+  local picks=ns.recommendations(level,class,spec,weapon,mode or "buy",weights,source)
+  local names,used={},{}
+  assert(#picks<=6)
+  for _,r in ipairs(picks) do
+    local e=r.entry
+    assert(not names[r.purpose] and ns.consumableEligibility(e,level,weapon,class)=="Usable")
+    names[r.purpose]=e.name
+    assert(ns.stackHint(e,weights),e.name)
+    if ns.consumableGroup(e)=="Elixirs" then
+      for k in pairs(ns.consumableStats(e,weights)) do
+        assert(not used[k],class..spec..k)
+        used[k]=true
+      end
+    end
+  end
+  return names,picks
+end
+local weapon={subclass=5,level=65}
+for class,specs in pairs(profiles) do
+  for _,spec in ipairs(specs) do
+    for _,level in ipairs({1,14,25,39,45,55,59,60}) do
+      local list=plan(class,spec,level,weapon)
+      if level==60 then assert(list.Flask and list.Potion and list["Well Fed"] and list.Elixir,class..spec)
+      else assert(not list.Flask and list.Health and list["XP food"],class..spec) end
+    end
+  end
+end
+local healer=plan("Druid","Restoration",60,weapon)
+assert(healer.Elixir=="Greater Cleric's Elixir" and healer["Extra elixir"]=="Greater Mageblood Elixir")
+assert(healer.Weapon=="Lesser Mana Oil" and healer.Potion=="Major Mana Potion")
+assert(not plan("Druid","Restoration",60).Weapon)
+assert(plan("Druid","Cat",60,weapon).Weapon=="Dense Weightstone")
+assert(plan("Druid","Cat",60,{subclass=7}).Weapon=="Dense Sharpening Stone")
+assert(plan("Mage","Frost",25).Elixir=="Lesser Arcane Elixir")
+assert(plan("Hunter","Survival",60,weapon).Weapon=="Lesser Mana Oil")
+GetRealZoneText=function() return "Hyjal Summit" end
+EEPreferences={hitOverrides={["Druid:Cat"]=6}}
+assert(plan("Druid","Cat",60).Flask=="Flask of Natural Accuracy")
+EEPreferences.hitOverrides["Druid:Cat"]=8
+assert(plan("Druid","Cat",60).Flask=="Flask of Natural Aggression")
+local age,partial=1,false
+local real=ns.consumableQuote
+ns.consumableQuote=function(e)
+  if e.item==250331 then return {buy=100,buyAge=1,craft=100,craftAge=1} end
+  if e.item==250332 then return {buy=300,buyAge=age,craft=300,craftAge=age,incompleteAge=partial} end
+  return {}
+end
+local function leveling(mode) return plan("Druid","Restoration",45,nil,mode).Elixir end
+assert(leveling("buy")=="Lesser Cleric's Elixir")
+age=4
+assert(leveling("buy")=="Cleric's Elixir")
+age=nil
+assert(leveling("buy")=="Cleric's Elixir")
+age,partial=2,true
+assert(leveling("craft")=="Cleric's Elixir")
+partial=false
+assert(leveling("craft")=="Lesser Cleric's Elixir")
+ns.consumableQuote=real
+print("Raid and leveling recommendations passed across 28 profiles, with stacking, weapon, price and hit checks")
+
+ForeverLevelingBiS_API={version=9,GetWeights=function(c,s,l)
+  assert(c=="DRUID" and s=="restoration" and l==60)
+  return {int=3}
+end}
+local custom,rows=plan("Druid","Restoration",60,weapon)
+assert(rows[1].entry.stat=="Intellect" and rows[1].weightSource=="Forever Leveling BiS")
+assert(custom.Potion=="Major Mana Potion")

@@ -147,9 +147,9 @@ ns.consumables={
   buff("Lesser Wizard Oil",20746,30,"Weapon Buffs","+16 spell damage and healing for 30 min",5,1800,333,200,"Thaddeus Webb in Undercity or Tilli Thistlefuzz in Ironforge",{25126,{11137,1},{17035,2},{3372,1}}),
   buff("Lesser Mana Oil",20747,40,"Weapon Buffs","+10 mana per 5 sec, +20 Healing Power for 30 min",5,1800,333,250,"Formula sold by Kania in Silithus",{25127,{11176,1},{8831,1},{8925,1}}),
   buff("Wizard Oil",20750,40,"Weapon Buffs","+24 spell damage and healing for 30 min",5,1800,333,275,"Formula sold by Kania in Silithus",{25128,{16204,3},{4625,2},{8925,1}}),
-  buff("Solid Sharpening Stone",7964,25,"Weapon Buffs","+6 sharp weapon damage for 30 min",1,1800,164,175,"Blacksmithing trainer",{9918,{7912,1}},"Feral damage benefit remains unverified.",sharp),
-  buff("Dense Sharpening Stone",12404,35,"Weapon Buffs","+8 sharp weapon damage for 30 min",1,1800,164,225,"Blacksmithing trainer",{16641,{12365,1}},"Feral damage benefit remains unverified.",sharp),
-  buff("Dense Weightstone",12643,35,"Weapon Buffs","+8 blunt weapon damage for 30 min",1,1800,164,225,"Blacksmithing trainer",{16640,{12365,1}},"Feral damage benefit remains unverified.",blunt),
+  buff("Solid Sharpening Stone",7964,25,"Weapon Buffs","+6 sharp weapon damage for 30 min",1,1800,164,175,"Blacksmithing trainer",{9918,{7912,1}},nil,sharp),
+  buff("Dense Sharpening Stone",12404,35,"Weapon Buffs","+8 sharp weapon damage for 30 min",1,1800,164,225,"Blacksmithing trainer",{16641,{12365,1}},nil,sharp),
+  buff("Dense Weightstone",12643,35,"Weapon Buffs","+8 blunt weapon damage for 30 min",1,1800,164,225,"Blacksmithing trainer",{16640,{12365,1}},nil,blunt),
   buff("Cleric's Elixir",250332,45,"Other Buffs","+30 Healing Power for 1 hr",1,3600,171,145,"Xavian Hellcaller Ashenvale",{1250781,{3819,2},{4625,2},{3372,1}}),
   buff("Elixir of Agility",8949,27,"Other Buffs","+15 Agility for 1 hr",1,3600,171,185,"Alchemy trainer",{11449,{3820,1},{3821,1},{3372,1}}),
   buff("Elixir of Brute Force",13453,45,"Other Buffs","+18 Strength and Stamina for 1 hr",1,3600,171,275,"Small Brown-wrapped Package",{17557,{8846,2},{13466,2},{8925,1}}),
@@ -203,6 +203,7 @@ ns.consumables={
   buff("Lesser Cleric's Elixir",250331,25,"Other Buffs","+20 Healing Power for 1 hr",1,3600,171,95,"Alchemy recipe vendors",{1250780,{3356,2},{3357,2},{3372,1}}),
   buff("Lesser Mageblood Elixir",250340,25,"Other Buffs","+6 mana per 5 sec for 1 hr",1,3600,171,75,"Alchemy recipe vendors",{1250789,{3356,3},{3371,1}}),
   buff("Lesser Troll's Blood Elixir",3388,15,"Other Buffs","+6 health per 5 sec for 1 hr",1,3600,171,125,"Alchemy trainer",{3176,{2453,2},{2450,2},{3372,1}}),
+  buff("Lesser Arcane Elixir",250342,25,"Other Buffs","+15 spell damage for 1 hr",1,3600,171,120,"Recipe vendors in Redridge Mountains and the Barrens",{1250791,{3356,4},{3372,1}}),
   buff("Minor Arcane Elixir",247754,1,"Other Buffs","+5 spell damage for 1 hr",1,3600,171,10,"Apprentice Alchemy",{1245246,{2447,1},{3371,1}}),
   buff("Minor Cleric's Elixir",250330,5,"Other Buffs","+10 Healing Power for 1 hr",1,3600,171,45,"Recipe drops from Murloc Forager or Vile Fin Muckdweller",{1250779,{785,2},{2453,1},{3371,1}}),
   buff("Minor Mageblood Elixir",250339,5,"Other Buffs","+3 mana per 5 sec for 1 hr",1,3600,171,25,"Dropped recipe",{1250788,{785,2},{3371,1}}),
@@ -435,12 +436,12 @@ end
 function ns.consumableQuote(entry)
   local buy,age
   if entry.item then buy,age=ns.itemQuote(entry.item) end
-  local craft,_,materials,craftAge=ns.quoteRecipe(entry.recipe)
+  local craft,_,materials,craftAge,incompleteAge=ns.quoteRecipe(entry.recipe)
   local charges=entry.charges
   return {
     buy=buy and charges and buy/charges, buyAge=age,
     craft=craft and entry.yield and charges and craft/(entry.yield*charges), craftAge=craftAge,
-    craftTotal=craft,materials=materials,held=entry.item and ns.itemCount(entry.item),
+    craftTotal=craft,incompleteAge=incompleteAge,materials=materials,held=entry.item and ns.itemCount(entry.item),
   }
 end
 
@@ -451,7 +452,7 @@ end
 local roles={
   Warrior={Arms="melee",Fury="melee",Protection="tank"},
   Paladin={Holy="healer",Protection="tank",Retribution="melee"},
-  Hunter={["Beast Mastery"]="hunter",Marksmanship="hunter",Survival="melee"},
+  Hunter={["Beast Mastery"]="hunter",Marksmanship="hunter",Survival="hunter"},
   Rogue={Assassination="melee",Combat="melee",Subtlety="melee"},
   Priest={Discipline="healer",Holy="healer",Shadow="caster"},
   Shaman={Elemental="caster",Enhancement="melee",Restoration="healer"},

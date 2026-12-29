@@ -41,7 +41,7 @@ function ns.weightProfile(class,spec,level)
   local api=ForeverLevelingBiS_API
   local key=spec=="Cat" and "feral" or spec:lower():gsub(" ","")
   -- FLB reserves survivalmelee for the separate melee build.
-  local role=class=="Hunter" and "hunter" or ns.profileRole(class,spec)
+  local role=ns.profileRole(class,spec)
   local result,source={},"Estimated weights"
   if api and (tonumber(api.version) or 0)>=2 and type(api.GetWeights)=="function" then
     local ok,weights=pcall(api.GetWeights,class:upper(),key,level)
@@ -105,6 +105,7 @@ end
 
 -- Only match complete, fixed stat bonuses in our catalog. Avoid procs and target-specific damage.
 local fixed={
+  [250329]={["maximum health"]=400,Armor=500},
   [20744]={["Spell Power"]=8},[20746]={["Spell Power"]=16},[20750]={["Spell Power"]=24},
   [20745]={MP5=5,Healing=10},[20747]={MP5=10,Healing=20},
   [13453]={Strength=18,Stamina=18},[250328]={Agility=25,Intellect=25},
@@ -118,14 +119,18 @@ local zoneStats={[274273]="Hit",[274274]="Critical Strike",[274275]="Expertise",
 local aliases={["spell damage"]="Spell Damage",["Spell Healing"]="Healing",["mana per 5 sec"]="MP5",
   ["health per 5 sec"]="HP5",["Fire damage"]="Fire Damage",["Frost damage"]="Frost Damage",
   ["Shadow damage"]="Shadow Damage",["Holy damage"]="Holy Damage",["Nature damage"]="Nature Damage"}
-function ns.consumableScore(entry,w)
-  if entry.stat then return ns.statScore({[entry.stat]=entry.value},w) end
+function ns.inHyjal()
+  local zone=GetRealZoneText and GetRealZoneText()
+  return zone=="Mount Hyjal" or zone=="Hyjal Summit" or zone=="Barrow Deeps" or zone=="The Barrow Deeps"
+end
+
+function ns.consumableStats(entry,w)
+  if entry.stat then return {[entry.stat]=entry.value} end
   local id=entry.item
   local stats=entry.stats or fixed[id]
   if zoneStats[id] then
-    local zone=GetRealZoneText and GetRealZoneText()
     stats={Stamina=30}
-    if zone=="Mount Hyjal" or zone=="Hyjal Summit" or zone=="Barrow Deeps" or zone=="The Barrow Deeps" then
+    if ns.inHyjal() then
       stats[zoneStats[id]]=2
     end
   elseif id==13452 or id==18262 then
@@ -135,7 +140,11 @@ function ns.consumableScore(entry,w)
     local value,stat=(entry.effect or ""):gsub(",",""):match("^%+(%d+) (.-) for ")
     if value then stats={[aliases[stat] or stat]=tonumber(value)} end
   end
-  return ns.statScore(stats,w)
+  return stats
+end
+
+function ns.consumableScore(entry,w)
+  return ns.statScore(ns.consumableStats(entry,w),w)
 end
 
 -- A missing market quote is never a zero. Avoid ranking incomplete turn-ins as bargains.
@@ -169,6 +178,16 @@ local restore={
   [118]=100.5,[858]=200,[929]=400,[1710]=650,[3928]=1000,[13446]=1750.5,
   [2455]=160,[3385]=320,[3827]=520,[6149]=800,[13443]=1200,[13444]=1800,
 }
+function ns.recoveryAmount(entry)
+  return restore[entry.item]
+end
+
+function ns.valueGain(benefit,price,baseline,top)
+  if not (benefit and price and baseline and top and top>0 and price>0 and price<baseline and benefit>=top*.6) then return end
+  local ratio=(benefit*baseline)/(top*price)
+  if ratio>=1.25 then return math.floor(100*(ratio-1)+.5) end
+end
+
 function ns.bestConsumable(rows,category,mode,stat)
   local food=category=="XP Food"
   local mender=category=="Healing Power"
@@ -198,10 +217,7 @@ function ns.bestConsumable(rows,category,mode,stat)
   if baseline and baseline>0 then
     for _,r in ipairs(rows) do
       local price=r.quote[mode]
-      if r.benefit and price and price>0 and price<baseline and r.benefit>=best.benefit*.6 then
-        local ratio=(r.benefit*baseline)/(best.benefit*price)
-        if ratio>=1.25 then r.valueGain=math.floor(100*(ratio-1)+.5) end
-      end
+      r.valueGain=ns.valueGain(r.benefit,price,baseline,best.benefit)
     end
   end
   return best
