@@ -113,12 +113,16 @@ end
 function ns.catalogPatch(blob,apply)
   if type(blob)~="string" or #blob>60000 or (blob~=version and blob:sub(1,4)~="EE1;") then return nil,"Expected EE1 editor data." end
   local index,profiles=ns.catalogIndex()
-  local changes,seen,tiers,weights,extras={},{},{},{},{}
+  local changes,seen,tiers,weights,extras,models={},{},{},{},{},{}
   for line in blob:sub(4):gmatch(";([^;]*)") do
     local id,field,v=line:match("^([^,]+),([^,]+),(.+)$")
     if not id then return nil,"Malformed edit." end
     id,field,v=decode(id),decode(field),decode(v)
-    if id=="weights" then
+    if field=="model" then
+      local m=ns.decodeEffects(v)
+      if not m or models[id] then return nil,"Invalid effect model." end
+      models[id]=m
+    elseif id=="weights" then
       local who,key=field:match("^(.+):(%w+)$")
       local num=tonumber(v)
       if not who or not profiles[who] or not ns.weightLabels[key] or not num or num~=num or num<0 or num>1000 then
@@ -131,9 +135,10 @@ function ns.catalogPatch(blob,apply)
       local extra=customEntry(id,v,index,profiles,seen)
       if not extra then return nil,"Invalid or duplicate custom entry: "..id:sub(1,24) end
       extras[#extras+1]=extra
+      if not extra.slot then index[id]={data=extra} end
     else
       local obj=index[id]
-      if not obj then return nil,"Unknown record: "..id:sub(1,80) end
+      if not obj or obj.data.custom then return nil,"Unknown record: "..id:sub(1,80) end
       local profile=field:match("^tier:(.+)$")
       if profile then
         if not obj.row or not profiles[profile] or not validTiers[v] then return nil,"Invalid profile or tier." end
@@ -156,6 +161,16 @@ function ns.catalogPatch(blob,apply)
       end
     end
   end
+  for id,m in pairs(models) do
+    local obj=index[id]
+    if not obj or obj.row then return nil,"Unknown consumable." end
+    local e=obj.data
+    if (m.family=="XP Food")~=(not not e.xp) then return nil,"XP food requires an XP food record." end
+    if e.xp then
+      local x=m.effects[1]
+      if x.mode~="Always" or not x.low or x.low<=0 or x.high or seen[e] and seen[e].value then return nil,"Check primary food bonus." end
+    end
+  end
   if apply then
     for _,c in ipairs(changes) do c[1][c[2]]=c[3] end
     for _,e in ipairs(extras) do
@@ -166,6 +181,10 @@ function ns.catalogPatch(blob,apply)
         ns.consumables[#ns.consumables+1]=e
       end
     end
+    for _,e in ipairs(ns.consumables) do
+      if (e.xp or e.custom) and not e.effectEdited then ns.initializeEffects(e) end
+    end
+    for id,m in pairs(models) do ns.setEffects(index[id].data,m,true) end
     ns.customTiers,ns.weightOverrides=tiers,weights
   end
   local _,count=blob:gsub(";","")
@@ -179,8 +198,9 @@ events:SetScript("OnEvent",function(self,_,name)
   if name~=addon then return end
   self:UnregisterEvent("ADDON_LOADED")
   ns.freshInstall=not EESeenVersion and not EEPreferences and not EECatalogEdits
-  if EECatalogEdits then
-    local count,err=ns.catalogPatch(EECatalogEdits,true)
+  local saved=EECharacterEdits or EECatalogEdits
+  if saved then
+    local count,err=ns.catalogPatch(saved,true)
     if not count then print("EE - Custom data skipped. "..err.." Use /ee data.") end
   end
 end)
@@ -202,7 +222,7 @@ function ns.showCatalogImport()
       return f
     end
     label(-20,"GameFontNormalLarge"):SetText("Catalog edits")
-    label(-47,"GameFontHighlightSmall"):SetText("Copy to Editor.html or paste new edits here. Saving replaces all account edits.")
+    label(-47,"GameFontHighlightSmall"):SetText("Copy to Editor.html or paste new edits here. Save for this character only.")
     local box=CreateFrame("EditBox",nil,panel,"InputBoxTemplate")
     panel.box=box
     box:SetSize(448,25)
@@ -223,7 +243,7 @@ function ns.showCatalogImport()
       local blob=box:GetText()
       local count,err=ns.catalogPatch(blob,false)
       if not count then msg:SetText(err) return end
-      EECatalogEdits=blob
+      EECharacterEdits=blob
       msg:SetText(count.." edits saved. Type /reload to apply.")
       box:ClearFocus()
     end)
@@ -232,7 +252,7 @@ function ns.showCatalogImport()
   end
   panel:Show()
   panel.msg:SetText("Changes apply after /reload. Stage reset restores the bundled catalog.")
-  panel.box:SetText(type(EECatalogEdits)=="string" and EECatalogEdits or version)
+  panel.box:SetText(EECharacterEdits or type(EECatalogEdits)=="string" and EECatalogEdits or version)
   panel.box:SetFocus()
   panel.box:HighlightText()
 end

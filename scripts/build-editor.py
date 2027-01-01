@@ -48,6 +48,11 @@ for key, obj in sorted(index.items()):
                   item=e.item or e.output, spell=recipe[1] if recipe and not recipe.quest else e.spell,
                   quest=recipe[1] if recipe and recipe.quest and not row else None,
                   enchant=e.effect if row else None, fields={}, mats=[], flags=[])
+    if not row:
+        assert e.model and e.model.definition, name
+        record["model"]=e.model.definition
+        if e.model.review:
+            record["flags"].append("Unverified effect")
     if row:
         record["tiers"] = [rank(ns,row[3],row[5],*profile.split(" / ")) for profile in profiles]
     names = ["source","level","targetLevel","skill","yield","charges","value"]
@@ -78,7 +83,10 @@ for profile in profiles:
     c,s=profile.split(" / ")
     profile_weights=ns.weightProfile(c,s,60)[0]
     weights[profile]={k:profile_weights[k] or 0 for k in ns.weightLabels.keys()}
-payload = json.dumps(dict(version=version,profiles=profiles,rows=rows,weights=weights,labels=dict(ns.weightLabels.items())),sort_keys=True,separators=(",",":"))
+schema=dict(tags=list(ns.effectTags.values()),types=list(ns.effectTypes.values()),
+            modes=list(ns.effectModes.values()),stats=list(ns.effectKeys.values()),percent=list(ns.effectPercent.keys()))
+schema["percent"].sort()
+payload = json.dumps(dict(schema=schema,version=version,profiles=profiles,rows=rows,weights=weights,labels=dict(ns.weightLabels.items())),sort_keys=True,separators=(",",":"))
 data = base64.b64encode(gzip.compress(payload.encode(),mtime=0)).decode()
 template = (root/"scripts/editor.html").read_text(encoding="utf8")
 output = template.replace("__SNAPSHOT__",data)

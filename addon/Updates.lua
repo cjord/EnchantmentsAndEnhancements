@@ -1,8 +1,10 @@
 local addon,ns=...
 local getVersion=C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetadata
-local version=getVersion and getVersion(addon,"Version") or "0.1.0-beta.18"
+local version=getVersion and getVersion(addon,"Version") or "0.1.0-beta.19"
 local releases={
-  {version,"Enchantments and Enhancements",
+  {version,"Consumable effects",
+   "Browse overlapping categories, including Scrolls and Healing. Inspect multiple stats and conditional effects in Editor.html.\n\nPersonal edits now save per character. Existing account edits remain your starting point until you save."},
+  {"0.1.0-beta.18","Enchantments and Enhancements",
    "Add missing enchants, potions and food in Editor.html.\n\nTune stat weights for each specialization and restore earlier drafts in History.\n\nUse /ee data to import edits. Reopen these notes with /ee changes."},
   {"0.1.0-beta.17","Offline catalog editor",
    "Browse the bundled catalog, correct recipe data and adjust tiers by specialization. Exchange your edits with the game using /ee data."},

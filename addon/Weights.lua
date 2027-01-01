@@ -120,48 +120,13 @@ function ns.enchantScore(row,weights,gear)
   return ns.statScore(ns.enhancementStats(row[3],row[5]) or extras[row[5]],weights,removed)
 end
 
--- Only match complete, fixed stat bonuses in our catalog. Avoid procs and target-specific damage.
-local fixed={
-  [18284]={Spirit=25,Intellect=-5},[12459]={Dodge=5},
-  [250329]={["maximum health"]=400,Armor=500},
-  [20744]={["Spell Power"]=8},[20746]={["Spell Power"]=16},[20750]={["Spell Power"]=24},
-  [20745]={MP5=5,Healing=10},[20747]={MP5=10,Healing=20},
-  [13453]={Strength=18,Stamina=18},[250328]={Agility=25,Intellect=25},
-  [250350]={Strength=18,Agility=18},[13447]={Intellect=18,Spirit=18},
-  [250336]={HP5=9,MP5=10},[13442]={Strength=60},[6662]={Strength=8},
-  [250338]={Spirit=25,["Critical Strike"]=2},[250348]={Spirit=25,["Critical Strike"]=2},
-  [250351]={Strength=25,["Critical Strike"]=2},[250337]={Intellect=25,["Critical Strike"]=2},
-  [13701]={["Critical Strike"]=2,["Fire Damage"]=21},[13603]={Haste=2,["Shadow Damage"]=21},
-}
-local zoneStats={[274273]="Hit",[274274]="Critical Strike",[274275]="Expertise",[274276]="Haste"}
-local aliases={["spell damage"]="Spell Damage",["Spell Healing"]="Healing",["mana per 5 sec"]="MP5",
-  ["health per 5 sec"]="HP5",["Fire damage"]="Fire Damage",["Frost damage"]="Frost Damage",
-  ["Shadow damage"]="Shadow Damage",["Holy damage"]="Holy Damage",["Nature damage"]="Nature Damage"}
 function ns.inHyjal()
   local zone=GetRealZoneText and GetRealZoneText()
   return zone=="Mount Hyjal" or zone=="Hyjal Summit" or zone=="Barrow Deeps" or zone=="The Barrow Deeps"
 end
 
 function ns.consumableStats(entry,w)
-  if entry.stat then return {[entry.stat]=entry.value} end
-  local id=entry.item
-  local stats=entry.stats or fixed[id]
-  if id==12820 or id==12460 then
-    return {["Attack Power"]=(w.role=="melee" or w.role=="tank") and (id==12820 and 35 or 40) or 0}
-  end
-  if zoneStats[id] then
-    stats={Stamina=30}
-    if ns.inHyjal() then
-      stats[zoneStats[id]]=2
-    end
-  elseif id==13452 or id==18262 then
-    stats={Agility=id==13452 and 25 or 0}
-    if w.role=="melee" or w.role=="tank" or (id==13452 and w.role=="hunter") then stats["Critical Strike"]=2 end
-  elseif not stats then
-    local value,stat=(entry.effect or ""):gsub(",",""):match("^%+(%d+) (.-) for ")
-    if value then stats={[aliases[stat] or stat]=tonumber(value)} end
-  end
-  return stats
+  return ns.effectStats(entry,w)
 end
 
 function ns.consumableScore(entry,w)
@@ -203,12 +168,11 @@ function ns.cheapestTiers(rows)
 end
 
 -- Compare only effects with a common purpose. Instant potions use mean recovery.
-local restore={
-  [118]=100.5,[858]=200,[929]=400,[1710]=650,[3928]=1000,[13446]=1750.5,
-  [2455]=160,[3385]=320,[3827]=520,[6149]=800,[13443]=1200,[13444]=1800,
-}
 function ns.recoveryAmount(entry)
-  return restore[entry.item]
+  local group=ns.consumableGroup(entry)
+  if group=="Health" or group=="Mana" then
+    return (ns.effectStats(entry,{}) or {})[group.." restored"]
+  end
 end
 
 function ns.valueGain(benefit,price,baseline,top)
@@ -226,11 +190,11 @@ function ns.bestConsumable(rows,category,mode,stat)
     r.valueGain,r.best,r.benefit=nil,nil,nil
     if r.state=="Usable" then
       if food and r.entry.xp then
-        if stat and r.entry.stat==stat then r.benefit=r.entry.value
+        if stat then r.benefit=(ns.effectStats(r.entry,r.profile or {}) or {})[stat]
         elseif not stat then r.benefit=r.score end
       elseif not food and ns.consumableGroup(r.entry)==category then
-        if mender then r.benefit=r.entry.stats and r.entry.stats.Healing
-        else r.benefit=restore[r.entry.item] end
+        if mender then r.benefit=(ns.effectStats(r.entry,{}) or {})["Healing Power"]
+        else r.benefit=ns.recoveryAmount(r.entry) end
       end
       if r.benefit and r.benefit>0 then
         local cost=r.quote[mode] or math.huge

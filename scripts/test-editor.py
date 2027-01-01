@@ -50,6 +50,36 @@ function smoke(){
  check(edits.size===7,"Custom entry and weights")
  $("past").click()
  check($("tools").textContent.includes("Restore"),"Draft history")
+ $("tools").close()
+ const initial=encode()
+ switchDraft("Test Realm")
+ check(!edits.size,"Independent draft")
+ switchDraft("Default")
+ check(encode()===initial,"Existing draft")
+ $("filter").value="All records"
+ find("Scroll of Protection")
+ const clickText=(id,t)=>[...$(id).querySelectorAll("button")].find(b=>b.textContent===t).click()
+ clickText("detail","Edit effects and categories")
+ const tag=$("tools").querySelector('input[value="Offense"]')
+ tag.click()
+ clickText("tools","+ Add effect")
+ const row=$("tools").querySelectorAll(".effectRow")[1]
+ row.querySelector("select").value="Strength"
+ row.querySelector("input").value="-2"
+ clickText("tools","Save effects")
+ check(edits.get(val("item:3013","model")).includes("Strength:-2:"),"Signed effects")
+ customEffects("new:987654")
+ clickText("tools","+ Add effect")
+ const extra=$("tools").querySelectorAll(".effectRow")[1]
+ extra.querySelector("select").value="Armor"
+ extra.querySelector("input").value="15"
+ clickText("tools","Save effects")
+ check(edits.size===9,"Custom effect saved")
+ check(parse(encode()).size===9,"Round trip model")
+ for(const r of rows.filter(x=>x.model))checkModel(r.model,r.model.includes("~XP Food~"))
+ $("audit").click()
+ check($("tools").textContent.includes("353 consumables passed"),"Validation summary")
+ $("tools").close()
  document.body.textContent="RESULT:"+encode()
 }
 """
@@ -59,7 +89,7 @@ try:
     path.write_text(page.replace("init().catch",test+"\ninit().then(smoke).catch"),encoding="utf8")
     command=[browser,"--headless","--disable-gpu","--disable-background-networking",
              "--user-data-dir="+tempfile.mkdtemp(),"--virtual-time-budget=2500","--dump-dom",path.resolve().as_uri()]
-    result=subprocess.run(command,input=b"",capture_output=True,timeout=12)
+    result=subprocess.run(command,input=b"",capture_output=True,timeout=45)
     output=result.stdout.decode("utf8","replace")
     match=re.search(r"RESULT:(EE1;[^<]+)",output)
     if not match:
@@ -71,14 +101,18 @@ lua=LuaRuntime()
 lua.globals().code=code
 lua.execute("""
 local ns={}
-for _,file in ipairs({"Tiers","ClassGuides","Market","Gear","Consumables","Weights","Catalog"}) do
+for _,file in ipairs({"Tiers","ClassGuides","Market","Gear","Consumables","Weights","Effects","Catalog"}) do
   assert(loadfile("addon/"..file..".lua"))("EE",ns)
 end
-assert(ns.catalogPatch(code,true)==7)
+assert(ns.catalogPatch(code,true)==9)
 assert(ns.weightProfile("Druid","Cat",60).agi==1.75)
 local food=ns.consumables[#ns.consumables]
 assert(food.item==987654 and food.value==11 and food.stat=="Agility")
 local index=ns.catalogIndex()
+assert(ns.effectStats(food,{}).Armor==15)
+local scroll=index["item:3013"].data
+assert(ns.matchesPurpose(scroll,"Offense") and ns.matchesPurpose(scroll,"Defense"))
+assert(ns.effectStats(scroll,{}).Strength==-2)
 local e=index["item:249870"].data
 assert(e.value==48 and e.recipe[2][2]==7 and e.source=="User: Alchemy, A; B & C")
 assert(ns.customRank("Chest","Forceful Thick","Druid","Cat")=="C")

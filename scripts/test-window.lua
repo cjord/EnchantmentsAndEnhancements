@@ -77,7 +77,7 @@ local marketEvents
 local function loadAddon()
   search=nil
   local ns={}
-  for _,file in ipairs({"Tiers","ClassGuides","Market","Gear","Professions","Consumables","Weights","Recommendations","Catalog","Updates","Prices","Shopping","ShoppingWindow","ConsumableWindow","Window","Core"}) do
+  for _,file in ipairs({"Tiers","ClassGuides","Market","Gear","Professions","Consumables","Weights","Effects","Recommendations","Catalog","Updates","Prices","Shopping","ShoppingWindow","ConsumableWindow","Window","Core"}) do
     assert(loadfile("addon/"..file..".lua"))("EnchantmentsAndEnhancements",ns)
   end
   ns.initPrices()
@@ -87,7 +87,7 @@ local function loadAddon()
 end
 EESeenVersion="0.1.0-beta.17"
 loadAddon()
-assert(EEUpdatesPanel:IsShown() and EESeenVersion=="0.1.0-beta.18")
+assert(EEUpdatesPanel:IsShown() and EESeenVersion=="0.1.0-beta.19")
 EEUpdatesPanel:Hide()
 marketEvents.Toggle()
 marketEvents.Toggle()
@@ -99,7 +99,7 @@ EEUpdatesPanel:Hide()
 EESeenVersion=nil
 marketEvents.freshInstall=true
 marketEvents.showUpdates(false)
-assert(not EEUpdatesPanel:IsShown() and EESeenVersion=="0.1.0-beta.18")
+assert(not EEUpdatesPanel:IsShown() and EESeenVersion=="0.1.0-beta.19")
 assert(EEBrowser.top and EEBrowser.layer=="HIGH")
 EEBrowser:OnMouseDown()
 assert(EEBrowser.raised)
@@ -318,7 +318,7 @@ local function statDropdown()
   end
   error("No stat dropdown")
 end
-click("Other Buffs")
+click("By type")
 statDropdown()
 click("Elixirs")
 for _,f in ipairs(frames) do
@@ -367,7 +367,7 @@ for group,sample in pairs({Health="Healing Potion",Mana="Mana Potion",Offense="M
   search:SetText("")
   search:OnTextChanged()
   for _,frame in ipairs(frames) do
-    if frame.data and frame:visible() then assert(frame.bonus:GetText()==group) end
+    if frame.data and frame:visible() then assert(marketEvents.matchesPurpose(frame.data.entry,group)) end
   end
 end
 for group,sample in pairs({Melee="Dense Weightstone",Casters="Wizard Oil",Healers="Minor Mana Oil",Other="Crippling Poison"}) do
@@ -479,6 +479,9 @@ print("Window state, icon hover and Full Details scroll checks passed")
 
 SlashCmdList.ENCHANTMENTSANDENHANCEMENTS("data")
 assert(EECatalogPanel:IsShown() and EECatalogPanel.box:GetText()=="EE1")
+EECatalogEdits="EE1;item:249870,level,34"
+marketEvents.showCatalogImport()
+assert(EECatalogPanel.box:GetText()==EECatalogEdits)
 local function press(title)
   for _,frame in ipairs(frames) do
     if frame.parent==EECatalogPanel and frame:GetText()==title then frame:OnClick() return end
@@ -487,14 +490,17 @@ local function press(title)
 end
 EECatalogPanel.box:SetText("EE1;item:249870,level,35")
 press("Save edits")
-assert(EECatalogEdits=="EE1;item:249870,level,35")
+assert(EECharacterEdits=="EE1;item:249870,level,35")
 EECatalogPanel.box:SetText("EE1;item:249870,level,61")
 press("Save edits")
-assert(EECatalogEdits=="EE1;item:249870,level,35")
+assert(EECharacterEdits=="EE1;item:249870,level,35")
 press("Stage reset")
-assert(EECatalogEdits~="EE1")
+assert(EECharacterEdits~="EE1")
 press("Save edits")
-assert(EECatalogEdits=="EE1")
+assert(EECharacterEdits=="EE1")
+assert(EECatalogEdits=="EE1;item:249870,level,34")
+marketEvents.showCatalogImport()
+assert(EECatalogPanel.box:GetText()=="EE1")
 press("Close")
 assert(not EECatalogPanel:IsShown())
 print("In-game data panel save, rejection and reset passed")

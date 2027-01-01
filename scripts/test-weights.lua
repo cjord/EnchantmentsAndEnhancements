@@ -1,5 +1,5 @@
 local ns={}
-for _,file in ipairs({"Market","Consumables","Weights","Recommendations"}) do assert(loadfile("addon/"..file..".lua"))("EE",ns) end
+for _,file in ipairs({"Market","Consumables","Weights","Effects","Recommendations"}) do assert(loadfile("addon/"..file..".lua"))("EE",ns) end
 local cat=ns.weightProfile("Druid","Cat",57)
 assert(cat.str==cat.agi)
 assert(ns.statScore({Strength=5,Agility=3},cat)==8)
@@ -94,7 +94,8 @@ ForeverLevelingBiS_API=nil
 EEPreferences={hitOverrides={["Warrior:Fury"]=7.5}}
 assert(ns.statScore({Hit=2},ns.weightProfile("Warrior","Fury",60))==5)
 local caster=ns.weightProfile("Mage","Frost",60)
-assert(ns.consumableScore({effect="+47 spell damage for 30 sec"},caster)==47)
+assert(ns.consumableScore({item=250937},caster)==47)
+assert(not ns.consumableScore({effect="+47 spell damage for 30 sec"},caster))
 assert(not ns.consumableScore({effect="+105 Spell Damage against elementals for 5 min"},caster))
 print("Physical, spell, scope replacement, zone and direct buff scores passed")
 

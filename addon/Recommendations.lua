@@ -111,7 +111,8 @@ local function coating(entry,role,class)
   if (role=="healer" or role=="hunter") and (entry.item==20745 or entry.item==20747) then return components(entry,{}).MP5 end
   if (role=="caster" or (class=="Paladin" and role~="healer")) and ns.consumableGroup(entry)=="Casters" then return components(entry,{})["Spell Power"] end
   if class~="Paladin" and (role=="melee" or role=="tank") then
-    return tonumber((entry.effect or ""):match("^%+(%d+) %a+ weapon damage"))
+    local stats=components(entry,{role=role})
+    return stats["sharp weapon damage"] or stats["blunt weapon damage"]
   end
 end
 

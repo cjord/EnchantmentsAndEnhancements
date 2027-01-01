@@ -1,5 +1,5 @@
 local ns={}
-for _,f in ipairs({"Tiers","ClassGuides","Market","Gear","Consumables","Weights","Catalog"}) do
+for _,f in ipairs({"Tiers","ClassGuides","Market","Gear","Consumables","Weights","Effects","Catalog"}) do
   assert(loadfile("addon/"..f..".lua"))("EE",ns)
 end
 local index,profiles=ns.catalogIndex()
@@ -46,3 +46,26 @@ assert(w.agi==0 and w.str==1.5 and w.cap==8 and ns.weightProfile("Druid","Bear",
 assert(ns.consumables[#ns.consumables].item==998878)
 assert(ns.catalogPatch("EE1"..enchant..potion..weights,false)==4)
 print("Local entries, duplicate rejection, per-spec weights and revalidation passed")
+
+local effects=";item:3013,model,Offense%2CDefense~1800~Scrolls~Agility:5::Always/Strength:50::Review~Unverified strength"
+local rec=index["item:3013"].data
+local original=rec.model
+for _,bad in ipairs({"Agility:1:0:Always","Agility:::Always","Unknown:3::Always","Armor:3::Invalid","Armor:3::Always/Armor:4::Always","Armor:2::Always/"}) do
+  assert(not ns.catalogPatch("EE1"..effects..";item:118,model,Health~0~Potions~"..bad,true),bad)
+  assert(rec.model==original)
+end
+assert(ns.catalogPatch("EE1"..effects,true)==1)
+assert(rec.model.review and rec.effect=="Unverified strength")
+assert(ns.matchesPurpose(rec,"Defense") and ns.matchesPurpose(rec,"Offense"))
+assert(ns.consumableScore(rec,{agi=1,str=9})==5)
+assert(ns.recoveryAmount(index["item:118"].data)==100.5)
+assert(ns.effectStats(index["item:13457"].data,{})["Fire absorb"]==2600)
+assert(not ns.consumableScore(index["item:250955"].data,{atkpwr=1}))
+local seen={}
+for _,e in ipairs(ns.consumables) do
+  assert(e.model and ns.decodeEffects(e.model.definition),e.name)
+  local key=e.item or -e.spell
+  assert(not seen[key],e.name)
+  seen[key]=true
+end
+print("Multi-category, range, review, uniqueness and rollback checks passed")

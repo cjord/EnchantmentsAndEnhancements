@@ -10,7 +10,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
   local recommended=false
   local priceMode,sortKey,descending="buy","cost",false
   local full=db.foodFullDetails==true
-  local categories={"For You","All","XP Food","All Potions","Health","Mana","Health + Mana","Healing Power","Risky heals","Offense","Defense","Utility","Weapon Buffs","Melee","Casters","Healers","Other","Other Buffs"}
+  local categories={"For You","All","XP Food","All Potions","Health","Mana","Health + Mana","Healing Power","Risky heals","Offense","Defense","Utility","Weapon Buffs","Melee","Casters","Healers","Other","Healing","Scrolls","By type"}
   local categoryButtons={}
   local stat,statButton,otherType
   local statMenu=place(CreateFrame("Frame",nil,frame,"BackdropTemplate"),frame,450,142,188,400)
@@ -20,9 +20,13 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
   view.statMenu=statMenu
   local stats,seen={},{}
   for _,entry in ipairs(ns.consumables) do
-    if entry.xp and not seen[entry.stat] then
-      seen[entry.stat]=true
-      stats[#stats+1]=entry.stat
+    if entry.xp then
+      for _,x in ipairs(entry.model.effects) do
+        if x.mode=="Always" and not seen[x.stat] then
+          seen[x.stat]=true
+          stats[#stats+1]=x.stat
+        end
+      end
     end
   end
   table.sort(stats)
@@ -42,7 +46,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
   local icons={"Spell_Holy_InnerFire","INV_Misc_Bag_10","INV_Misc_Food_15","INV_Potion_54","INV_Potion_51","INV_Potion_76",
     "INV_Potion_47","Spell_Holy_GreaterHeal","INV_Potion_19",
     "Ability_Warrior_BattleShout","INV_Shield_04","INV_Potion_95","INV_Stone_SharpeningStone_05",
-    "Ability_MeleeDamage","Spell_Holy_MagicalSentry","Spell_Holy_Heal","INV_Misc_Gear_01","INV_Scroll_03"}
+    "Ability_MeleeDamage","Spell_Holy_MagicalSentry","Spell_Holy_Heal","INV_Misc_Gear_01","Spell_Holy_Heal","INV_Scroll_03","INV_Misc_Bag_10"}
   local filters=place(CreateFrame("Frame",nil,frame,"BackdropTemplate"),frame,22,211,174,132)
   filters:SetFrameLevel(parent:GetFrameLevel()+24)
   filters:EnableMouse(true)
@@ -67,7 +71,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
     ["Healing Power"]="Mender's potions boost your healing spells for 30 seconds. They do not restore health directly.",
     ["Risky heals"]="Discolored potions restore health, then deal 75% of the heal back as damage.",
   }
-  local parents={["For You"]=true,All=true,["XP Food"]=true,["All Potions"]=true,["Weapon Buffs"]=true,["Other Buffs"]=true}
+  local parents={["For You"]=true,All=true,["XP Food"]=true,["All Potions"]=true,["Weapon Buffs"]=true,Healing=true,Scrolls=true,["By type"]=true,Offense=true,Defense=true,Utility=true}
   local step=math.floor((426-112)/#categories)
   for i,name in ipairs(categories) do
     local child=not parents[name]
@@ -203,6 +207,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
       if stacking then GameTooltip:AddLine(stacking,1,.85,.55,true) end
       local proc=ns.procEstimate(entry)
       if proc then GameTooltip:AddLine(("%.1f average Nature damage per eligible hit before modifiers and resists."):format(proc),.65,.87,1,true) end
+      if entry.model and entry.model.review then GameTooltip:AddLine("Unverified effects excluded from scoring.",1,.76,.35,true) end
       if self.data.score and (entry.effect or ""):find("maximum") and self.data.profile.level==60 then
         GameTooltip:AddLine("Estimated resource value from marginal Stamina or Intellect. Excludes class multipliers.",.75,.85,1,true)
       end
@@ -350,9 +355,9 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
     for _,f in ipairs(planLabels) do f:SetShown(plan) end
     planTitle:SetText(raid and "Raid essentials" or "Leveling picks")
     local foodOnly=category=="XP Food"
-    local other=category=="Other Buffs"
+    local other=category=="By type"
     local dropdown=foodOnly or other
-    local options=other and {"All types","Elixirs","Flasks","Scrolls","Juju","Alcohol","Blasted Lands","Extras"} or stats
+    local options=other and {"All types",unpack(ns.effectTypes)} or stats
     statButton:SetShown(dropdown)
     if dropdown then
       statMenu:SetSize(188,12+#options*25)
@@ -377,11 +382,11 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
       for _,entry in ipairs(ns.consumables) do
         local state,reason=ns.consumableEligibility(entry,level,weapon,class)
         local guide=included[entry] or ns.guideBuff(entry,class,spec)
-        if (not other or not otherType or ns.consumableGroup(entry)==otherType)
-          and (not foodOnly or not stat or entry.stat==stat) and (category=="All" or entry.category==category or ns.consumableGroup(entry)==category
-          or (category=="All Potions" and entry.category=="Potions")) and (not eligible or state=="Usable") and (not recommended or guide)
-          and ns.matchesQuery(query,entry.name.." "..entry.category.." "..ns.consumableEffect(entry).." "..(entry.source or "")) then
-          local description=entry.xp and ("+"..entry.xp.."% kill XP for "..(entry.duration/60).." min") or entry.effect
+        local family=entry.model and entry.model.family or entry.category
+        if ((other and (not otherType or family==otherType)) or ns.matchesPurpose(entry,category))
+          and (not foodOnly or not stat or ns.effectStats(entry,weights)[stat]) and (not eligible or state=="Usable") and (not recommended or guide)
+          and ns.matchesQuery(query,entry.name.." "..family.." "..ns.consumableEffect(entry).." "..(entry.source or "")) then
+          local description=entry.effectEdited and ns.consumableEffect(entry) or foodOnly and entry.xp and ("+"..entry.xp.."% kill XP for "..(entry.duration/60).." min") or ns.consumableEffect(entry)
           local score=ns.consumableScore(entry,weights)
           results[#results+1]={score=score,weightSource=weightSource,description=description,entry=entry,quote=ns.consumableQuote(entry),reason=reason,state=state,guide=guide}
         end
@@ -459,7 +464,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
         row.effect:SetTextColor(.77,.76,.71)
         local required=tostring(entry.level or "?")
         row.level:SetText(plan and tostring(data.quote.held or "?") or data.state=="Usable" and required or "|cffff9999"..required.." !|r")
-        row.bonus:SetText(data.purpose or entry.stat and ns.foodBonus(entry) or ns.consumableGroup(entry))
+        row.bonus:SetText(data.purpose or (other and entry.model and entry.model.family) or entry.stat and ns.foodBonus(entry) or ns.consumableGroup(entry))
         row.cost:SetText(entry.spell and "Trainer spell" or entry.bound and priceMode=="buy" and "Bound" or ns.coins(data.quote[priceMode]))
         row.effect:SetShown(height>33)
         local badge=data.valueGain and "|cff79ea9bValue|r    " or data.best and "|cffffd15cBest now|r    " or ""

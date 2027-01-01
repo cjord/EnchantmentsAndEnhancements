@@ -461,11 +461,12 @@ imbues("Flametongue",{{8024,10},{8027,18},{8030,26},{16339,36},{16341,46},{16342
   function() return "Adds Fire damage on hit based on weapon speed" end)
 
 function ns.foodBonus(entry)
-  local percent=entry.stat=="Critical Strike" or entry.stat:find("^Speed in ")
+  local percent=ns.effectPercent and ns.effectPercent[entry.stat] or entry.stat=="Critical Strike" or entry.stat:find("^Speed in ")
   return "+"..entry.value..(percent and "% " or " ")..entry.stat
 end
 
 function ns.consumableEffect(entry)
+  if entry.effectEdited then return (entry.xp and "+5% kill XP, " or "")..entry.effect end
   if entry.xp then
     return string.format("+%d%% kill XP, %s for %d min",entry.xp,ns.foodBonus(entry),entry.duration/60)
   end
@@ -633,6 +634,10 @@ local weaponGroups={
   [7964]="Melee",[12404]="Melee",[12643]="Melee",[8928]="Melee",[8985]="Melee",[16362]="Melee",
 }
 function ns.consumableGroup(entry)
+  if entry.model then
+    if entry.category=="Other Buffs" then return entry.model.family end
+    return entry.model.primary
+  end
   if entry.needsWeapon then return entry.group or weaponGroups[entry.item or entry.spell] or "Other" end
   if entry.category=="Other Buffs" then
     if entry.group then return entry.group end

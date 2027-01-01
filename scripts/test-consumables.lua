@@ -1,5 +1,5 @@
 local ns={}
-for _,name in ipairs({"Market","Consumables","Weights"}) do
+for _,name in ipairs({"Market","Consumables","Weights","Effects"}) do
   assert(loadfile("addon/"..name..".lua"))("EnchantmentsAndEnhancements",ns)
 end
 local catalog={}
