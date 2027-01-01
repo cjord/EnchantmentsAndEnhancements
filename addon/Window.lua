@@ -145,11 +145,16 @@ local function build()
       GameTooltip:AddLine(message,1,1,1,true)
     end)
   end
+  local function softHover(b)
+    local texture=b:CreateTexture(nil,"HIGHLIGHT")
+    texture:SetAllPoints(b)
+    texture:SetColorTexture(.95,.66,.22,.14)
+  end
   local function button(parent,x,y,width,value,action)
     local b=place(CreateFrame("Button",nil,parent,"BackdropTemplate"),parent,x,y,width,26)
     b.caption=label(b,5,0,width-10,26,value,"button")
     b.caption:SetJustifyH("CENTER")
-    b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
+    softHover(b)
     b:SetScript("OnClick",action)
     if help[value] then hintButton(b,help[value]) end
     buttons[#buttons+1]=b
@@ -168,7 +173,7 @@ local function build()
       t:SetTexture("Interface\\Icons\\"..texture)
     end
     b.caption=label(b,inset,0,width-inset-1,height,text)
-    b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
+    softHover(b)
     b:SetScript("OnClick",action)
     function b:select(active)
       self.edge:SetColorTexture(1,.75,.25,active and 1 or 0)
@@ -404,7 +409,7 @@ local function build()
     local b=place(CreateFrame("Button",nil,parent),parent,x,y or 115,width,26)
     if x>=410 then shift(b,parent,x,y or 115) end
     b.caption=label(b,0,0,width,26,title,"heading")
-    b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
+    softHover(b)
     b:SetScript("OnClick",action)
     hintButton(b,"Sort by this column. Click again to reverse the order.")
     local arrow=place(b:CreateTexture(nil,"ARTWORK"),b,width-15,6,14,14)
@@ -533,7 +538,7 @@ local function build()
     b.item:SetWordWrap(false)
     b.rank=label(b,198,0,64,26,"")
     b.rank:SetJustifyH("RIGHT")
-    b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
+    softHover(b)
     b:SetScript("OnClick",function(self)
       if rail[self.slot] then
         if tab~="enchants" then switchTab("enchants") end
@@ -682,7 +687,7 @@ local function build()
     local reagents={}
     for i=1,6 do
       local b=place(CreateFrame("Button",nil,detail),detail,0,0,286,21)
-      b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
+      softHover(b)
       b.icon=icon(b,0,0,20)
       b.count=label(b,24,0,60,21,"")
       b.text=label(b,84,0,200,21,"")
@@ -736,7 +741,7 @@ local function build()
   for i=1,size do
     local b=place(CreateFrame("Button",nil,w),w,168,0,594,51)
     bands[i]=fill(b,0,0,594,51)
-    b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
+    softHover(b)
     b.equippedBand=place(b:CreateTexture(nil,"BACKGROUND",nil,3),b,0,0,594,32)
     b.equippedBand:SetColorTexture(.14,.68,.35,.24)
     b.check=place(b:CreateTexture(nil,"OVERLAY"),b,32,7,19,19)
@@ -840,7 +845,7 @@ local function build()
     enchantOnly[#enchantOnly+1]=control
   end
   foodView=ns.createConsumableWindow(w,{
-    shoppingBox=shoppingBox,feedback=feedback,panel=panel,bottom=bottom,shift=shift,stretch=stretch,navigation=navigation,column=column,place=place,label=label,button=button,icon=icon,iconButton=iconButton,hover=hover,move=move,scrollBar=scrollBar,
+    softHover=softHover,shoppingBox=shoppingBox,feedback=feedback,panel=panel,bottom=bottom,shift=shift,stretch=stretch,navigation=navigation,column=column,place=place,label=label,button=button,icon=icon,iconButton=iconButton,hover=hover,move=move,scrollBar=scrollBar,
   },db,function() refresh() end)
   local shoppingView=ns.createShoppingWindow(w,{panel=panel,bottom=bottom,shift=shift,stretch=stretch,scrollBar=scrollBar,column=column,place=place,label=label,button=button,iconButton=iconButton,hover=hover},db,function() refresh() end)
   switchTab=function(target)

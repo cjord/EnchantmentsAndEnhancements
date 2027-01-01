@@ -507,7 +507,45 @@ function ns.consumableQuote(entry)
 end
 
 function ns.hourlyCost(cost,entry)
-  if cost and entry.category~="Potions" and entry.duration and entry.duration>0 then return cost*3600/entry.duration end
+  if cost and entry.category~="Potions" and entry.duration and entry.duration>=300 then return cost*3600/entry.duration end
+end
+
+-- An absent duration can also mean unknown, particularly on weapon items.
+function ns.buffDuration(e)
+  if e.duration and e.duration>0 then return e.duration end
+  if e.category=="Potions" and e.model then
+    for _,x in ipairs(e.model.effects) do
+      if x.stat:find(" restored$") or x.stat=="Cleanse" then return 0 end
+    end
+  end
+end
+
+ns.durationBands={"Instant","Under 5m","5 - 29m","30 - 59m","1h or more","Unspecified"}
+function ns.durationInfo(e)
+  local n=ns.buffDuration(e)
+  local index=not n and 6 or n==0 and 1 or n<300 and 2 or n<1800 and 3 or n<3600 and 4 or 5
+  local text
+  if not n then text="--"
+  elseif n==0 then text="Instant"
+  elseif n%3600==0 then text=(n/3600).."h"
+  elseif n%60==0 then text=(n/60).."m"
+  elseif n>=60 then text=math.floor(n/60).."m "..(n%60).."s"
+  else text=n.."s" end
+  return text,ns.durationBands[index]
+end
+
+function ns.buffPrice(entry,quote,mode,perUse)
+  local cost=quote[mode]
+  if not perUse and ns.hourlyCost(1,entry) then return ns.hourlyCost(cost,entry),"/h" end
+  return cost,"/use"
+end
+
+function ns.buffMatches(e,family,stat,band)
+  if family and family~=e.model.family then return false end
+  if band and band~=select(2,ns.durationInfo(e)) then return false end
+  if not stat then return true end
+  for _,x in ipairs(e.model.effects) do if x.stat==stat then return true end end
+  return false
 end
 
 local roles={
@@ -663,6 +701,8 @@ function ns.sortConsumables(rows,sortMode,spec,class,descending,weights)
     local entry=row.entry
     if sortMode=="name" then return entry.name end
     if sortMode=="level" then return entry.level end
+    if sortMode=="duration" then return ns.buffDuration(entry) end
+    if sortMode=="display" then return row.displayCost end
     if sortMode=="bonus" then return entry.stat or ns.consumableGroup(entry) end
     if sortMode=="stat" then return -(row.score or 0) end
     return row.quote[sortMode=="craft" and "craft" or "buy"]

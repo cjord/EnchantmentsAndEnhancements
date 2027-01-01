@@ -1,12 +1,12 @@
 # CurseForge beta draft
 
-**Enchantments and Enhancements 0.1.0-beta.19**
+**Enchantments and Enhancements 0.1.0-beta.20**
 
 Compare WoW Forever enchants, armor kits, arcanums, and consumables without leaving the game. Browse level 60 PvE recommendations for all nine classes, check equipped effects, compare equipment and recipe requirements, and price ingredients with Auctionator or an optional manual auction scan. The separate Consumables tab lists food, potions, weapon coatings and other buffs with level checks and cost per use.
 
 - Release channel: Beta.
 - Target: World of Warcraft Forever, interface 16001. Local executable reports 1.60.1.71542. Confirm the client build and exact game version selector while staging the upload.
-- Main file: `EnchantmentsAndEnhancements-0.1.0-beta.19.zip`. It contains one matching addon folder and its runtime manifest files.
+- Main file: `EnchantmentsAndEnhancements-0.1.0-beta.20.zip`. It contains one matching addon folder and its runtime manifest files.
 - Suggested listing categories: professions, equipment and auction economy, subject to the available CurseForge categories.
 - Default publication license proposal: All Rights Reserved. The project owner can confirm or select an open-source license during upload. The package bundles original addon code and links out to data evidence in the repository.
 - Dependencies: Auctionator and Forever Leveling BiS are optional. List both as optional dependencies if the project form offers that relationship.
@@ -14,6 +14,13 @@ Compare WoW Forever enchants, armor kits, arcanums, and consumables without leav
 - Limitations: tiers are provisional, unrecognized enchants display their IDs, some recipes have unknown sources or inputs, and prices depend on local auction scans.
 
 ## Changelog
+
+### Beta 20
+
+- Keep multiple navigation groups expanded. Scroll within the sidebar, with For You and All pinned.
+- Filter any catalog category by type, effect and duration. Click Time to sort. Unspecified durations sort last.
+- Auto pricing displays hourly upkeep for non-potion buffs lasting at least five minutes and per-use cost otherwise. Use Per use to compare on a consistent basis. Prices still follow the Buy or Craft selection.
+- Full Details shows separate price columns, material counts, acquisition information and quote age when available. Softer highlights reduce glare.
 
 ### Beta 19
 

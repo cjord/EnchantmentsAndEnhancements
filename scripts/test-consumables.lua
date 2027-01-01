@@ -165,3 +165,24 @@ assert(not ns.consumableQuote(reward).buy and ns.consumableQuote(reward).craft==
 assert(not ns.consumableQuote(catalog["Juju Power"]).buy)
 assert(catalog["Dragonbreath Chili"].recipe[1]==15906)
 assert(catalog["Scroll of Agility IV"].level==55)
+
+for _,case in ipairs({{299,"Under 5m"},{300,"5 - 29m"},{1799,"5 - 29m"},{1800,"30 - 59m"},{3600,"1h or more"}}) do
+  local item={duration=case[1]}
+  assert(select(2,ns.durationInfo(item))==case[2])
+end
+local healing=catalog["Healing Potion"]
+assert(ns.buffDuration(healing)==0 and ns.buffDuration({})==nil)
+assert(ns.buffMatches(tea,"XP Food",tea.stat,"5 - 29m"))
+assert(not ns.buffMatches(tea,"XP Food",tea.stat,"Instant"))
+local cost,unit=ns.buffPrice(tea,{buy=100},"buy",false)
+assert(cost==400 and unit=="/h")
+assert(ns.buffPrice(tea,{craft=50},"craft",true)==50)
+assert(ns.buffPrice(healing,{buy=100},"buy",false)==100)
+local compare={{entry=tea,displayCost=400},{entry=healing,displayCost=150},{entry={name="Unknown"}}}
+for _,sort in ipairs({"display","duration"}) do
+  ns.sortConsumables(compare,sort)
+  assert(compare[1].entry==healing and compare[3].entry.name=="Unknown")
+  ns.sortConsumables(compare,sort,nil,nil,true)
+  assert(compare[1].entry==tea and compare[3].entry.name=="Unknown")
+end
+print("Duration bands, combined filters, mixed price units and unknown-last sorting passed")

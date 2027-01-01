@@ -22,7 +22,7 @@ function UnitLevel() return characterLevel end
 function GetDetailedItemLevelInfo() return 25 end
 local frames={}
 local api={}
-for name in ("UnregisterEvent SetWidth SetOrientation SetThumbTexture SetValueStep SetObeyStepOnDrag SetMinMaxValues RegisterForClicks SetNumeric SetMaxLetters ClearFocus SetFocus HighlightText SetWordWrap ClearAllPoints EnableMouseWheel SetAutoFocus SetColorTexture RegisterEvent SetSize SetFrameStrata SetMovable SetClampedToScreen EnableMouse RegisterForDrag SetJustifyH SetHighlightTexture SetTexture SetTexCoord SetFrameLevel SetDesaturated SetBackdropColor SetBackdropBorderColor SetFontObject SetTextColor StartMoving StopMovingOrSizing"):gmatch("%S+") do
+for name in ("SetAllPoints UnregisterEvent SetWidth SetOrientation SetThumbTexture SetValueStep SetObeyStepOnDrag SetMinMaxValues RegisterForClicks SetNumeric SetMaxLetters ClearFocus SetFocus HighlightText SetWordWrap ClearAllPoints EnableMouseWheel SetAutoFocus SetColorTexture RegisterEvent SetSize SetFrameStrata SetMovable SetClampedToScreen EnableMouse RegisterForDrag SetJustifyH SetHighlightTexture SetTexture SetTexCoord SetFrameLevel SetDesaturated SetBackdropColor SetBackdropBorderColor SetFontObject SetTextColor StartMoving StopMovingOrSizing"):gmatch("%S+") do
   api[name]=function() end
 end
 function CreateFrame(kind,name,parent)
@@ -87,7 +87,7 @@ local function loadAddon()
 end
 EESeenVersion="0.1.0-beta.17"
 loadAddon()
-assert(EEUpdatesPanel:IsShown() and EESeenVersion=="0.1.0-beta.19")
+assert(EEUpdatesPanel:IsShown() and EESeenVersion=="0.1.0-beta.20")
 EEUpdatesPanel:Hide()
 marketEvents.Toggle()
 marketEvents.Toggle()
@@ -99,7 +99,7 @@ EEUpdatesPanel:Hide()
 EESeenVersion=nil
 marketEvents.freshInstall=true
 marketEvents.showUpdates(false)
-assert(not EEUpdatesPanel:IsShown() and EESeenVersion=="0.1.0-beta.19")
+assert(not EEUpdatesPanel:IsShown() and EESeenVersion=="0.1.0-beta.20")
 assert(EEBrowser.top and EEBrowser.layer=="HIGH")
 EEBrowser:OnMouseDown()
 assert(EEBrowser.raised)
@@ -312,22 +312,16 @@ find("Leveling picks")
 find("XP food")
 click("My level")
 click("XP Food")
-local function statDropdown()
-  for _,f in ipairs(frames) do
-    if f.OnClick and f.point and f.point[4]==570+EEBrowser.width-790 and f.point[5]==-115 and f:visible() then f:OnClick() return end
-  end
-  error("No stat dropdown")
-end
-click("By type")
-statDropdown()
+click("All")
+click("All types")
 click("Elixirs")
 for _,f in ipairs(frames) do
   if f.data and f:visible() then assert(f.data.entry.name:find("Elixir")) end
 end
-statDropdown()
+click("Elixirs")
 click("All types")
 click("XP Food")
-statDropdown()
+click("All stats")
 click("Agility")
 find("Best match",true)
 local count=0
@@ -335,13 +329,13 @@ for _,f in ipairs(frames) do
   if f.data and f:visible() then assert(f.data.entry.stat=="Agility") count=count+1 end
 end
 assert(count>0)
-statDropdown()
+click("Agility")
 click("All stats")
-click("Bonus / type")
-assert(find("Bonus / type").sorted=="up")
+click("Bonus")
+assert(find("Bonus").sorted=="up")
 find("+15 Agility")
-click("Bonus / type")
-assert(find("Bonus / type").sorted=="down")
+click("Bonus")
+assert(find("Bonus").sorted=="down")
 click("Level")
 assert(find("Level").sorted=="up")
 click("Level")
@@ -349,7 +343,18 @@ assert(find("Level").sorted=="down")
 click("Prices: Buy")
 find("Prices: Craft")
 click("Prices: Craft")
+click("Cost: Auto")
 click("Cost per use")
+click("Cost: Per use")
+click("Time")
+assert(find("Time").sorted=="up")
+click("Time")
+assert(find("Time").sorted=="down")
+click("Any duration")
+click("5 - 29m")
+find("5 - 29m")
+click("5 - 29m")
+click("Any duration")
 click("All")
 search:SetText("Sage's Tea")
 search:OnTextChanged()
@@ -359,6 +364,7 @@ click("Usable at level")
 click("Filters")
 search:SetText("")
 search:OnTextChanged()
+click("All Potions")
 for group,sample in pairs({Health="Healing Potion",Mana="Mana Potion",Offense="Major Frenzy Potion",Defense="Greater Stoneshield Potion"}) do
   click(group)
   search:SetText(sample)
@@ -370,6 +376,11 @@ for group,sample in pairs({Health="Healing Potion",Mana="Mana Potion",Offense="M
     if frame.data and frame:visible() then assert(marketEvents.matchesPurpose(frame.data.entry,group)) end
   end
 end
+click("Weapon Buffs")
+assert(EEPreferences.buffGroups["Weapon Buffs"] and EEPreferences.buffGroups["All Potions"])
+find("Weapon Buffs"):OnMouseWheel(-6)
+find("For You")
+find("All")
 for group,sample in pairs({Melee="Dense Weightstone",Casters="Wizard Oil",Healers="Minor Mana Oil",Other="Crippling Poison"}) do
   click(group)
   search:SetText(sample)
@@ -378,6 +389,8 @@ for group,sample in pairs({Melee="Dense Weightstone",Casters="Wizard Oil",Healer
   search:SetText("")
   search:OnTextChanged()
 end
+find("Weapon Buffs"):OnMouseWheel(6)
+click("Healing")
 for name,total in pairs({Health=6,Mana=6,["Healing Power"]=6,["Risky heals"]=6,["Health + Mana"]=4}) do
   click(name)
   find("of "..total.." items",true)
@@ -409,6 +422,26 @@ local function firstTwoFoods()
   assert(#entries==2)
   return entries[1],entries[2]
 end
+local function checkRows(n)
+  local found=0
+  for _,row in ipairs(frames) do
+    if row.data and row:visible() then
+      found=found+1
+      local bottom=-row.point[5]+row.height+124
+      assert(bottom<=EEBrowser.height-71,"Details overflow into footer")
+    end
+  end
+  assert(found==n)
+end
+click("Options")
+resize("+")
+checkRows(3)
+resize("+")
+checkRows(4)
+resize("-")
+resize("-")
+click("Options")
+checkRows(2)
 local firstFood,secondFood=firstTwoFoods()
 EEBrowser:OnMouseWheel(-1)
 assert(firstTwoFoods()==secondFood)
