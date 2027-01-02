@@ -21,7 +21,7 @@ function smoke(){
     check(item,"Label "+label)
     const input=item.querySelector("input");input.value=v;input.oninput()
  }
- check(rows.length===645 && profiles.length===28,"Coverage")
+ check(rows.length===659 && profiles.length===28,"Coverage")
  find("Sage's Tea")
  set("Food bonus","48")
  set("Source","User: Alchemy, A; B & C")
@@ -78,7 +78,7 @@ function smoke(){
  check(parse(encode()).size===9,"Round trip model")
  for(const r of rows.filter(x=>x.model))checkModel(r.model,r.model.includes("~XP Food~"))
  $("audit").click()
- check($("tools").textContent.includes("353 consumables passed"),"Validation summary")
+ check($("tools").textContent.includes("367 consumables passed"),"Validation summary")
  $("tools").close()
  document.body.textContent="RESULT:"+encode()
 }
@@ -111,7 +111,7 @@ assert(food.item==987654 and food.value==11 and food.stat=="Agility")
 local index=ns.catalogIndex()
 assert(ns.effectStats(food,{}).Armor==15)
 local scroll=index["item:3013"].data
-assert(ns.matchesPurpose(scroll,"Offense") and ns.matchesPurpose(scroll,"Defense"))
+assert(scroll.model.tags.Offense and scroll.model.tags.Defense)
 assert(ns.effectStats(scroll,{}).Strength==-2)
 local e=index["item:249870"].data
 assert(e.value==48 and e.recipe[2][2]==7 and e.source=="User: Alchemy, A; B & C")

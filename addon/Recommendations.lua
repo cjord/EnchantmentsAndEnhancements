@@ -146,7 +146,7 @@ function ns.recommendations(level,class,spec,weapon,mode,w,source)
     return r
   end
   for _,e in ipairs(ns.consumables) do
-    if ns.consumableEligibility(e,level,weapon,class)=="Usable" and not (e.source or ""):find("unconfirmed") then
+    if not ns.hiddenBuff(e) and ns.consumableEligibility(e,level,weapon,class)=="Usable" and not (e.source or ""):find("unconfirmed") then
       local group=ns.consumableGroup(e)
       local stats=components(e,w)
       local score=ns.statScore(stats,w)

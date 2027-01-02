@@ -460,15 +460,91 @@ imbues("Frostbrand",{{8033,20,45},{8038,28,72},{10456,38,117},{16355,48,159},{16
 imbues("Flametongue",{{8024,10},{8027,18},{8030,26},{16339,36},{16341,46},{16342,56}},
   function() return "Adds Fire damage on hit based on weapon speed" end)
 
+-- Resting time and lasting bonuses are separate. See docs/Food.md for Forever item records.
+local function provisions(name,id,level,resource,amount,seconds,bonus,kind)
+  local source=bonus and "Argent Dawn vendors, Revered required" or "Food and drink vendors"
+  local text=("Restores %d %s over %d sec"):format(amount,resource,seconds)
+  local entry=buff(name,id,level,"Other Buffs",text,1,bonus and 600 or seconds,nil,nil,source)
+  entry.bound=bonus~=nil
+  entry.foodBonusStat=bonus
+  entry.drink=kind=="Drink"
+  entry.restores=resource=="health" and "Health restored" or "Mana restored"
+  entry.restoreAmount=amount
+  entry.restText=text
+  ns.consumables[#ns.consumables+1]=entry
+end
+provisions("Tough Jerky",117,1,"health",59,18)
+provisions("Dalaran Sharp",414,5,"health",295,21)
+provisions("Dwarven Mild",422,15,"health",665,24)
+provisions("Stormwind Brie",1707,25,"health",1054,27)
+provisions("Soft Banana Bread",4601,35,"health",1673,30)
+provisions("Roasted Quail",8952,45,"health",2585,30)
+provisions("Refreshing Spring Water",159,1,"mana",191,18)
+provisions("Ice Cold Milk",1179,5,"mana",546,21)
+provisions("Melon Juice",1205,15,"mana",1046,24)
+provisions("Sweet Nectar",1708,25,"mana",1679,27)
+provisions("Moonberry Juice",1645,35,"mana",2394,30)
+provisions("Morning Glory Dew",8766,45,"mana",3525,30)
+provisions("Blessed Sunfruit",13810,45,"health",2326,27,"Strength")
+provisions("Blessed Sunfruit Juice",13813,45,"mana",5302,30,"Spirit","Drink")
+
+-- Only accept a rank from a node whose definition actually names Gourmand.
+local function treeRank(api,tree)
+  local config=api.GetConfigIDByTreeID(tree)
+  if not config or config<=0 then return end
+  for _,id in ipairs(api.GetTreeNodes(tree) or {}) do
+    local node=api.GetNodeInfo(config,id)
+    for _,ref in ipairs(node and node.entryIDs or {}) do
+      local entry=api.GetEntryInfo(config,ref)
+      local def=entry and entry.definitionID and api.GetDefinitionInfo(entry.definitionID)
+      if def and def.spellID==1225499 then
+        local n=node.activeRank
+        if type(n)=="number" and n>=0 and n<=3 and n==math.floor(n) then return n end
+      end
+    end
+  end
+end
+local detected,checked
+function ns.resetGourmand() detected,checked=nil,nil end
+function ns.gourmandRank()
+  local manual=EEPreferences and EEPreferences.gourmandRank
+  if type(manual)=="number" and manual>=0 and manual<=3 and manual%1==0 then return manual,"manual" end
+  if not checked and C_Traits then
+    checked=true
+    for _,tree in ipairs({1188,1189,1187}) do
+      local ok,n=pcall(treeRank,C_Traits,tree)
+      if ok and n then detected=n break end
+    end
+  end
+  if detected then return detected,"auto" end
+  return 0,"unknown"
+end
+local gourmand={[0]=100,133,167,200}
+local function effectiveTime(e)
+  if e.duration and (e.xp or e.foodBonusStat and not e.drink or e.item==12217) then
+    return math.floor(e.duration*gourmand[ns.gourmandRank()]/100+.5)
+  end
+  return e.duration
+end
+
 function ns.foodBonus(entry)
   local percent=ns.effectPercent and ns.effectPercent[entry.stat] or entry.stat=="Critical Strike" or entry.stat:find("^Speed in ")
   return "+"..entry.value..(percent and "% " or " ")..entry.stat
 end
 
 function ns.consumableEffect(entry)
-  if entry.effectEdited then return (entry.xp and "+5% kill XP, " or "")..entry.effect end
+  if entry.effectEdited then
+    local text=(entry.xp and "+5% kill XP, " or "")..entry.effect
+    if entry.duration and effectiveTime(entry)~=entry.duration then
+      if entry.model.note=="" and not entry.model.review then text=text:gsub(" for %d+ %a+$","") end
+      text=text.."  (Gourmand: "..ns.durationInfo(entry)..")"
+    end
+    return text
+  end
+  if entry.foodBonusStat then return entry.restText..", +10 "..entry.foodBonusStat.." for "..ns.durationInfo(entry) end
+  if entry.item==12217 then return "Melee hits can breathe fire for "..ns.durationInfo(entry) end
   if entry.xp then
-    return string.format("+%d%% kill XP, %s for %d min",entry.xp,ns.foodBonus(entry),entry.duration/60)
+    return string.format("+%d%% kill XP, %s for %s",entry.xp,ns.foodBonus(entry),ns.durationInfo(entry))
   end
   return entry.effect
 end
@@ -507,12 +583,12 @@ function ns.consumableQuote(entry)
 end
 
 function ns.hourlyCost(cost,entry)
-  if cost and entry.category~="Potions" and entry.duration and entry.duration>=300 then return cost*3600/entry.duration end
+  if cost and entry.category~="Potions" and entry.duration and entry.duration>=300 then return cost*3600/effectiveTime(entry) end
 end
 
 -- An absent duration can also mean unknown, particularly on weapon items.
 function ns.buffDuration(e)
-  if e.duration and e.duration>0 then return e.duration end
+  if e.duration and e.duration>0 then return effectiveTime(e) end
   if e.category=="Potions" and e.model then
     for _,x in ipairs(e.model.effects) do
       if x.stat:find(" restored$") or x.stat=="Cleanse" then return 0 end
@@ -672,6 +748,7 @@ local weaponGroups={
   [7964]="Melee",[12404]="Melee",[12643]="Melee",[8928]="Melee",[8985]="Melee",[16362]="Melee",
 }
 function ns.consumableGroup(entry)
+  if entry.classRequirement=="Rogue" and entry.needsWeapon then return "Poisons" end
   if entry.model then
     if entry.category=="Other Buffs" then return entry.model.family end
     return entry.model.primary

@@ -15,14 +15,14 @@ local definitions={
   [6149]="Mana~0~Potions~Mana restored:700:900:Always",
   [13443]="Mana~0~Potions~Mana restored:900:1500:Always",
   [13444]="Mana~0~Potions~Mana restored:1350:2250:Always",
-  [20744]="Casters,Offense~1800~Weapon Buffs~Spell Power:8::Always",
+  [20744]="Casters~1800~Weapon Buffs~Spell Power:8::Always",
   [20745]="Healers,Healing~1800~Weapon Buffs~MP5:5::Always/Healing Power:10::Always",
-  [20746]="Casters,Offense~1800~Weapon Buffs~Spell Power:16::Always",
+  [20746]="Casters~1800~Weapon Buffs~Spell Power:16::Always",
   [20747]="Healers,Healing~1800~Weapon Buffs~MP5:10::Always/Healing Power:20::Always",
-  [20750]="Casters,Offense~1800~Weapon Buffs~Spell Power:24::Always",
-  [7964]="Melee,Offense~1800~Weapon Buffs~sharp weapon damage:6::Always",
-  [12404]="Melee,Offense~1800~Weapon Buffs~sharp weapon damage:8::Always",
-  [12643]="Melee,Offense~1800~Weapon Buffs~blunt weapon damage:8::Always",
+  [20750]="Casters~1800~Weapon Buffs~Spell Power:24::Always",
+  [7964]="Melee~1800~Weapon Buffs~sharp weapon damage:6::Always",
+  [12404]="Melee~1800~Weapon Buffs~sharp weapon damage:8::Always",
+  [12643]="Melee~1800~Weapon Buffs~blunt weapon damage:8::Always",
   [250332]="Healing~3600~Elixirs~Healing Power:30::Always",
   [8949]="Offense~3600~Elixirs~Agility:15::Always",
   [13453]="Defense,Offense~3600~Elixirs~Strength:18::Always/Stamina:18::Always",
@@ -86,7 +86,7 @@ local definitions={
   [9155]="Offense~3600~Elixirs~Spell Damage:20::Always",
   [13454]="Offense~3600~Elixirs~Spell Damage:35::Always",
   [13511]="Healing,Offense~7200~Flasks~maximum Mana:2000::Always",
-  [12217]="Offense~600~Extras~On hit:::Review",
+  [12217]="Food buffs~600~Food~On hit:::Review",
   [12820]="Offense~1800~Extras~Attack Power:35::Melee",
   [21151]="Defense~900~Alcohol~Stamina:15::Always",
   [18284]="Healing~900~Alcohol~Spirit:25::Always/Intellect:-5::Always",
@@ -191,28 +191,28 @@ local definitions={
   [12457]="Defense~600~Juju~Frost resistance:15::Always",
   [12455]="Defense~600~Juju~Fire resistance:15::Always",
   [3775]="Other,Utility~1800~Weapon Buffs~On hit:30::Review",
-  [8928]="Melee,Offense~1800~Weapon Buffs~On hit:20::Review",
-  [8985]="Melee,Offense~1800~Weapon Buffs~On hit:30::Review",
-  [13701]="Casters,Offense~0~Weapon Buffs~Fire Damage:21::Always/Critical Strike:2::Always",
-  [13603]="Casters,Offense~0~Weapon Buffs~Shadow Damage:21::Always/Haste:2::Always",
-  [2862]="Melee,Offense~1800~Weapon Buffs~sharp weapon damage:2::Always",
-  [3239]="Melee,Offense~1800~Weapon Buffs~blunt weapon damage:2::Always",
-  [2863]="Melee,Offense~1800~Weapon Buffs~sharp weapon damage:3::Always",
-  [3240]="Melee,Offense~1800~Weapon Buffs~blunt weapon damage:3::Always",
-  [2871]="Melee,Offense~1800~Weapon Buffs~sharp weapon damage:4::Always",
-  [3241]="Melee,Offense~1800~Weapon Buffs~blunt weapon damage:4::Always",
-  [7965]="Melee,Offense~1800~Weapon Buffs~blunt weapon damage:6::Always",
-  [18262]="Melee,Offense~1800~Weapon Buffs~Critical Strike:2::Melee",
-  [3829]="Melee,Offense~1800~Weapon Buffs~On hit:10::Review",
-  [3824]="Melee,Offense~1800~Weapon Buffs~On hit:15::Review",
-  [6947]="Melee,Offense~1800~Weapon Buffs~On hit:20::Review",
-  [6949]="Melee,Offense~1800~Weapon Buffs~On hit:20::Review",
-  [6950]="Melee,Offense~1800~Weapon Buffs~On hit:20::Review",
-  [8926]="Melee,Offense~1800~Weapon Buffs~On hit:20::Review",
-  [8927]="Melee,Offense~1800~Weapon Buffs~On hit:20::Review",
-  [2892]="Melee,Offense~1800~Weapon Buffs~On hit:30::Review",
-  [2893]="Melee,Offense~1800~Weapon Buffs~On hit:30::Review",
-  [8984]="Melee,Offense~1800~Weapon Buffs~On hit:30::Review",
+  [8928]="Melee~1800~Weapon Buffs~On hit:20::Review",
+  [8985]="Melee~1800~Weapon Buffs~On hit:30::Review",
+  [13701]="Casters~0~Weapon Buffs~Fire Damage:21::Always/Critical Strike:2::Always",
+  [13603]="Casters~0~Weapon Buffs~Shadow Damage:21::Always/Haste:2::Always",
+  [2862]="Melee~1800~Weapon Buffs~sharp weapon damage:2::Always",
+  [3239]="Melee~1800~Weapon Buffs~blunt weapon damage:2::Always",
+  [2863]="Melee~1800~Weapon Buffs~sharp weapon damage:3::Always",
+  [3240]="Melee~1800~Weapon Buffs~blunt weapon damage:3::Always",
+  [2871]="Melee~1800~Weapon Buffs~sharp weapon damage:4::Always",
+  [3241]="Melee~1800~Weapon Buffs~blunt weapon damage:4::Always",
+  [7965]="Melee~1800~Weapon Buffs~blunt weapon damage:6::Always",
+  [18262]="Melee~1800~Weapon Buffs~Critical Strike:2::Melee",
+  [3829]="Melee~1800~Weapon Buffs~On hit:10::Review",
+  [3824]="Melee~1800~Weapon Buffs~On hit:15::Review",
+  [6947]="Melee~1800~Weapon Buffs~On hit:20::Review",
+  [6949]="Melee~1800~Weapon Buffs~On hit:20::Review",
+  [6950]="Melee~1800~Weapon Buffs~On hit:20::Review",
+  [8926]="Melee~1800~Weapon Buffs~On hit:20::Review",
+  [8927]="Melee~1800~Weapon Buffs~On hit:20::Review",
+  [2892]="Melee~1800~Weapon Buffs~On hit:30::Review",
+  [2893]="Melee~1800~Weapon Buffs~On hit:30::Review",
+  [8984]="Melee~1800~Weapon Buffs~On hit:30::Review",
   [3776]="Other,Utility~1800~Weapon Buffs~On hit:30::Review",
   [5237]="Other,Utility~1800~Weapon Buffs~On hit:20::Review",
   [6951]="Other,Utility~1800~Weapon Buffs~On hit:20::Review",
@@ -221,37 +221,37 @@ local definitions={
   [10920]="Other,Utility~1800~Weapon Buffs~On hit:30::Review",
   [10921]="Other,Utility~1800~Weapon Buffs~On hit:30::Review",
   [10922]="Other,Utility~1800~Weapon Buffs~On hit:30::Review",
-  [1254]="Casters,Offense~0~Weapon Buffs~Fire Damage:10::Always/Critical Strike:1::Always",
-  [13699]="Casters,Offense~0~Weapon Buffs~Fire Damage:14::Always/Critical Strike:1::Always",
-  [13700]="Casters,Offense~0~Weapon Buffs~Fire Damage:17::Always/Critical Strike:2::Always",
-  [5522]="Casters,Offense~0~Weapon Buffs~Shadow Damage:14::Always/Haste:1::Always",
-  [13602]="Casters,Offense~0~Weapon Buffs~Shadow Damage:17::Always/Haste:2::Always",
-  [-8232]="Melee,Offense~3600~Weapon Buffs~On hit:20::Review",
-  [-8235]="Melee,Offense~3600~Weapon Buffs~On hit:20::Review",
-  [-10486]="Melee,Offense~3600~Weapon Buffs~On hit:20::Review",
-  [-16362]="Melee,Offense~3600~Weapon Buffs~On hit:20::Review",
-  [-8017]="Melee,Offense~3600~Weapon Buffs~Attack Power:50::Always",
-  [-8018]="Melee,Offense~3600~Weapon Buffs~Attack Power:79::Always",
-  [-8019]="Melee,Offense~3600~Weapon Buffs~Attack Power:118::Always",
-  [-10399]="Melee,Offense~3600~Weapon Buffs~Attack Power:194::Always",
-  [-16314]="Melee,Offense~3600~Weapon Buffs~Attack Power:355::Always",
-  [-16315]="Melee,Offense~3600~Weapon Buffs~Attack Power:522::Always",
-  [-16316]="Melee,Offense~3600~Weapon Buffs~Attack Power:686::Always",
-  [-8033]="Melee,Offense~3600~Weapon Buffs~On hit:::Review",
-  [-8038]="Melee,Offense~3600~Weapon Buffs~On hit:::Review",
-  [-10456]="Melee,Offense~3600~Weapon Buffs~On hit:::Review",
-  [-16355]="Melee,Offense~3600~Weapon Buffs~On hit:::Review",
-  [-16356]="Melee,Offense~3600~Weapon Buffs~On hit:::Review",
-  [-8024]="Melee,Offense~3600~Weapon Buffs~On hit:::Review",
-  [-8027]="Melee,Offense~3600~Weapon Buffs~On hit:::Review",
-  [-8030]="Melee,Offense~3600~Weapon Buffs~On hit:::Review",
-  [-16339]="Melee,Offense~3600~Weapon Buffs~On hit:::Review",
-  [-16341]="Melee,Offense~3600~Weapon Buffs~On hit:::Review",
-  [-16342]="Melee,Offense~3600~Weapon Buffs~On hit:::Review",
+  [1254]="Casters~0~Weapon Buffs~Fire Damage:10::Always/Critical Strike:1::Always",
+  [13699]="Casters~0~Weapon Buffs~Fire Damage:14::Always/Critical Strike:1::Always",
+  [13700]="Casters~0~Weapon Buffs~Fire Damage:17::Always/Critical Strike:2::Always",
+  [5522]="Casters~0~Weapon Buffs~Shadow Damage:14::Always/Haste:1::Always",
+  [13602]="Casters~0~Weapon Buffs~Shadow Damage:17::Always/Haste:2::Always",
+  [-8232]="Melee~3600~Weapon Buffs~On hit:20::Review",
+  [-8235]="Melee~3600~Weapon Buffs~On hit:20::Review",
+  [-10486]="Melee~3600~Weapon Buffs~On hit:20::Review",
+  [-16362]="Melee~3600~Weapon Buffs~On hit:20::Review",
+  [-8017]="Melee~3600~Weapon Buffs~Attack Power:50::Always",
+  [-8018]="Melee~3600~Weapon Buffs~Attack Power:79::Always",
+  [-8019]="Melee~3600~Weapon Buffs~Attack Power:118::Always",
+  [-10399]="Melee~3600~Weapon Buffs~Attack Power:194::Always",
+  [-16314]="Melee~3600~Weapon Buffs~Attack Power:355::Always",
+  [-16315]="Melee~3600~Weapon Buffs~Attack Power:522::Always",
+  [-16316]="Melee~3600~Weapon Buffs~Attack Power:686::Always",
+  [-8033]="Melee~3600~Weapon Buffs~On hit:::Review",
+  [-8038]="Melee~3600~Weapon Buffs~On hit:::Review",
+  [-10456]="Melee~3600~Weapon Buffs~On hit:::Review",
+  [-16355]="Melee~3600~Weapon Buffs~On hit:::Review",
+  [-16356]="Melee~3600~Weapon Buffs~On hit:::Review",
+  [-8024]="Melee~3600~Weapon Buffs~On hit:::Review",
+  [-8027]="Melee~3600~Weapon Buffs~On hit:::Review",
+  [-8030]="Melee~3600~Weapon Buffs~On hit:::Review",
+  [-16339]="Melee~3600~Weapon Buffs~On hit:::Review",
+  [-16341]="Melee~3600~Weapon Buffs~On hit:::Review",
+  [-16342]="Melee~3600~Weapon Buffs~On hit:::Review",
 }
 
-ns.effectTags={"Offense","Defense","Healing","Utility","Health","Mana","Health + Mana","Risky heals","Healing Power","Melee","Casters","Healers","Other","XP Food"}
-ns.effectTypes={"Potions","Elixirs","Flasks","Scrolls","Mage Scrolls","Juju","Alcohol","Blasted Lands","Weapon Buffs","XP Food","Extras"}
+ns.effectTags={"Food buffs","Food health","Food mana","Offense","Defense","Healing","Utility","Health","Mana","Health + Mana","Risky heals","Healing Power","Melee","Casters","Healers","Other","XP Food"}
+ns.effectTypes={"Food","Potions","Elixirs","Flasks","Scrolls","Mage Scrolls","Juju","Alcohol","Blasted Lands","Weapon Buffs","XP Food","Extras"}
 ns.effectModes={"Always","Physical","Melee","Hyjal","beasts","demons","elementals","Review"}
 ns.effectKeys={}
 local percent={Hit=true,Haste=true,Expertise=true,Dodge=true,Block=true,["Critical Strike"]=true,["Ranged Hit"]=true,
@@ -330,6 +330,11 @@ function ns.initializeEffects(e)
       ["Fishing Skill"]="Utility",Herbalism="Utility",["Speed in Hyjal"]="Utility",["Speed in Westfall"]="Utility"})[e.stat] or "Offense"
     code="XP Food,"..extra.."~"..e.duration.."~XP Food~"..e.stat..":"..e.value.."::Always"
   end
+  if e.restores then
+    local tag=e.restores=="Health restored" and "Food health" or "Food mana"
+    code=tag..(e.foodBonusStat and ",Food buffs" or "").."~"..e.duration.."~Food~"..e.restores..":"..e.restoreAmount.."::Always"
+    if e.foodBonusStat then code=code.."/"..e.foodBonusStat..":10::Always" end
+  end
   if e.custom and not e.xp then
     local stat,amount=next(e.stats or {})
     local raw=stat and stat..":"..amount.."::Always" or "On hit:::Review"
@@ -356,9 +361,30 @@ function ns.effectStats(e,w)
   end
   return result
 end
+function ns.hiddenBuff(e)
+  return e.needsWeapon and (e.classRequirement=="Shaman" or e.classRequirement=="Warlock")
+end
+
 function ns.matchesPurpose(e,category)
+  if ns.hiddenBuff(e) then return false end
   if category=="All" then return true end
-  if category=="All Potions" then return e.category=="Potions" end
-  if e.model then return e.model.tags[category] or e.model.family==category end
+  local family=e.model and e.model.family or e.category
+  local weapon=e.needsWeapon or family=="Weapon Buffs"
+  local poison=weapon and e.classRequirement=="Rogue"
+  if category=="Poisons" then return poison end
+  if poison then return false end
+  if category=="Food" then return e.xp or family=="Food" end
+  if category=="Food buffs" or category=="Food mana" or category=="Food health" then
+    return family=="Food" and not e.xp and e.model.tags[category]
+  end
+  if category=="All Potions" then return family=="Potions" or family=="Elixirs" end
+  if category=="Offense" or category=="Defense" or category=="Healing Power" then
+    if weapon or (family~="Potions" and family~="Elixirs") then return false end
+    if category=="Healing Power" then
+      for _,x in ipairs(e.model.effects) do if x.stat=="Healing Power" then return true end end
+      return false
+    end
+  end
+  if e.model then return e.model.tags[category] or family==category end
   return e.category==category or ns.consumableGroup(e)==category
 end

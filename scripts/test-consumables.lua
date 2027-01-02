@@ -11,7 +11,7 @@ local tea=catalog["Sage's Tea"]
 assert(ns.consumableEligibility(tea,44)=="Locked")
 assert(ns.consumableEligibility(tea,45)=="Usable")
 assert(ns.consumableEligibility(tea,nil)=="Unknown")
-assert(ns.consumableEffect(tea)=="+5% kill XP, +44 Healing Power for 15 min")
+assert(ns.consumableEffect(tea)=="+5% kill XP, +44 Healing Power for 15m")
 assert(ns.hourlyCost(100,tea)==400)
 assert(ns.consumableQuote(tea).buy==nil)
 Auctionator={API={v1={
@@ -157,8 +157,8 @@ for _,entry in ipairs(ns.consumables) do
   local g=ns.consumableGroup(entry)
   groups[g]=(groups[g] or 0)+1
 end
-assert(groups.Scrolls==24 and groups.Juju==7 and groups.Alcohol==2 and groups.Extras==2)
-assert(#ns.consumables==353 and groups["Blasted Lands"]==5)
+assert(groups.Scrolls==24 and groups.Juju==7 and groups.Alcohol==2 and groups.Extras==1)
+assert(#ns.consumables==367 and groups["Blasted Lands"]==5)
 local reward=catalog["Ground Scorpok Assay"]
 assert(reward.recipe.quest and reward.recipe[1]==2585 and reward.recipe[2][1]==8393)
 assert(not ns.consumableQuote(reward).buy and ns.consumableQuote(reward).craft==600)
@@ -186,3 +186,45 @@ for _,sort in ipairs({"display","duration"}) do
   assert(compare[1].entry==tea and compare[3].entry.name=="Unknown")
 end
 print("Duration bands, combined filters, mixed price units and unknown-last sorting passed")
+
+local function section(name)
+  local count=0
+  for _,e in ipairs(ns.consumables) do
+    if ns.matchesPurpose(e,name) then count=count+1 end
+  end
+  return count
+end
+assert(section("Food")==123 and section("XP Food")==108 and section("Food buffs")==3)
+assert(section("Food mana")==7 and section("Food health")==7)
+assert(section("All Potions")==130 and section("Healing Power")==10)
+assert(section("Poisons")==19 and section("All")==338)
+assert(not ns.matchesPurpose(windfury,"All") and not ns.matchesPurpose(firestone,"Casters"))
+assert(not ns.matchesPurpose(poison,"Weapon Buffs") and ns.matchesPurpose(poison,"Poisons"))
+for _,e in ipairs(ns.consumables) do
+  if e.needsWeapon then assert(not ns.matchesPurpose(e,"Offense")) end
+  if ns.matchesPurpose(e,"Food buffs") then assert(not e.xp) end
+end
+assert(ns.matchesPurpose(catalog["Elixir of Minor Defense"],"Defense"))
+assert(ns.matchesPurpose(catalog["Minor Arcane Elixir"],"Offense"))
+local rank=0
+C_Traits={
+  GetConfigIDByTreeID=function(tree) if tree==1188 then return 17 end end,
+  GetTreeNodes=function() return {42} end,
+  GetNodeInfo=function() return {activeRank=rank,entryIDs={111}} end,
+  GetEntryInfo=function() return {definitionID=222} end,
+  GetDefinitionInfo=function() return {spellID=1225499} end,
+}
+for i,seconds in ipairs({900,1197,1503,1800}) do
+  rank=i-1
+  ns.resetGourmand()
+  assert(ns.buffDuration(tea)==seconds)
+  assert(ns.hourlyCost(100,tea)==360000/seconds)
+  assert(ns.buffDuration(catalog["Tough Jerky"])==18 and ns.buffDuration(catalog["Morning Glory Dew"])==30)
+  assert(ns.hourlyCost(100,oil)==200)
+end
+C_Traits.GetNodeInfo=function() error("unavailable") end
+ns.resetGourmand()
+assert(ns.buffDuration(tea)==900)
+EEPreferences={gourmandRank=3}
+assert(ns.hourlyCost(100,tea)==200)
+print("Food, poison, potion and hidden skill sections plus Gourmand ranks and fallback passed")

@@ -8,7 +8,7 @@ for key,obj in pairs(index) do
   count=count+1
   assert(index[obj.shared].data==obj.data,key)
 end
-assert(count==645 and profiles["Druid / Cat"])
+assert(count==659 and profiles["Druid / Cat"])
 local tea=index["item:249870"].data
 local payload="EE1;item%3A249870,value,48;item%3A249870,source,Local%20A%2CB%3BC;item%3A249870,mat%3A2%3A2,4"
 assert(ns.catalogPatch(payload,false)==3 and tea.value==44)
@@ -56,7 +56,7 @@ for _,bad in ipairs({"Agility:1:0:Always","Agility:::Always","Unknown:3::Always"
 end
 assert(ns.catalogPatch("EE1"..effects,true)==1)
 assert(rec.model.review and rec.effect=="Unverified strength")
-assert(ns.matchesPurpose(rec,"Defense") and ns.matchesPurpose(rec,"Offense"))
+assert(rec.model.tags.Defense and rec.model.tags.Offense)
 assert(ns.consumableScore(rec,{agi=1,str=9})==5)
 assert(ns.recoveryAmount(index["item:118"].data)==100.5)
 assert(ns.effectStats(index["item:13457"].data,{})["Fire absorb"]==2600)

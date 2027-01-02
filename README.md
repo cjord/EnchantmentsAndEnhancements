@@ -1,6 +1,8 @@
 # Enchantments and Enhancements
 
-**Beta 20** updates the Consumables browser. Expand several groups at once and use the mouse wheel over the sidebar to browse them. For You and All remain pinned. The toolbar filters by type, effect and duration. Select the first menu option to clear that filter. Changing categories clears all three. For You uses its own recommendation rules.
+**Beta 20.1** adds [Food and Gourmand](docs/Food.md), separates rogue poisons and moves Offense, Defense and Spell Healing under All Potions. All Potions includes elixirs. Utility includes skill bonuses, selectable under All stats. The [Beta 21 shopping plan](docs/Beta21.md) is pending review.
+
+Beta 20 updated the Consumables browser. Expand several groups at once and use the mouse wheel over the sidebar to browse them. For You and All remain pinned. The toolbar filters by type, effect and duration. Select the first menu option to clear that filter. Changing categories clears all three. For You uses its own recommendation rules.
 
 **Cost: Auto** shows hourly upkeep for non-potion buffs lasting at least five minutes under continuous use. Other items show cost per use. Buy and Craft select the source. Sorting compares displayed amounts even when units differ. Choose **Cost: Per use** for a single basis. Missing quotes and unspecified durations sort last. The price preference and expanded groups are saved per character.
 
@@ -10,7 +12,7 @@ Upgrading from before the Beta 18 rename? Close WoW and run Install.cmd from the
 
 Open Editor.html to add custom entries, adjust per-spec stat weights or restore recent browser drafts.
 
-The catalog covers 292 permanent slot choices and 353 consumables. Open **Editor.html** in the addon folder to search the offline catalog, revise recipes and adjust spec tiers. Use **Copy for WoW**, paste into `/ee data`, click **Save edits**, then `/reload`. This replaces only the current character's edit set. [Editor guide and audit](docs/Editor.md). Open **Consumables > For You** for value-focused leveling picks below 60 or a raid list at 60. Hover for stacking rules. Use **Add recipes** to add one craft of every matching recommendation across pages, preserving existing quantities. A gear suggestion above the footer can be saved separately. Use **All types** to find Scrolls, Alcohol, Juju or Extras.
+The catalog covers 292 permanent slot choices and 367 consumables (including 29 hidden class imbues). Open **Editor.html** in the addon folder to search the offline catalog, revise recipes and adjust spec tiers. Use **Copy for WoW**, paste into `/ee data`, click **Save edits**, then `/reload`. This replaces only the current character's edit set. [Editor guide and audit](docs/Editor.md). Open **Consumables > For You** for value-focused leveling picks below 60 or a raid list at 60. Hover for stacking rules. Use **Add recipes** to add one craft of every matching recommendation across pages, preserving existing quantities. A gear suggestion above the footer can be saved separately. Use **All types** to find Scrolls, Alcohol, Juju or Extras.
 
 Green leveling alternatives require comparable quotes no more than three days old. Choose XP Food and use All stats to filter by bonus. Click Best now to jump to the top usable food for the selected spec and level. Green Value rows cost less, keep at least 60% of its benefit and return at least 25% more benefit per gold. Buy and Craft compare different costs. See [the scoring rules and source index](docs/Beta12.md).
 

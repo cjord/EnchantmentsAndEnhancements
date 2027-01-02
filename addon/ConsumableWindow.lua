@@ -11,7 +11,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
   local priceMode,sortKey,descending="buy","cost",false
   local full=db.foodFullDetails==true
   local categories={"For You","All","XP Food","All Potions","Health","Mana","Health + Mana","Healing Power","Risky heals",
-    "Offense","Defense","Utility","Weapon Buffs","Melee","Casters","Healers","Other","Healing","Scrolls"}
+    "Offense","Defense","Utility","Weapon Buffs","Melee","Casters","Healers","Poisons","Food","Scrolls","Food buffs","Food mana","Food health"}
   local categoryButtons={}
   local expanded=type(db.buffGroups)=="table" and db.buffGroups or {}
   db.buffGroups=expanded
@@ -56,7 +56,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
   local icons={"Spell_Holy_InnerFire","INV_Misc_Bag_10","INV_Misc_Food_15","INV_Potion_54","INV_Potion_51","INV_Potion_76",
     "INV_Potion_47","Spell_Holy_GreaterHeal","INV_Potion_19",
     "Ability_Warrior_BattleShout","INV_Shield_04","INV_Potion_95","INV_Stone_SharpeningStone_05",
-    "Ability_MeleeDamage","Spell_Holy_MagicalSentry","Spell_Holy_Heal","INV_Misc_Gear_01","Spell_Holy_Heal","INV_Scroll_03"}
+    "Ability_MeleeDamage","Spell_Holy_MagicalSentry","Spell_Holy_Heal","INV_Potion_19","INV_Misc_Food_15","INV_Scroll_03"}
   local filters=place(CreateFrame("Frame",nil,frame,"BackdropTemplate"),frame,22,211,174,132)
   filters:SetFrameLevel(parent:GetFrameLevel()+24)
   filters:EnableMouse(true)
@@ -79,10 +79,17 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
   ui.bottom(filters,frame,22,286)
   local help={
     ["For You"]="Leveling value picks below 60 and a raid checklist at 60. Uses your profile and price mode. Browser filters are paused.",
+    Food="XP food, non-XP buffs, drinks and health food. Select again to collapse.",
+    ["Food buffs"]="Food that gives a lasting bonus without kill XP.",
+    ["Food mana"]="Drinks that restore mana while seated.",
+    ["Food health"]="Food that restores health while seated.",
+    ["All Potions"]="Potions and elixirs. Filter by type to separate them.",
+    Poisons="Rogue poisons. Disable Usable at level to inspect other classes' items.",
+    Utility="Use All stats to filter by Fishing Skill, Herbalism or a utility effect.",
     Health="Immediate health restoration without side effects.",
     Mana="Immediate mana restoration.",
     ["Health + Mana"]="Restores both resources. Check the effect for conditions such as sleep.",
-    ["Healing Power"]="Mender's potions boost your healing spells for 30 seconds. They do not restore health directly.",
+    ["Healing Power"]="Potions and elixirs that improve healing spells. Choose Health to restore HP directly.",
     ["Risky heals"]="Discolored potions restore health, then deal 75% of the heal back as damage.",
   }
   local function dropdown(key,x,width,title,helpText)
@@ -137,17 +144,44 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
     GameTooltip:AddLine("Price units",1,.85,.45)
     GameTooltip:AddLine("Auto shows continuous upkeep for non-potion buffs lasting at least five minutes. Switch to per use to compare single applications.",1,1,1,true)
   end)
+  local foodViews={Food=true,["XP Food"]=true,["Food buffs"]=true,["Food health"]=true,["Food mana"]=true}
+  local gourmand=button(frame,487,104,130,"",function()
+    local rank=db.gourmandRank
+    if rank==nil then db.gourmandRank=0
+    elseif rank<3 then db.gourmandRank=rank+1
+    else db.gourmandRank=nil ns.resetGourmand() end
+    changed()
+  end)
+  hover(gourmand,function()
+    local n,mode=ns.gourmandRank()
+    GameTooltip:AddLine("Gourmand  /  "..mode,1,.85,.45)
+    GameTooltip:AddLine(mode=="unknown" and "Legacy rank unavailable. Using base duration." or ("Rank "..n.." of 3. Applies to food bonuses, not recovery time."),1,1,1,true)
+    GameTooltip:AddLine("Click to cycle Auto, 0, 1, 2, 3. Saved for this character.",.8,.8,.8,true)
+  end)
   local function updateControls(plan)
-    for _,b in ipairs({typeButton,statButton,durationButton,basis}) do b:SetShown(not plan) end
+    local food=foodViews[category]
+    for _,b in ipairs({typeButton,statButton,basis}) do b:SetShown(not plan) end
+    durationButton:SetShown(not plan and not food)
+    gourmand:SetShown(food==true)
+    if food then
+      local n,mode=ns.gourmandRank()
+      gourmand.caption:SetText("Gourmand "..(mode=="manual" and n or mode=="auto" and ("("..n..")") or "?"))
+    end
     typeButton.caption:SetText(otherType or "All types")
     statButton.caption:SetText(stat or "All stats")
     durationButton.caption:SetText(band or "Any duration")
     basis.caption:SetText(perUse and "Cost: Per use" or "Cost: Auto")
     if plan then statMenu:Hide() end
   end
-  local parents={["For You"]=true,All=true,["XP Food"]=true,["All Potions"]=true,["Weapon Buffs"]=true,Healing=true,Scrolls=true,Offense=true,Defense=true,Utility=true}
-  local groups={["All Potions"]={"Health","Mana","Health + Mana","Risky heals"},Healing={"Healing Power"},["Weapon Buffs"]={"Melee","Casters","Healers","Other"}}
-  local top={"XP Food","All Potions","Offense","Defense","Healing","Weapon Buffs","Scrolls","Utility"}
+  local parents={["For You"]=true,All=true,Food=true,["All Potions"]=true,["Weapon Buffs"]=true,Poisons=true,Scrolls=true,Utility=true}
+  local groups={
+    Food={"XP Food","Food buffs","Food mana","Food health"},
+    ["All Potions"]={"Health","Mana","Health + Mana","Risky heals","Offense","Defense","Healing Power"},
+    ["Weapon Buffs"]={"Melee","Casters","Healers"},
+  }
+  local captions={["Food buffs"]="Buffs (no XP)",["Food mana"]="Mana drinks",["Food health"]="Health food",
+    ["Healing Power"]="Spell Healing",Healers="Healer oils"}
+  local top={"Food","All Potions","Weapon Buffs","Poisons","Scrolls","Utility"}
   local offset,focus=1,nil
   local drawNav
   local slider,bounds=ui.scrollBar(frame,function(pos) offset=pos drawNav() end,148,158,260)
@@ -160,7 +194,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
   for i,name in ipairs(categories) do
     local child=not parents[name]
     local pinned=i<=2
-    local b=ui.navigation(pinned and frame or rail,0,0,child and 115 or 124,24,name,not child and icons[i] or nil,function()
+    local b=ui.navigation(pinned and frame or rail,0,0,child and 115 or 124,24,captions[name] or name,not child and icons[i] or nil,function()
       filters:Hide()
       if groups[name] then
         expanded[name]=not expanded[name]
@@ -178,7 +212,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
     end
     if not pinned then b:EnableMouseWheel(true) b:SetScript("OnMouseWheel",wheel) end
     hover(b,function()
-      GameTooltip:AddLine(name,1,.86,.45)
+      GameTooltip:AddLine(captions[name] or name,1,.86,.45)
       GameTooltip:AddLine(help[name] or groups[name] and "Select and expand or collapse this group. Scroll here to browse categories."
         or "Select this category. Changing categories clears type, stat and duration.",1,1,1,true)
     end)
@@ -298,6 +332,10 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
   end
   local shortNames={["Attack Power"]="AP",["Spell Damage"]="Spell dmg",["Critical Strike"]="Crit",["Healing Power"]="Healing",["Health + Mana"]="HP + MP"}
   local function bonusText(entry)
+    if entry.restores and not entry.effectEdited then
+      if entry.foodBonusStat then return "+10 "..entry.foodBonusStat end
+      return entry.restores=="Health restored" and "Health" or "Mana"
+    end
     if entry.xp then
       local x=stat or entry.stat
       local v=entry.value
@@ -533,7 +571,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
         local family=entry.model and entry.model.family or entry.category
         if ns.matchesPurpose(entry,category) and ns.buffMatches(entry,otherType,stat,band) and (not eligible or state=="Usable") and (not recommended or guide)
           and ns.matchesQuery(query,entry.name.." "..family.." "..ns.consumableEffect(entry).." "..(entry.source or "")) then
-          local description=entry.effectEdited and ns.consumableEffect(entry) or foodOnly and entry.xp and ("+"..entry.xp.."% kill XP for "..(entry.duration/60).." min") or ns.consumableEffect(entry)
+          local description=entry.effectEdited and ns.consumableEffect(entry) or foodOnly and entry.xp and ("+"..entry.xp.."% kill XP for "..ns.durationInfo(entry)) or ns.consumableEffect(entry)
           local score=ns.consumableScore(entry,weights)
           results[#results+1]={score=score,weightSource=weightSource,description=description,entry=entry,quote=ns.consumableQuote(entry),reason=reason,state=state,guide=guide}
         end
@@ -553,7 +591,11 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
       local saved=ns.shoppingSelected(db,"enchant",g.row)
       upgrade.caption:SetText((saved and "|cff80df88Saved|r" or "Gear upgrade").."   /   "..g.slot.."   "..(g.prior=="None" and "Missing" or g.prior).." > "..g.tier.."    "..ns.displayName(g.row).."    "..ns.coins(g.price))
     end
-    local pick=ns.bestConsumable(results,category,priceMode,stat)
+    -- Keep the short Mender burst comparison separate from long-duration elixirs.
+    local pick
+    if category~="Healing Power" or otherType=="Potions" then
+      pick=ns.bestConsumable(results,category,priceMode,stat)
+    end
     jump.pick=pick
     jump:SetShown(pick~=nil)
     local applied={}
@@ -646,6 +688,10 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
         or "Green picks keep 60%+ benefit at 25%+ better value. Quotes up to 3 days old.")
     elseif foodOnly and stat then
       note:SetText("XP food    /    "..stat.."     Choose All stats to clear.")
+    elseif category=="Poisons" and class~="Rogue" and eligible then
+      note:SetText("Select Rogue or turn off Usable at level to browse poisons.")
+    elseif category=="Healing Power" then
+      note:SetText("Boosts healing spells. Choose Health for direct recovery.")
     elseif ns.marketAvailable() then
       note:SetText("Check List or right-click a recipe to save its materials to Shopping.")
     else

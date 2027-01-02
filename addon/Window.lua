@@ -1161,7 +1161,7 @@ local function build()
     elseif tab=="consumables" then foodView:changePage(-delta)
     elseif tab=="enchants" then page=page-delta refresh() end
   end)
-  w:SetScript("OnShow",function() raiseBrowser() refresh() end)
+  w:SetScript("OnShow",function() ns.resetGourmand() raiseBrowser() refresh() end)
   w.refreshData=refresh
   local api=ForeverLevelingBiS_API
   if api and type(api.OnChanged)=="function" and C_Timer and C_Timer.After then
@@ -1175,6 +1175,7 @@ local function build()
       end)
     end)
   end
+  pcall(w.RegisterEvent,w,"TRAIT_CONFIG_UPDATED")
   w:RegisterEvent("ZONE_CHANGED_NEW_AREA")
   w:RegisterEvent("PLAYER_LEVEL_UP")
   w:RegisterEvent("GET_ITEM_INFO_RECEIVED")
@@ -1185,6 +1186,7 @@ local function build()
   pcall(w.RegisterEvent,w,"UI_SCALE_CHANGED")
   local refreshPending=false
   w:SetScript("OnEvent",function(_,event)
+    if event=="TRAIT_CONFIG_UPDATED" or event=="PLAYER_ENTERING_WORLD" then ns.resetGourmand() end
     if event=="DISPLAY_SIZE_CHANGED" or event=="UI_SCALE_CHANGED" then
       if not dragging then layout() restorePosition() end
       return
