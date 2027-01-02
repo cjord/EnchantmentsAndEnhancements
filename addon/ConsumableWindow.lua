@@ -64,13 +64,13 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
   view.filters=filters
   local toggle=button(frame,23,426,134,"Filters",function() statMenu:Hide() filters:SetShown(not filters:IsShown()) end)
   local planRows={}
-  local save=button(frame,23,426,134,"Add recipes",function()
-    local added,saved,skipped=ns.addRecommendedRecipes(db,planRows)
+  local save=button(frame,23,426,134,"Add to list",function()
+    local added,saved,skipped=ns.addRecommendedRecipes(db,planRows,priceMode)
     refresh()
     ui.feedback:SetText(("Added %d / Kept %d"):format(added,saved)..(skipped>0 and (" / Skip "..skipped) or ""))
   end)
   hover(save,function()
-    GameTooltip:AddLine("Add one craft of each matching For You recipe to Shopping across all pages. Existing quantities stay unchanged. Items without recipes are skipped.",1,1,1,true)
+    GameTooltip:AddLine("Add matching picks across all pages using Buy or Craft. Existing quantities stay unchanged. Unavailable items are skipped.",1,1,1,true)
   end)
   local active=label(frame,28,454,128,54,"")
   ui.bottom(toggle,frame,23,426)
@@ -411,7 +411,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
       end
       GameTooltip:AddLine("Buy "..ns.money(self.data.quote.buy).."  /  "..ns.quoteAge(self.data.quote.buyAge),1,1,1,true)
       GameTooltip:AddLine("Craft "..ns.money(self.data.quote.craft).."  /  "..ns.quoteAge(self.data.quote.craftAge),1,1,1,true)
-      if entry.recipe then
+      if ns.shoppingMethod(entry,priceMode) then
         GameTooltip:AddLine(ns.shoppingSelected(db,"buff",entry) and "Right-click to remove from Shopping" or "Right-click to save to Shopping")
       end
     end
@@ -641,7 +641,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
         local spellTexture=C_Spell and C_Spell.GetSpellTexture or GetSpellTexture
         if entry.spell and spellTexture then texture=spellTexture(entry.spell) end
         row.picture:SetTexture(texture or "Interface\\Icons\\INV_Misc_Food_15")
-        row.list:bind(entry.item and entry.recipe and entry or nil)
+        row.list:bind(ns.shoppingMethod(entry,priceMode) and entry or nil,priceMode)
         row.nameText:SetText(entry.name)
         if data.best then row.band:SetColorTexture(.54,.36,.08,.36)
         elseif data.valueGain then row.band:SetColorTexture(.08,.46,.25,.28)
@@ -693,7 +693,7 @@ function ns.createConsumableWindow(parent,ui,db,refresh)
     elseif category=="Healing Power" then
       note:SetText("Boosts healing spells. Choose Health for direct recovery.")
     elseif ns.marketAvailable() then
-      note:SetText("Check List or right-click a recipe to save its materials to Shopping.")
+      note:SetText("Check List or right-click to save an item using Buy or Craft.")
     else
       note:SetText("Open the auction house and click Scan auctions to collect prices.")
     end

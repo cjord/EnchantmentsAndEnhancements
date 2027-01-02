@@ -57,3 +57,35 @@ local items={{entry={recipe={},item=1}},{entry={recipe={},item=2}},{entry={item=
 local added,kept,skipped=ns.addRecommendedRecipes(bundle,items)
 assert(added==1 and kept==1 and skipped==1 and bundle.shopping["b:1"]==4)
 assert(ns.addRecommendedRecipes(bundle,items)==0 and bundle.shopping["b:2"]==1)
+
+local target={item=999901,name="Bundle",recipe={100,{10940,2}},yield=4,charges=5}
+table.insert(ns.consumables,target)
+local owned=2
+C_Item.GetItemCount=function(id) return id==999901 and owned or 1 end
+ns.itemQuote=function(id) return id==999901 and 500 or 100,1 end
+local plan={}
+assert(ns.toggleShopping(plan,"buff",target,"buy"))
+ns.changeShoppingQuantity(plan,"f:999901",8)
+local rows,needs=ns.shoppingDetails(plan)
+assert(rows[1].short==7 and rows[1].batches==2 and rows[1].buyCost==3500 and rows[1].craftCost==400)
+assert(needs[1].short==7 and #needs==1)
+ns.switchShoppingMethod(plan,rows[1])
+rows,needs=ns.shoppingDetails(plan)
+assert(plan.shopping["c:999901"]==9 and needs[1].qty==4 and needs[1].short==3)
+assert(not ns.searchMissing(needs))
+local api=Auctionator.API.v1
+local sent
+api.MultiSearchAdvanced=function(_,terms) sent=terms end
+assert(not ns.searchMissing(needs) and not sent)
+AuctionHouseFrame={IsShown=function() return true end}
+local excluded={{short=1,name="Item #123"},{short=0,name="Owned"},{short=3,name="Bound",nonmarket=true},{name="Unknown count"}}
+assert(not ns.searchMissing(excluded) and not sent)
+table.insert(excluded,needs[1])
+assert(ns.searchMissing(excluded))
+assert(#sent==1 and sent[1].isExact and sent[1].quantity==3 and sent[1].searchString==needs[1].name)
+api.MultiSearchExact,api.MultiSearchAdvanced=api.MultiSearchAdvanced,nil
+assert(ns.searchMissing(needs) and sent[1]==needs[1].name)
+owned=9
+rows,needs=ns.shoppingDetails(plan)
+assert(rows[1].short==0 and #needs==0)
+print("Finished targets, batch sizes, bag changes and Auctionator search checks passed")

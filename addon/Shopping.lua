@@ -10,28 +10,66 @@ local function getList(db)
   return db.shopping
 end
 
-function ns.shoppingSelected(db,kind,entry)
-  return getList(db)[keyFor(kind,entry)]~=nil
+-- Existing b: records count crafts. New targets count physical items, never charges.
+local function savedKey(list,e)
+  if not e.item then return end
+  for _,prefix in ipairs({"f:","c:","b:"}) do
+    local key=prefix..e.item
+    if list[key] then return key end
+  end
 end
 
-function ns.toggleShopping(db,kind,entry)
-  local key=keyFor(kind,entry)
-  if not key then return false end
+function ns.shoppingMethod(e,mode)
+  if not e.item or e.spell or (ns.hiddenBuff and ns.hiddenBuff(e)) then return end
+  if (mode=="craft" or e.bound) and e.recipe then
+    if e.yield and e.yield>0 and not e.recipe.quest then return "c:","Craft" end
+    return "b:",e.recipe.quest and "Turn-in" or "Recipe"
+  end
+  if not e.bound then return "f:","Buy" end
+end
+
+function ns.shoppingSelected(db,kind,entry)
   local list=getList(db)
+  if kind=="buff" then return savedKey(list,entry)~=nil end
+  return list[keyFor(kind,entry)]~=nil
+end
+
+function ns.toggleShopping(db,kind,entry,mode)
+  local list=getList(db)
+  local key
+  if kind=="buff" then
+    key=savedKey(list,entry)
+    if not key then
+      local prefix=ns.shoppingMethod(entry,mode)
+      if not prefix then return false end
+      key=prefix..entry.item
+    end
+  else key=keyFor(kind,entry) end
+  if not key then return false end
   if list[key] then list[key]=nil return false end
   list[key]=1
   return true
 end
 
--- Add one craft per distinct recipe. Never toggle off an existing selection.
-function ns.addRecommendedRecipes(db,rows)
+function ns.switchShoppingMethod(db,row)
+  local e=row.entry
+  if not e or not row.switchable then return end
+  local list=getList(db)
+  local key=(row.method=="Buy" and "c:" or "f:")..e.item
+  if list[row.key] and not list[key] then list[key],list[row.key]=list[row.key],nil end
+end
+
+function ns.addRecommendedRecipes(db,rows,mode)
   local list=getList(db)
   local added,saved,skipped=0,0,0
   for _,row in ipairs(rows) do
-    local key=keyFor("buff",row.entry)
-    if not key then skipped=skipped+1
-    elseif list[key] then saved=saved+1
-    else list[key]=1 added=added+1 end
+    local e=row.entry
+    local prefix=mode and ns.shoppingMethod(e,mode)
+    local key
+    if prefix then key=prefix..e.item elseif not mode then key=keyFor("buff",e) end
+    if savedKey(list,e) then saved=saved+1
+    elseif key then list[key]=1 added=added+1
+    else skipped=skipped+1 end
   end
   return added,saved,skipped
 end
@@ -47,13 +85,17 @@ end
 function ns.shoppingDetails(db)
   local list=getList(db)
   local recipes,materials,byItem,visited={},{},{},{}
-  local function readRecipe(key,name,materialList)
+  local reserved={}
+  local function readRecipe(key,name,materialList,units,detail)
     if visited[key] then return end
     visited[key]=true
     local quantity=tonumber(list[key])
     if not quantity or quantity~=quantity or quantity<1 then return end
     quantity=math.min(99,math.floor(quantity))
-    recipes[#recipes+1]={key=key,name=name,quantity=quantity,missing=not materialList}
+    local row=detail or {method="Recipe"}
+    row.key,row.name,row.quantity,row.missing=key,name,quantity,not materialList
+    recipes[#recipes+1]=row
+    if units==0 then return end
     for _,material in ipairs(materialList or {}) do
       local total=byItem[material.id]
       if not total then
@@ -62,7 +104,7 @@ function ns.shoppingDetails(db)
         byItem[material.id]=total
         materials[#materials+1]=total
       end
-      total.qty=total.qty+quantity*material.qty
+      total.qty=total.qty+(units or quantity)*material.qty
       total.nonmarket=total.nonmarket or material.nonmarket
     end
   end
@@ -74,10 +116,34 @@ function ns.shoppingDetails(db)
     end
   end
   for _,entry in ipairs(ns.consumables) do
-    local key=keyFor("buff",entry)
-    if key and list[key] and not visited[key] then
-      local _,_,reagents=ns.quoteRecipe(entry.recipe)
-      readRecipe(key,entry.name,reagents)
+    local key=savedKey(list,entry)
+    local qty=key and tonumber(list[key])
+    if qty and qty>=1 and not visited[key] then
+      qty=math.min(99,math.floor(qty))
+      local prefix=key:sub(1,2)
+      if prefix=="b:" and entry.recipe then
+        local _,_,reagents=ns.quoteRecipe(entry.recipe)
+        readRecipe(key,entry.name,reagents,nil,{method=entry.recipe.quest and "Turn-in" or "Recipe"})
+      elseif (prefix=="f:" and not entry.bound) or (prefix=="c:" and ns.shoppingMethod(entry,"craft")=="c:") then
+        local buy=prefix=="f:"
+        local held=ns.itemCount(entry.item)
+        local short=held and math.max(0,qty-held)
+        local canCraft=ns.shoppingMethod(entry,"craft")=="c:"
+        local batches=canCraft and short and math.ceil(short/entry.yield)
+        local price,age=ns.itemQuote(entry.item)
+        local craft,_,inputs,craftAge,partial=ns.quoteRecipe(entry.recipe)
+        local detail={method=buy and "Buy" or "Craft",entry=entry,switchable=canCraft and not entry.bound,
+          held=held,short=short,batches=batches,buyCost=price and short and price*short,
+          craftCost=craft and batches and (craft+(entry.recipe.fee or 0))*batches,
+          buyAge=age,craftAge=not partial and craftAge or nil}
+        if buy then
+          readRecipe(key,entry.name,{{id=entry.item,name=entry.name,held=held,qty=1,
+            price=price,age=ns.quoteAge(age),icon=ns.itemIcon(entry.item)}},qty,detail)
+        else
+          if held then reserved[entry.item]=math.min(held,qty) end
+          readRecipe(key,entry.name,batches and inputs or nil,batches,detail)
+        end
+      end
     end
   end
   for key,quantity in pairs(list) do
@@ -94,6 +160,7 @@ function ns.shoppingDetails(db)
     return a.name<b.name
   end)
   for _,material in ipairs(materials) do
+    if material.held then material.held=math.max(0,material.held-(reserved[material.id] or 0)) end
     if material.held then material.short=math.max(0,material.qty-material.held) end
   end
   return recipes,materials
@@ -150,4 +217,27 @@ function ns.auctionatorShoppingExport(materials)
     end
   end
   if #terms>0 then return "EE Missing Reagents^"..table.concat(terms,"^"),skipped end
+end
+
+-- Use Auctionator's temporary result list. No purchases or persistent list writes.
+function ns.searchMissing(materials)
+  local api=Auctionator and Auctionator.API and Auctionator.API.v1
+  if not api or not (api.MultiSearchAdvanced or api.MultiSearchExact) then
+    return false,"Auctionator unavailable. Use Copy missing."
+  end
+  if not ((AuctionHouseFrame and AuctionHouseFrame:IsShown()) or (AuctionFrame and AuctionFrame:IsShown())) then
+    return false,"Open the Auction House first."
+  end
+  local terms,skipped={},0
+  for _,m in ipairs(materials) do
+    if not m.nonmarket and m.short~=0 then
+      if m.short and m.short>0 and m.name and m.name~="" and not m.name:match("^Item #") and not m.name:find('[%^;%c"]') then
+        terms[#terms+1]=api.MultiSearchAdvanced and {searchString=m.name,isExact=true,quantity=m.short} or m.name
+      else skipped=skipped+1 end
+    end
+  end
+  if #terms==0 then return false,skipped>0 and "Waiting for item names or bag counts." or "No tradable items missing." end
+  local ok,result=pcall(api.MultiSearchAdvanced or api.MultiSearchExact,"EnchantmentsAndEnhancements",terms)
+  if not ok or result==false then return false,"Search unavailable. Try Copy missing." end
+  return true,skipped>0 and ("Skipped "..skipped.." unresolved items.") or nil
 end

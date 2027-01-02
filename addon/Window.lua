@@ -127,7 +127,7 @@ local function build()
   local help={
     ["Enchantments"]="Browse permanent enhancements by slot and specialization.",
     ["Consumables"]="Compare food, potions, weapon buffs and other consumables.",
-    ["Shopping"]="Review saved recipes and export missing materials.",
+    ["Shopping"]="Adjust quantities and search for missing items and ingredients.",
     ["Options"]="Adjust appearance, scale, panel widths and rows per page.",
     ["Filters"]="Narrow the list or reset the current filters.",
     ["Reset filters"]="Restore this tab's filter defaults.",
@@ -650,19 +650,25 @@ local function build()
     mark:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
     box:SetHighlightTexture("Interface\\Buttons\\UI-CheckBox-Highlight")
     box:RegisterForClicks("LeftButtonUp","RightButtonUp")
-    function box:bind(entry)
-      self.entry=entry
+    function box:bind(entry,mode)
+      self.entry,self.mode=entry,mode
       self:SetShown(entry~=nil)
       mark:SetShown(entry and ns.shoppingSelected(db,kind,entry) or false)
     end
     box:SetScript("OnClick",function(self)
       if not self.entry then return end
-      local added=ns.toggleShopping(db,kind,self.entry)
+      local added=ns.toggleShopping(db,kind,self.entry,self.mode)
       GameTooltip:Hide()
       refresh()
       feedback:SetText(added and "|cff80df88Added to Shopping|r" or "Removed from Shopping")
     end)
-    hover(box,function() GameTooltip:AddLine(mark:IsShown() and "Remove from Shopping" or "Add to Shopping") end)
+    hover(box,function(self)
+      GameTooltip:AddLine(mark:IsShown() and "Remove from Shopping" or "Add to Shopping")
+      if kind=="buff" and self.entry and not mark:IsShown() then
+        local _,method=ns.shoppingMethod(self.entry,self.mode)
+        GameTooltip:AddLine(method=="Buy" and "Keep one finished item in bags." or method=="Craft" and "Craft enough to keep one in bags." or "Add one craft or turn-in.")
+      end
+    end)
     return box
   end
   local listTitle=label(w,722,115,38,26,"List","heading")

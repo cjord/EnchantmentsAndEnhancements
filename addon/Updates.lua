@@ -1,8 +1,10 @@
 local addon,ns=...
 local getVersion=C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetadata
-local version=getVersion and getVersion(addon,"Version") or "0.1.0-beta.20.1"
+local version=getVersion and getVersion(addon,"Version") or "0.1.0-beta.21"
 local releases={
-  {version,"Food, potions and poisons",
+  {version,"Quick shopping",
+   "Check List to save an item. Open Shopping to adjust quantities or click Buy or Craft to switch methods.\n\nAt the Auction House, click Search missing to look up everything you still need in Auctionator. You choose what to buy."},
+  {"0.1.0-beta.20.1","Food, potions and poisons",
    "Browse XP food, non-XP buffs, mana drinks and health food in Food. Click Gourmand to override the detected rank.\n\nAll Potions includes elixirs. Choose Spell Healing for stronger heals or Health for direct recovery.\n\nRogue poisons have their own page. Class weapon spells are hidden."},
   {"0.1.0-beta.20","Consumable browser",
    "Keep multiple categories open and scroll the sidebar separately. Combine type, stat and duration filters.\n\nAuto prices show upkeep per hour for sustained buffs and cost per use elsewhere. Click Cost to sort or switch Cost: Auto to Per use.\n\nFull Details compares buy, craft and upkeep prices."},

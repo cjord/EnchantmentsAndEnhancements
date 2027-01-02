@@ -1,6 +1,8 @@
 # Enchantments and Enhancements
 
-**Beta 20.1** adds [Food and Gourmand](docs/Food.md), separates rogue poisons and moves Offense, Defense and Spell Healing under All Potions. All Potions includes elixirs. Utility includes skill bonuses, selectable under All stats. The [Beta 21 shopping plan](docs/Beta21.md) is pending review.
+**Beta 21** lets you [search missing items](docs/Beta21.md) in Auctionator directly from Shopping.
+
+**Beta 20.1** adds [Food and Gourmand](docs/Food.md), separates rogue poisons and moves Offense, Defense and Spell Healing under All Potions. All Potions includes elixirs. Utility includes skill bonuses, selectable under All stats.
 
 Beta 20 updated the Consumables browser. Expand several groups at once and use the mouse wheel over the sidebar to browse them. For You and All remain pinned. The toolbar filters by type, effect and duration. Select the first menu option to clear that filter. Changing categories clears all three. For You uses its own recommendation rules.
 
@@ -12,7 +14,7 @@ Upgrading from before the Beta 18 rename? Close WoW and run Install.cmd from the
 
 Open Editor.html to add custom entries, adjust per-spec stat weights or restore recent browser drafts.
 
-The catalog covers 292 permanent slot choices and 367 consumables (including 29 hidden class imbues). Open **Editor.html** in the addon folder to search the offline catalog, revise recipes and adjust spec tiers. Use **Copy for WoW**, paste into `/ee data`, click **Save edits**, then `/reload`. This replaces only the current character's edit set. [Editor guide and audit](docs/Editor.md). Open **Consumables > For You** for value-focused leveling picks below 60 or a raid list at 60. Hover for stacking rules. Use **Add recipes** to add one craft of every matching recommendation across pages, preserving existing quantities. A gear suggestion above the footer can be saved separately. Use **All types** to find Scrolls, Alcohol, Juju or Extras.
+The catalog covers 292 permanent slot choices and 367 consumables (including 29 hidden class imbues). Open **Editor.html** in the addon folder to search the offline catalog, revise recipes and adjust spec tiers. Use **Copy for WoW**, paste into `/ee data`, click **Save edits**, then `/reload`. This replaces only the current character's edit set. [Editor guide and audit](docs/Editor.md). Open **Consumables > For You** for value-focused leveling picks below 60 or a raid list at 60. Hover for stacking rules. Use **Add to list** to save one of each eligible recommendation across pages, preserving existing quantities. A gear suggestion above the footer can be saved separately. Use **All types** to find Scrolls, Alcohol, Juju or Extras.
 
 Green leveling alternatives require comparable quotes no more than three days old. Choose XP Food and use All stats to filter by bonus. Click Best now to jump to the top usable food for the selected spec and level. Green Value rows cost less, keep at least 60% of its benefit and return at least 25% more benefit per gold. Buy and Craft compare different costs. See [the scoring rules and source index](docs/Beta12.md).
 
@@ -41,7 +43,7 @@ The installer defaults to `D:\World of Warcraft\_forever_`. Use `-GameRoot` for 
 
 - **Enchantments** includes **BiS by slot**, equipped gear, recipe sources, profession skill, material costs, and finished-item quotes when recorded. Hover enhancement and reagent icons for tooltips, or click an enhancement to expand its materials. Use **Filters** for tier, eligibility, profession, recipe knowledge, skill and cost. The footer lists active filters. **Options** switches between Classic and Modern. **Show My Gear** and **Hide My Gear** control the left panel.
 - **Consumables** starts at items usable at your selected level. Browse XP food, potions, weapon buffs and other buffs. Click a header to sort and click again to reverse. **Bonus / type** groups XP food by stat and strength. **Prices** switches between buy and craft cost per use. **Match spec** prioritizes preferred stats. Potion groups include healing, mana, offense and defense. Use **Guide buffs** to see only the recommendations for that profile.
-- **Shopping** saves recipes for this character. Use the List checkbox or right-click an enchantment or craftable buff to add or remove it. Change the number of crafts and check combined reagent needs against carried bags. Select **Copy missing** for plain text or **Auctionator export** for exact searches with quantities, then press Ctrl+C. Pasting into Auctionator Shopping's import updates the `EE Missing Reagents` list.
+- **Shopping** combines finished items and recipe ingredients. Check List or right-click to save. Change quantities with + or - and click Buy or Craft to switch methods where available. At the Auction House choose **Search missing** or use **Copy missing** for plain text.
 - Enter a level in the lower-left field and press Enter to preview. Click **Preview** to return to your actual level. Equipped gear always shows the real character.
 - Open your own profession window to populate recipe knowledge. The addon scans recognized self-owned windows and displays recorded data for that character.
 - Auctionator is optional. Prices are cached estimates. Use `/ee status` for client and market diagnostics and `/ee gear` for recognized and unresolved equipped enchant IDs. `/ee restoration gloves` still searches the enchant catalog in chat.
